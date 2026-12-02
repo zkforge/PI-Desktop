@@ -3,7 +3,7 @@ import type { TFunction } from "i18next";
 import type { GlobalPermissionMode, Mode } from "@pi-desktop/shared";
 import { AnchoredMenu } from "../../../components/settings/AnchoredMenu";
 import { TooltipButton } from "../../../components/ui";
-import { IconCheck, IconChevronDown } from "../../../components/icons";
+import { IconCheck } from "../../../components/icons";
 import { PERMISSION_MODE_I18N_KEYS } from "../../../lib/permission-mode-labels";
 
 /** Controlled permission UI shared by conversations and task drafts. */
@@ -29,6 +29,7 @@ export function ComposerPermissionPicker({t, mode, composerPermissionMode,
           role="menu"
           align="start"
           side="top"
+      gap={4}
           trigger={(ref) => (
             <TooltipButton
               ref={ref}
@@ -59,7 +60,6 @@ export function ComposerPermissionPicker({t, mode, composerPermissionMode,
               <span className="text-sm">
                 {t(PERMISSION_MODE_I18N_KEYS[composerPermissionMode])}
               </span>
-              <IconChevronDown size={12} />
             </TooltipButton>
           )}
         >
@@ -78,6 +78,7 @@ export function ComposerPermissionPicker({t, mode, composerPermissionMode,
             >
               <span className="flex-1 text-left">
                 {t(PERMISSION_MODE_I18N_KEYS[candidate])}
+                <span className="composer-menu-description">{t(`${PERMISSION_MODE_I18N_KEYS[candidate]}Description`)}</span>
               </span>
               {composerPermissionMode === candidate ? <IconCheck size={13} /> : null}
             </button>

@@ -32,7 +32,7 @@ import {
 import { useSessionTiming } from "../features/chat/context-usage/useSessionTiming";
 import { ContextCostKpis } from "../features/chat/context-usage/ContextCostKpis";
 
-const CONTEXT_RING_RADIUS = 9;
+const CONTEXT_RING_RADIUS = 5.5;
 const CONTEXT_RING_CIRCUMFERENCE = 2 * Math.PI * CONTEXT_RING_RADIUS;
 
 export function ContextUsageInspector({
@@ -488,19 +488,19 @@ export function ContextUsageInspector({
       >
         <svg
           className="context-inspector-ring"
-          viewBox="0 0 24 24"
+          viewBox="0 0 14 14"
           aria-hidden="true"
         >
           <circle
             className="context-inspector-ring-track"
-            cx="12"
-            cy="12"
+            cx="7"
+            cy="7"
             r={CONTEXT_RING_RADIUS}
           />
           <circle
             className="context-inspector-ring-progress"
-            cx="12"
-            cy="12"
+            cx="7"
+            cy="7"
             r={CONTEXT_RING_RADIUS}
             strokeDasharray={CONTEXT_RING_CIRCUMFERENCE}
             strokeDashoffset={

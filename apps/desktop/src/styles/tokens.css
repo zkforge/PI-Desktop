@@ -418,3 +418,19 @@
   --tracking-normal: 0em;
   --tracking-wide: 0.02em;
 }
+
+/* Shared composer row metrics and semantic effort ink. */
+:root {
+  --composer-cluster-gap: 6px;
+  --composer-chip-height: 20px;
+  --composer-effort-purple: var(--ds-purple);
+}
+
+/* Empty-session companion and greeting mark. One brand palette for both themes:
+   the figure is drawn in its own colours rather than in UI ink. */
+:root {
+  --companion-coral: #d87657;
+  --companion-shade: #bd6145;
+  --companion-eye: #000000;
+  --companion-laptop: #888984;
+}

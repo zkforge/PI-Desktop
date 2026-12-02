@@ -15,7 +15,7 @@
  */
 
 export const CONTEXT_INSPECTOR_MARGIN = 16;
-export const CONTEXT_INSPECTOR_GAP = 8;
+export const CONTEXT_INSPECTOR_GAP = 4;
 
 /** The trigger's viewport rect; only the edges placement reads are required. */
 export type ContextInspectorTrigger = {

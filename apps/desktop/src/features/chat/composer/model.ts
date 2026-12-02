@@ -16,7 +16,7 @@ import { sameComposerModelId } from "../../../lib/composer-models.ts";
 import type { ComposerDraftFileReference, ComposerPluginPart } from "../../../lib/composer-smart-stop";
 import { providerThinkingLevels } from "../../../lib/session-thinking.ts";
 
-export const COMPOSER_MIN_HEIGHT_PX = 28;
+export const COMPOSER_MIN_HEIGHT_PX = 24;
 export const COMPOSER_MAX_VISIBLE_ROWS = 7;
 
 export const PLACEHOLDER_KEYS = {

@@ -43,7 +43,7 @@ type ProjectMenuEntry = {
 const TEMPORARY_KEY = "temporary";
 
 /**
- * The empty home's project picker: the underlined word in the title. In a
+ * The empty home's project picker: the first chip in the status row. In a
  * project it is the project name; in a temporary conversation it is the scope
  * word ("temporarily"). Both menus list "Temporary chat" first so the next task
  * can leave or join a project from the same place (#2455).
@@ -55,7 +55,7 @@ export function HomeProjectSwitcher({
 }: {
   name: string;
   path?: string | null;
-  /** The trigger is the temporary home's scope word rather than a project. */
+  /** The trigger names the temporary scope rather than a project. */
   temporary?: boolean;
 }) {
   const { t } = useTranslation();
@@ -268,7 +268,8 @@ export function HomeProjectSwitcher({
       label={t("project.switchProject")}
       role="menu"
       align="start"
-      side="bottom"
+      side="top"
+      gap={4}
       initialFocus="input"
       onMenuKeyDown={onMenuKeyDown}
       trigger={(ref) => {
@@ -295,6 +296,7 @@ export function HomeProjectSwitcher({
             disabled={busy}
             onClick={toggle}
           >
+            <IconFolder size={16} aria-hidden="true" />
             <span className="project-underline-name">{name}</span>
           </button>
         );

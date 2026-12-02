@@ -1,0 +1,52 @@
+/* Empty-session companion and greeting mark (adapted from
+   dsh-claude-desktop-theme, MIT; see features/chat/companion/LICENSE). */
+
+.composer-companion-seat {
+  z-index: 3;
+}
+
+.composer-companion {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* A 44px target grows upwards so the input surface below stays clickable. */
+.composer-companion::before {
+  content: "";
+  position: absolute;
+  inset: -20px -4px 0;
+}
+
+.composer-companion-art {
+  position: absolute;
+  left: -15px;
+  top: -13px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.companion-body { fill: var(--companion-coral); }
+.companion-shade { fill: var(--companion-shade); }
+.companion-eyes { fill: var(--companion-eye); }
+.companion-laptop { fill: var(--companion-laptop); }
+
+.hero-greeting-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--companion-coral);
+}
+
+.hero-greeting-mark svg {
+  display: block;
+  fill: currentColor;
+}

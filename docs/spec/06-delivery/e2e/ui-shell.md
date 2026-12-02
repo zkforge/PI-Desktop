@@ -404,7 +404,7 @@
 
 - **Preconditions**: App running on empty chat home (no transcript) in light
   and dark themes; window can be resized to ~1200×690 and ~900×640.
-- **Steps**: 1) Open empty home. 2) Confirm the hero contains the quiet logo,
+- **Steps**: 1) Open empty home. 2) Confirm the hero contains an empty 24×24 mark seat,
   localized title, and short supporting line. 3) Confirm no developer starter
   cards or contextual quick-action row is rendered. 4) Dismiss onboarding and
   inspect again. 5) Repeat in the other theme. 6) Resize to a short height and
@@ -963,8 +963,7 @@
 - **Steps**:
   1. In light mode, open the app shell, an empty chat home, and the expanded sidebar (Windows/Linux) or startup splash.
   2. Inspect the rendered `BrandLogo` source in the sidebar and startup splash,
-     and inspect the light eight-frame `HomeMascotLogo` GIF in the empty-home
-     hero. Hover the mascot and verify that its cadence does not change.
+     and inspect the empty mark and companion seats on the home page.
   3. Switch the theme to dark (Settings → Appearance → Interface, or system appearance change).
   4. Re-inspect the same surfaces without reloading.
   5. Switch back to light and re-inspect.
@@ -972,14 +971,16 @@
   - Light and dark mode render `src/assets/brand/logo-light.png` /
     `src/assets/brand/logo-dark.png`
     live in the sidebar and startup splash without a window reload.
-  - The empty-home hero renders the 100px eight-frame mascot GIF for the
-    active theme (`home-mascot-light.gif` / `home-mascot-dark.gif`) with a
-    short idle hold and a looping wave. Switching theme swaps the pair live
-    without a window reload. Pointer hover does not change the cadence;
-    under reduced motion the matching still first frame remains visible.
-  - Sizes stay stable across theme changes (sidebar 20px, hero 100px, splash
-    64px), and the marks stay decorative with no click, keyboard, or focus
-    behavior.
+  - The greeting is left-aligned with the composer, 20px/25px, weight 400.
+    Its 24×24 seat draws the coral pixel asterisk mark in both themes. The
+    home-only 36×24 companion seat sits on the card's top border, inset 9px
+    from the right, and draws the coral pixel companion; the seat ignores
+    pointer input, the companion itself takes clicks (a 44px target growing
+    upwards) and plays one typing reaction per click, only blinking under
+    reduced motion. Neither control enters the tab order.
+  - Sending the first message keeps the input card's width and bottom docking
+    unchanged; the companion seat disappears. Sidebar and splash identity are
+    unchanged by this composer layout.
 - **Specs linked**: `04-ux/08-component-spec.md` §3.7, `04-ux/07-ui-design-system.md`
 - **Acceptance**: Quality
 - **Milestone**: M5
@@ -1292,9 +1293,9 @@
 
 ## US-UI-02 Empty thread hero
 - Open or create a thread with zero messages.
-- Expect the centered hero copy "What can I help you build?", a short muted
-  supporting line, with no developer starter cards. The optional project name
-  remains a dotted-underline action when a workspace is open.
+- Expect the existing greeting near the top, left-aligned with the composer.
+  The greeting names the project; its switcher leads the status row. The mark
+  seat stays empty and no supporting paragraph or starter cards are added.
 
 ## US-UI-03 Sidebar destinations
 - Expect the expanded home sidebar to show, top to bottom: New task,
@@ -1316,8 +1317,8 @@
 - On a zh-CN system locale, sidebar labels render in Chinese (项目 / 临时会话),
   and the primary rows read 新建任务 / 定时任务 / 插件市场; the footer reads 设置
   plus the version chip.
-- Empty-thread hero and supporting line are localized Chinese copy; project
-  name remains a dotted-underline action when a workspace is open.
+- Empty-thread greeting retains localized Chinese copy; project
+  name remains in the greeting and its switcher leads the status row.
 - Composer omits the 本地 workspace label and shows Agent/Plan/Goal plus the
   active model ID; both locales expose the Plan and Goal approval copy.
 
@@ -1356,7 +1357,7 @@
 
 ## US-UI-13 Light theme shell parity
 - Set theme to system/light on a light macOS appearance.
-- Expect sidebar `#f3f3f3`, main `#ffffff`, text `#1a1c1f`, white floating composer, and home hero with project underline.
+- Expect sidebar `#f3f3f3`, main `#ffffff`, text `#1a1c1f`, white floating composer, and left-aligned greeting with the project switcher in the status row.
 - Sidebar project/session labels, footer Settings/Plugins/notification
   icons, current-project identity, thread titles, and composer controls must remain
   readable dark-on-light (≥4.5:1). Never white/translucent text on the light
@@ -1396,15 +1397,13 @@
   macOS sidebar places Collapse sidebar at the right in that same
   row, with no Logo/Home brand or back/forward buttons.
 
-## US-UI-17 PI-Desktop home hero logo
-- On empty chat home, the 100px `HomeMascotLogo` GIF renders above the title
-  as an eight-frame waving mascot with a short idle hold. Light and dark
-  themes each use a dedicated GIF and still PNG.
-- Pointer hover does not change the cadence or geometry; reduced motion shows
-  the matching still first frame. The mascot remains decorative.
-- Title is 20px / 25px / weight 400; active project name uses dotted underline (1px, offset 4px).
-- Composer does not render attachment or appshot controls before their payload
-  reaches pi end to end.
+## US-UI-17 Empty home greeting seats
+- The greeting has an empty 24×24 inline mark seat, an 8px gap and the existing
+  localized title at 20px/25px, weight 400, left-aligned with the composer.
+- The empty companion seat is 36×24, anchored on the input card's top border
+  with a 9px right inset, and ignores pointers. Neither seat draws artwork.
+- Sending the first message removes the companion seat without moving the
+  bottom-docked composer. Theme and reduced-motion changes add no artwork.
 
 ## US-UI-18 Composer has no inert actions
 - On chat home and a docked thread, inspect every composer control.
@@ -1555,7 +1554,7 @@
 
 ## US-UI-31 Home empty vertical stack (D111/D204/D206)
 - Given empty chat home, when the window is ~1200×690, the hero and optional
-  onboarding checklist render in a centered scrollable content stack above a
+  onboarding checklist render in a top-aligned scrollable content column above a
   bottom-reserved home composer (not dual-grow absolute portal regions).
 - No starter cards or absolute overlay are present; the onboarding checklist
   remains actionable and the composer is directly available.
@@ -1583,7 +1582,7 @@
   draft; it does not reserve the former fixed ~148px empty plate.
 
 ## US-UI-36 Hero Y + night box elevation
-- At ~1200×690 light home, the hero forms one centered block; the home
+- At ~1200×690 light home, the greeting aligns with the composer near the top; the home
   scroller does not clip its top or overlap the bottom composer, and no starter
   grid is rendered.
 - The dark composer uses the opaque `#222222` plate and dark composer shadow.
@@ -3356,22 +3355,22 @@ PowerShell-launched fixture; activation must not restore the native outline.
   visible chat is an empty project-bound session, and one open project has no
   session at all.
 - **Steps**:
-  1. Confirm the hero title underlines the current project name.
-  2. Click the underlined name and inspect the menu.
+  1. Confirm the greeting names the project and its chip leads the status row.
+  2. Click the project chip and inspect its upward menu, 4px above the chip.
   3. Search for a sidebar project, select a different one, and inspect the
      hero and sidebar.
   4. Reopen the menu and choose Open project, then pick a folder or cancel.
   5. Reopen the menu, choose Clone git project, paste a repository URL, then
      pick a parent folder or cancel.
-  6. Open a temporary empty session and confirm the underline is absent.
+  6. Open a temporary empty session and confirm its scope chip remains available.
   7. Click the session-less project in the sidebar and inspect the hero.
 - **Expected**: The click opens a searchable, fixed switcher of the sidebar's
   open projects instead of the folder picker. Choosing another project
   activates it and lands on that project's empty home (reusing an empty
   session when one exists). Open project still uses the folder picker. Clone
   git project asks for a URL, then a folder, runs `git clone`, and opens the
-  cloned project. Temporary heroes and the no-project home (no workspace) stay
-  without the switcher, while a project the user opens without any session
+  cloned project. Temporary homes retain their scope switcher; the no-project home has no
+  project chip, while a project the user opens without any session
   still names that project and keeps the switcher, because a task sent from
   that empty home joins the project. Escape and outside click dismiss the menu.
 - **Specs linked**: `04-ux/01-ui-ia.md`, `04-ux/08-component-spec.md`

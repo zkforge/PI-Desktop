@@ -784,16 +784,8 @@ visually distinct from list content.
   splash at 3x; ADR 0125). The component subscribes to
   `document.documentElement[data-theme]` via a `MutationObserver` and swaps the
   source at runtime for the sidebar and startup splash without a reload. The
-  empty-home hero uses `HomeMascotLogo` as a 100px eight-frame GIF. Light and
-  dark themes each have a dedicated GIF plus still PNG. CSS follows
-  `document.documentElement[data-theme]` without a reload; anything other than
-  `light` uses the dark artwork. The mascot loops a processed wave with a
-  short idle hold on the first frame. Playback is native to the GIF and does
-  not change on pointer hover; reduced motion swaps to the matching still
-  first-frame PNG. The expanded/collapsed sidebar remains 20px/18px and the
-  startup splash 64px.
-  Home and thread-docked composer prompt rows do not render a leading brand
-  icon.
+  empty-home hero instead has an empty 24×24 mark seat; its companion seat is
+  empty as well. Home and thread-docked composer prompt rows have no brand art.
 - Project and Temporary session creation controls render the dedicated
   message-plus session icon. Generic
   `IconPlus` remains reserved for adding non-session entities.
@@ -1108,7 +1100,7 @@ pending action cards remain reachable outside a hidden process. See
 
 | State | Behavior |
 |---|---|
-| Empty | Restrained hero + optional onboarding checklist in a scrollable content region, with a bottom-reserved home composer and no starter-card or contextual quick-action layer (D111/D204/D206). An open project underlines the project name, including before its first session exists; the control opens a searchable switcher of the sidebar's open projects, with clone-git-project and open-project actions. |
+| Empty | Restrained hero + optional onboarding checklist in a scrollable content region, with a bottom-reserved home composer and no starter-card or contextual quick-action layer (D111/D204/D206). An open project names the greeting, including before its first session exists; the status-row project chip opens a searchable switcher of the sidebar's open projects, with clone-git-project and open-project actions. |
 | Streaming | Auto-scroll follows while pinned; new tokens append |
 | Active progress | Immediately after send, before the first assistant or tool event, a compact localized `Working…` status with elapsed time appears inline. Its model and subagent elapsed labels use the carried-unit format in §9.1. When the runtime names a quiet interval, that same row identifies starting, waiting for the model, preparing the next request, compacting context, recovering an empty response, retrying, or waiting for delegated work (with each running subagent's latest coarse action). It remains visible through thinking, tool execution, completed-tool gaps, and partial answers until the turn ends. Runtime phases take precedence over the Planning/Goal or Working fallback. Pending permissions, questions, and plan/goal approvals suppress the row; history reading never shows live status; no large generic progress card is rendered. The row lives in the reserved tail lane, so it appears and clears mid-turn without changing the transcript's content height. A retrying row remains compact at rest; hovering or focusing it reveals an error-styled tooltip with the localized error summary, stable code/HTTP status, and bounded provider message. The tooltip mixes the error tint over `--ds-bg-elevated-opaque` so transcript text does not show through. |
 | Turn outcome | After a failed turn, a session-scoped recovery card summarizes the interruption and tool evidence. Completed turns use the existing transcript and message-scoped review rows without an extra success card; a completed turn that wrote workspace files also shows the per-turn changed-files summary below (D674). Failed turns can continue through one localized prompt without losing the transcript. |
@@ -3205,51 +3197,41 @@ reasoning-level control.
 ### 11.2 Anatomy
 
 ```text
-+----------------------------------------------------------+
-| [Agent/Plan/Goal] [permission mode]     | [ring %] [model · reasoning ▾] |
-| queued messages (optional; one row per item) | [⏹ Stop / → Send] (one submit slot) |
-| textarea (auto-growing, 1 line → max 7)                         |
-| placeholder: welcome → command/file hint → keyboard hint        |
-| (advances only on page/session changes; native value stays accessible) |
-+----------------------------------------------------------+
+Greeting with empty mark seat (empty session only, near the column top)
+
+Attachments and queued drafts
+[ + | auto-growing input                         | Live Voice | Return/Stop ]
+[ project (home) | mode | permission ]          [ model effort | context | plugins ]
 ```
 
 ### 11.3 Layout
 
-- Height: compact one-line shell by default; textarea auto-grows through seven
-  visible lines, then the textarea scrolls internally
-- Workspace context: no project, Local, or branch rail is rendered or
-  reserved above the shell in either home or thread-docked mode (D095)
-- Background: one solid semantic composer surface; no internal gradient,
-  background image, or decorative wash
-- Elevation: 20px radius with the restrained soft shadow alone; the hairline
-  stroke was removed in D297;
-  the docked transcript fade is outside the composer shell
-- The solid/near-opaque surface uses no `backdrop-filter`; focus-within adds a
-  1px lift and token shadow without forcing transcript repaint through a blur
-  layer.
-- Border: border-default top
-- Padding: px-4 py-3 inner textarea
-- Font: text-sm for Agent, Plan, and Goal; mode changes semantics and tool
-  controls, not the typography
-- The Agent/Plan/Goal mode chip reserves one fixed 96px width, sized from the
-  longest built-in label in English and zh-CN ("Agent" / "智能体") plus its
-  menu caret. Its label stays single-line and ellipsizes if a future locale
-  exceeds that budget, so switching modes never reflows the adjacent Composer
-  controls. The chip names the committed mode and opens one menu listing the
-  three modes, each a checked menu item; choosing one closes the menu and
-  configures the active session. While the live turn is
-  `planning`, the chip pulses on its icon (purple) instead of leaving a
-  second status row parked above the composer; a staged mode choice still
-  updates the chip immediately and does not start that pulse until the
-  in-flight turn actually projects `planning`.
-- The permission chip remains visible in Agent, Plan, and Goal for a stable
-  toolbar rhythm. Agent and Plan expose the effective selectable permission;
-  Goal displays the localized Auto label as a disabled, non-opening chip while
-  the approval card remains the separate place for choosing execution policy.
-  The permission menu stays 120px wide; its Chinese Composer short label for
-  Accept edits is `允许编辑` / `允許編輯` so the option remains single-line
-  beside its selection indicator.
+- Both home and chat composers use the same 770px maximum-width bottom dock.
+  The input card is at least 42px tall with 8px/14px padding, 13px radius,
+  semantic composer surface, 1px border and composer shadow. Focus changes
+  only border ink. Input/placeholder are 14px/24px with one empty line, growing
+  through seven lines; each side reserves 30px for in-surface actions.
+- Attach and submit use bare 24px boxes, 6px radius and 16px stroke glyphs,
+  bottom-aligned with the last text line. Existing Live Voice precedes submit
+  when available. Return arrow means Send; a square in a ring means Stop.
+- Status is a transparent 28px row, 4px below the card and 5px above the dock
+  bottom. Every chip is 20px tall with 12px labels, 6px radius, 6–7px inline
+  padding and the shared 6px gap. No wrapping; the model name alone truncates.
+- The home project/scope switcher leads the left cluster with a 16px folder
+  and a name capped at clamp(100px, 24cqw, 240px), without a chevron. Mode and
+  permission chips are text-only and preserve their accessible menu state.
+- Mode changes configure the active session through the existing action.
+  Permission stays visible in Agent, Plan and Goal; Goal's Auto remains
+  disabled. Their upward menus have two-line rows in a 280px card capped by
+  viewport minus 24px; descriptions are localized, custom descriptions retained.
+- Model and effort share one normal-weight chip, followed by the 14px context
+  ring. Effort remains visible at narrow widths; maximum effort is purple.
+  Existing enhancement, undo, plugin slots and computer-use controls remain.
+- Menus open upward 4px from the trigger, using 12px radius, panel border,
+  menu shadow, and 24px rows. Selection uses a trailing blue check without
+  fill; hover and keyboard focus share hover fill. Model search is a bare
+  24px row with a bottom hairline. Only options scroll, with max-height
+  min(320px, 100vh - 24px) and contained overscroll.
 - Accepted Goal input returns the mode chip to Agent, not the executing run.
   The run status bar remains visible and its controls target the Host run.
   A newer picker selection is not overwritten by a delayed send response;
@@ -3273,42 +3255,23 @@ reasoning-level control.
   groups, including live streaming, background caches and restored history.
   Delegates stay under their Task; legacy messages without a turn id retain
   their existing grouping and autonomous turns add no synthetic user rows.
-- The right toolbar owns the remaining-capacity context inspector (when the
-  newest assistant turn has usage) immediately left of one combined model ×
-  reasoning-level chip. Explicitly installed plugins may add user-invoked
-  Composer text actions after it; there is no built-in prompt-enhancement
-  action. The single Stop/Send submit slot follows plugin actions (D347). The inspector trigger shows the ring
-  and percentage only. The chip shows Bot, the current model name, and the
-  current canonical reasoning level value separated by `·`; `off` omits the
-  level text. The canonical value is rendered as-is (`low`, `high`, `xhigh`,
-  or `max`) and is not localized. A contributed text action uses its plugin
-  title and shows a spinner while its callback runs. The callback receives only
-  the draft and optional model key; the host strips and restores inline file
-  reference tokens, including pasted image chips, around the transform.
-- MainPane and the chat surface keep a 450px hard minimum. The composer toolbar
-  remains a single, non-wrapping row as its container narrows: the mode and
-  permission labels stay on one line and ellipsize within their chips, while
-  the combined model × reasoning trigger progressively gives up detail. At
-  560px it hides the reasoning level label, at 480px it tightens the model label
-  cap, and at the 450px floor it becomes a 32px icon-only trigger. The trigger's
-  menu and accessible name retain the complete model/reasoning selection. The
-  context inspector hides its percentage at the floor and plugin action
-  loading states remain icon-only, preserving the action hit targets without
-  clipping or overlapping toolbar content. Home and thread-docked composers
-  use the same responsive rules.
-- The combined chip opens one anchored menu above itself. The menu starts with
-  only Model and Reasoning level entries, each showing its current value and a
-  chevron. Selecting an entry replaces the menu contents in place with a back
-  row and its submenu; selecting a model or level returns to the two-entry root
-  without closing the popover. The menu is `min(300px, 100vw - 24px)`, uses the
-  large radius/dialog shadow tokens, and enters with a short upward fade.
-- The Model submenu establishes a clear provider → model hierarchy: sticky
-  provider headings use the stronger `--text-md` section treatment, while
-  indented model options use normal-weight `--text-sm` text. In zh-CN, provider
-  headings remove uppercase transformation and wide tracking so localized labels
-  remain readable.
+- The right cluster shows the combined model × reasoning chip, then the
+  remaining-capacity context inspector when usage is available. Existing plugin
+  actions follow. The model has no leading icon or chevron; canonical effort
+  (`low`, `high`, `xhigh` or `max`) is plain secondary text, with `off` omitted.
+  Maximum effort uses purple. The context trigger shows only its 14px ring;
+  the accessible name retains the usage numbers.
+- MainPane retains its existing minimum width. Composer status never wraps:
+  mode, permission and effort keep their labels while only the model name
+  truncates. Plugin loading actions retain their controls. Home and chat use
+  the same geometry and responsive rules.
+- The combined chip opens the existing searchable model menu upward, with a
+  provider rail where applicable and a reasoning slider footer. The card uses
+  panel border, menu shadow and 12px radius; search is a bare 24px row. Rows
+  use normal-weight 13px labels, section labels 12px secondary ink, and only
+  the option list scrolls. Current model selection uses a trailing blue check.
 - Width: Home and thread-docked composers share one `24px` horizontal gutter
-  and a `768px` maximum content envelope. The left-edge conversation minimap
+  and a `770px` maximum content envelope. The left-edge conversation minimap
   is absolutely positioned outside that envelope, so its appearance or
   disappearance never changes the composer shell width.
 - Visual parity: Home and thread-docked composers use the same
@@ -3322,8 +3285,8 @@ reasoning-level control.
   of remaining visible beneath the floating shell or through its rounded outer
   corners, and the conversation pane's own surface stays visible behind the
   dock (issue #728, D624).
-- Empty draft height: `.composer-input` uses `min-height: 3lh`, so an idle
-  composer shows three lines of input before it grows with the draft.
+- Empty draft height: `.composer-input` uses a 24px minimum, so an idle
+  composer shows one line before growing with the draft.
 - Scroll stability: The thread scrollport reserves one stable trailing gutter,
   so the transcript does not shift when overflow appears while the minimap
   does not create a matching blank strip on the left.
@@ -3399,7 +3362,7 @@ reasoning-level control.
 | Running | textarea and mode/model × reasoning/permission controls remain editable for the next turn; the single submit slot shows Stop only with an empty draft | Send queues text or attachments; Stop when both are empty |
 | Context checkpoint | Same as Running until durable checkpoint completion; intermediate `turn_end` does not reactivate controls. A retained-tail fallback remains Running and shows a warning toast | Same single-slot Stop/Send behavior as Running |
 | Permission pending | textarea disabled (per [03-permission-ux.md](03-permission-ux.md) §7) | Send disabled; Stop remains active whenever the running empty-draft condition is met |
-| Plan / Goal / planning | textarea active while idle; contract badge and permission chip visible; mode chip pulses while the live turn projects `planning` | inspect, send, or submit a contract |
+| Plan / Goal / planning | textarea active while idle; contract badge and permission chip visible; mode chip retains its planning accessible state | inspect, send, or submit a contract |
 | Local Plan awaiting approval | Chat input accepts revision instructions when the displayed proposal matches the session's pending Plan. The card shows the title and artifact opener. Configuration controls stay locked. | Send revision request, approve, or reject. An empty composer keeps Stop available while the original turn finishes. |
 | Legacy Goal or remote approval | Draft remains read-only while the approval is pending. | Approve or reject |
 | Plan / queued or running | Agent badge remains selected; queue/running state is visible; draft and next-turn controls remain editable | Stop; Send queues the next prompt; no replay control |
@@ -4147,11 +4110,10 @@ Guidance surfaces when key data is absent. Must always provide an **action link*
 
 ### 15.3 Layout
 
-- Chat home empty: single scrollable stack (hero → optional checklist) centered
-  in MainChat, with a bottom-reserved composer sibling; task entry starts
+- Chat home empty: single scrollable stack near the top, left-aligned
+  with the 770px composer column, with a bottom-reserved composer sibling; task entry starts
   directly in that composer without a starter-card or quick-action layer. The
-  underlined project name in a project hero is a switcher, not a folder
-  picker; extra actions clone a git repository or open another local folder.
+  project chip in the home status row opens the existing switcher; extra actions clone a git repository or open another local folder.
   Opening a project with no session yet shows that same project hero, so the
   empty home never hides which project a task would join.
 - Other empty surfaces: text-xl heading + text-sm description + primary action

@@ -142,22 +142,13 @@ CCD-derived visual values. The product retains its own identity.
   and NSIS shortcut identity stay aligned so native notifications,
   notification settings, and taskbar groups identify the app as `PI-Desktop`
   rather than Electron.
-- The empty-home hero uses a 100px `HomeMascotLogo` GIF: an eight-frame waving
-  mascot compiled from the supplied light and dark action sets, with a short
-  idle hold on the first frame. CSS selects the pair from
-  `document.documentElement[data-theme]`; anything other than `light` uses the
-  dark artwork. Playback is native to the GIF. There is no random pose
-  selection, JavaScript timer, or hover-driven speed change. Reduced motion
-  swaps the GIF for the matching first-frame PNG without changing the 100px
-  slot.
-  `BrandLogo` remains 20px/18px in the expanded/collapsed sidebar and 64px in
-  the startup splash. Composer prompt rows do not render a leading brand icon
-  in either home or thread-docked mode.
-- The empty-home hero keeps three session identities: project sessions retain
-  the underlined project action, temporary sessions use dedicated temporary
-  chat copy without a project or folder action, and no active session uses the
-  generic welcome copy. The state is derived from the selected session, not
-  merely from the visible workspace.
+- The empty-home greeting is left-aligned near the top of the composer-width
+  column. A decorative empty 24×24 mark seat precedes the existing localized
+  greeting by 8px. No mascot artwork is mounted on this page.
+- Project and temporary identities retain their existing localized greeting;
+  their project/scope switcher leads the composer status row instead of being
+  embedded in the heading. Selected session identity takes precedence over
+  the open workspace.
 - New-session controls use the dedicated message-plus icon at 15–16px. The
   generic plus icon remains reserved for non-session additions such as adding
   a project.
@@ -496,8 +487,7 @@ an independent settings-only plate or creating a circular alias. On macOS the
 shared tint derives from that color; on other platforms the shared plate is
 opaque. Background imagery uses `--ds-bg-sidebar-image` for both rails.
 
-The dark composer shell consumes `--ds-bg-elevated-primary` directly; light
-continues to use `--ds-bg-composer`. Switch on-state knobs consume
+Both composer input cards consume `--ds-bg-composer`. Switch on-state knobs consume
 `--ds-switch-knob-on` in both palettes. These fills keep their built-in paint,
 focus rings, and shadows while allowing a contributed stylesheet to override
 the variables. Theme-specific component rules may retain their existing shadow
@@ -681,7 +671,7 @@ are also explicitly suppressed or collapsed to a static state.
 
 - No parallax
 - No continuous background animations (particles, waves); the bounded
-  foreground mascot loop is the explicit empty-home exception
+  empty-home mark and companion seats draw no artwork
 - No shimmer/skeleton animations longer than 1s loop — use simple fade-in for loading states. Exception: the transcript Thinking indicator's whole-run TextShimmer runs 1.2s with a 220ms fade (ADR turn-process-and-thinking-display); it is not a per-glyph loop and becomes static under reduced motion.
 - No bounce effects
 - No multi-second boot theatrical sequences; splash exits as soon as ready (+ min dwell)
@@ -734,42 +724,39 @@ model):
 - Column `flex: 1; min-height: 0; overflow: hidden`
 - Inner scroller (`.home-scroll`) is the only vertical overflow surface for
   the hero and optional checklist
-- Stack (`.home-stack-inner`) uses content width
-  **`min(100%, var(--chat-content-max-width))`** (default 760px, D439),
-  with **`gap: 16px`** (workstation ceiling), and auto margins to center the
-  column when the viewport is tall
-- The content order is **hero → optional onboarding checklist**. Task entry
-  starts directly in the bottom composer; no starter prompt grid or contextual
-  quick-action row is rendered (D204/D206).
-- Short windows (`max-height ≤ 760px`) top-align the stack and keep every
-  content block reachable by scrolling; the bottom composer remains visible
-  and never covers the checklist
-- The home composer is a bottom-reserved sibling of the scroller. Thread mode
-  keeps its absolute bottom dock and reserves its measured height without a
-  full-width fade veil
-- Composer surface radius is **13px**
-- Empty-home composer height is content-driven: a one-line draft renders the
-  compact shell, grows with the draft through seven visible rows, and then
-  keeps the shell stable while the textarea scrolls internally
-- The light sidebar has no standalone New task row; scoped session-creation
-  controls remain icon-only and use the semantic hover wash
-- The empty greeting uses `--ds-text-primary` at 20px / 25px and weight 400.
-- Empty-home branding stays quiet: the 100px eight-frame mascot GIF is the
-  sole animated hero mark. Light and dark themes each use a dedicated asset
-  pair. It loops a short wave with an idle hold so the composer remains the
-  primary task surface. Pointer hover does not change the cadence; reduced
-  motion shows the matching still first frame.
-- Empty draft row keeps **one visible line / 28px optical minimum** so the
-  placeholder remains visible; it auto-grows to seven visual lines and
-  scrolls internally from line eight onward
-- Home and thread-docked prompt rows stay free of leading brand icons so the
-  draft aligns directly with the input gutter. Placeholder ink follows `--ds-placeholder-ink`
-- Disabled send is bare with secondary ink at 0.4 opacity.
-- Floating composer plates use one solid semantic surface with no internal
-  gradient: `--ds-bg-composer` in light and elevated-primary in dark. A
-  hairline outline plus `--ds-shadow-composer` provides
-  separation; the transcript reserves the measured dock height instead of
-  painting a full-width gradient veil.
+- Stack (`.home-stack-inner`) and composer share a 770px maximum width and
+  24px horizontal viewport inset. The greeting starts 28px below the top of
+  its content region, left-aligned, at 20px/25px, weight 400.
+- The composer remains bottom-docked in both empty and populated sessions.
+  Its card is at least 42px tall, radius 13px, with a 1px composer border,
+  composer shadow and 8px/14px padding. Text reserves another 30px at either
+  edge for the 24px attach and submit buttons, plus 30px when Live Voice is
+  available. Focus darkens the existing border without an outer ring.
+- Input and placeholder use 14px/24px and one empty line, growing to seven
+  visible lines before scrolling. Attachments remain above the editable line.
+- The transparent status row is 28px tall, 4px below the card, with 5px bottom
+  clearance. Chips are 20px tall, radius 6px, 12px labels, 6–7px inline padding
+  and one shared 6px cluster gap. They never wrap; only the model name shrinks
+  with an ellipsis. Mode and permission triggers are text-only.
+- The combined model/effort chip uses normal-weight primary model ink and
+  secondary effort ink (maximum effort uses the purple token). The context
+  chip follows it, with a 14px ring and 2px blue progress stroke.
+- Existing enhancement, undo, plugin and computer-use controls remain. Attach
+  is inside the card at the left; existing Live Voice and the single send/stop
+  slot are inside at the right, aligned with the final input line. Send uses a
+  thin return arrow; Stop uses a square inside a ring. Disabled send is bare
+  at 0.4 opacity. No new worktree or dictation entry is added.
+- Home alone renders an empty 36×24 companion seat, absolutely positioned with
+  its bottom on the card's top border and a 9px right inset; it ignores pointers.
+- Composer menus open upward with 4px separation. Cards use elevated surface,
+  panel border, 12px radius and menu shadow. Rows are 24px/13px with 6px radius;
+  hover and keyboard focus share hover fill, selection uses a trailing blue
+  check without persistent fill. Mode/permission menus use 280px two-line rows
+  (12px/20px name, 12px/16px muted description), capped by viewport minus 24px.
+- Model search is a bare 24px row with a full-width bottom hairline and no
+  focus box. Only its options scroll, capped at min(320px, viewport minus
+  24px), with contained overscroll. Existing model icons and keyboard controls
+  remain intact.
 - In-transcript message-edit uses `--ds-tile-deep` and `--ds-composer-radius`
   with no outer shadow. The row's paint containment and the transcript
   scroller would clip a composer lift. Focus uses an inset 2px accent ring
@@ -818,24 +805,11 @@ The composer renders only controls connected to the active pi session:
 - The model trigger shows only the active model ID. Its menu selects a
   configured provider/default-model pair for the active session and links to
   Agent.
-- The right toolbar exposes one combined model × reasoning trigger. Explicitly
-  installed plugins may contribute user-invoked text actions after it; prompt
-  enhancement is not built in. The trigger shows a Bot icon, the current model,
-  and reasoning level; `off` omits
-  the level text. Its single `role="menu"`
-  popover opens above the trigger at `bottom: calc(100% + 8px)` and starts with
-  exactly two current-value entries. When the menu lists more than one
-  level (`omit` plus the binding's enabled canonical levels), a drag slider
-  sits directly beneath the Reasoning level entry; slider and tick commits
-  apply without leaving the root. Tick labels are not tab stops — the range
-  input is the accessible control. Each entry replaces
-  the menu contents in-place with a back row and its submenu. The Model
-  submenu contains search plus sticky provider groups. Each model row begins
-  at one tab stop beneath its provider heading, making the provider → model
-  hierarchy legible without altering the model label. The Reasoning submenu
-  lists `omit` then the enabled levels as radio rows with a selected-row
-  check; selecting from the list returns to the root without dismissing the
-  popover.
+- The right toolbar exposes one combined model × reasoning trigger, using the
+  current display name and effort as plain text. `off` omits effort. The menu
+  contains searchable models, the existing provider rail, and a reasoning
+  slider footer when multiple levels are available. Installed plugins retain
+  their text actions; prompt enhancement is not built in.
 - While the active session is running, the draft and runtime controls stay
   editable as next-turn choices; only Send is disabled. Host configuration
   remains pinned for the in-flight turn and the latest queued choice is

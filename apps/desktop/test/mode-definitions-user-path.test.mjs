@@ -620,7 +620,10 @@ test("modes: grouped Electron settings create, copy and edit private mode docume
 
     const result = await runElectron(temp);
     await t.test("grouped tabs, user mode picker, run controls and legacy restore", () => {
-      assert.deepEqual(result.pickerLabels, ["Agent", "Plan", "Goal"]);
+      assert.deepEqual(result.pickerLabels, [
+        "AgentWork on tasks with tools", "PlanPropose a plan before execution",
+        "GoalRun toward a defined goal",
+      ]);
       assert.equal(result.unavailable, "true");
       assert.match(result.unavailableReason, /^Unavailable: .*invalid:/);
       assert.deepEqual(result.picks, ["sisyphus"]);

@@ -104,6 +104,14 @@ globalThis.composerModelSelectionProbe = async () => {
   await settle();
   document.querySelector<HTMLButtonElement>(".composer-model-thinking-chip")!.click();
   await settle();
+  const trigger = document.querySelector<HTMLElement>(".composer-model-thinking-chip")!;
+  const menu = document.querySelector<HTMLElement>(".composer-model-menu")!;
+  const gap = trigger.getBoundingClientRect().top - (Number.parseFloat(menu.style.top) + menu.offsetHeight);
+  if (Math.abs(gap - 4) > 1) throw new Error(`Model menu must open upward with a 4px gap, got ${gap}`);
+  const searchRow = document.querySelector<HTMLElement>(".composer-model-search")!;
+  if (searchRow.offsetHeight !== 24) throw new Error("Model search must be a bare 24px row");
+  const list = document.querySelector<HTMLElement>(".composer-model-list")!;
+  if (getComputedStyle(list).overscrollBehavior !== "contain") throw new Error("Only the model list owns contained scrolling");
   const modelRows = () => Array.from(document.querySelectorAll<HTMLButtonElement>(".composer-model-list [role=menuitemradio]"));
   const railItems = () => Array.from(document.querySelectorAll<HTMLButtonElement>(".composer-model-rail [role=menuitemradio]"));
   const recentRows = modelRows();

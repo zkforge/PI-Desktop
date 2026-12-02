@@ -27,17 +27,17 @@ test("Composer uses one searchable model menu with a source rail", () => {
   assert.match(stylesSource, /\.composer-model-body\[data-rail\] \{[^}]*grid-template-columns: 116px minmax\(0, 1fr\)/);
   // Switching sources never resizes the menu under the pointer.
   assert.match(modelMenuSource, /const paneRows = Math\.max\(/);
-  assert.match(stylesSource, /\.composer-model-body\[data-rail\] \.composer-model-list,[\s\S]*?height: min\(264px, calc\(var\(--model-pane-rows, 8\) \* 30px \+ 4px\)\)/);
+  assert.match(stylesSource, /\.composer-model-body\[data-rail\] \.composer-model-list,[\s\S]*?height: min\(320px, calc\(var\(--model-pane-rows, 8\) \* 26px \+ 4px\)\)/);
 });
 
 test("the source rail and pane move with the selection instead of snapping", () => {
-  // One marker travels between rail items; its step matches the 28px row
+  // One marker travels between rail items; its step matches the 24px row
   // plus the 2px gap, and it fades out while search releases the rail.
   assert.match(listSource, /className="composer-model-rail-indicator"/);
   assert.match(listSource, /data-hidden=\{railIndex < 0 \? "true" : undefined\}/);
-  assert.match(stylesSource, /\.composer-model-rail-item \{[^}]*height: 28px;/);
+  assert.match(stylesSource, /\.composer-model-rail-item \{[^}]*height: 24px;/);
   assert.match(stylesSource, /\.composer-model-rail \{[^}]*gap: 2px;/);
-  assert.match(stylesSource, /transform: translateY\(calc\(var\(--rail-index, 0\) \* 30px\)\)/);
+  assert.match(stylesSource, /transform: translateY\(calc\(var\(--rail-index, 0\) \* 26px\)\)/);
   // The pane keeps source identity and navigation direction.
   assert.match(listSource, /key=\{activeSection \?\? "search"\}/);
   assert.match(listSource, /data-step=\{sectionStep === 0 \? undefined : sectionStep < 0 \? "back" : "forward"\}/);

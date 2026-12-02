@@ -141,7 +141,7 @@
 
 /* Composer mode menu: user modes follow the builtins under a short label. */
 .composer-mode-menu:has(.composer-mode-menu-group) {
-  width: min(240px, calc(100vw - 24px));
+  width: min(280px, calc(100vw - 24px));
 }
 
 .composer-mode-menu-group {

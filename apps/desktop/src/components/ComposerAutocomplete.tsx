@@ -229,6 +229,7 @@ export function ComposerAutocomplete({
       )}
       role="listbox"
       side="top"
+      gap={4}
       matchAnchorWidth
       initialFocus="none"
       trigger={() => null}

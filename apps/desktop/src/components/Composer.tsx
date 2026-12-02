@@ -1,6 +1,7 @@
 import { isRemoteSession, sessionAllows } from "../lib/remote-session-safety";
 import { inheritedSessionModelBinding } from "../lib/session-model";
 import {
+  type ReactNode,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -59,6 +60,7 @@ import { useComposerModelMenu } from "../features/chat/composer/hooks/useCompose
 import { useVoiceInput } from "../features/voice/useVoiceInput";
 import { ComposerToolbar } from "../features/chat/composer/ComposerToolbar";
 import { ComposerStatus } from "../features/chat/composer/ComposerStatus";
+import { ClaudeCompanion } from "../features/chat/companion/ClaudeCompanion";
 
 const EMPTY_QUEUED_PROMPTS: QueuedPrompt[] = [];
 
@@ -72,9 +74,11 @@ export {
 export function Composer({
   variant = "docked",
   prefill,
+  projectSwitcher,
 }: {
   variant?: "home" | "docked";
   prefill?: ComposerPrefill | null;
+  projectSwitcher?: ReactNode;
 }) {
   const { t } = useTranslation();
   const sendPrompt = useAppStore((s) => s.sendPrompt);
@@ -592,6 +596,7 @@ export function Composer({
           onDragLeave={onComposerDragLeave}
           onDrop={onComposerDrop}
         >
+          {variant === "home" ? <div className="composer-companion-seat"><ClaudeCompanion /></div> : null}
           {inputFocused ? (
             <ComposerAutocomplete
               anchorRef={composerShellRef}
@@ -636,6 +641,7 @@ export function Composer({
             }}
           />
           <ComposerToolbar
+            projectSwitcher={projectSwitcher}
             t={t}
             mode={mode}
             planningLive={planningLive}

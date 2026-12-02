@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, SetStateAction, ReactNode } from "react";
 import type { TFunction } from "i18next";
 import {
   keybindingDisplayParts,
@@ -16,10 +16,8 @@ import { ContextUsageInspector } from "../../../components/ContextUsageInspector
 import { ComposerControlSlots } from "./ComposerControlSlots";
 import { TooltipButton } from "../../../components/ui";
 import {
-  IconArrowUp,
   IconPlus,
   IconSparkles,
-  IconStop,
   IconUndo2,
 } from "../../../components/icons";
 import { LiveVoiceControls } from "../../voice/live/LiveVoiceControls";
@@ -27,11 +25,14 @@ import { ComputerUseIndicator } from "../../computer-use/ComputerUseIndicator";
 import { ComposerModelPicker } from "./ComposerModelPicker";
 import type { useComposerModelMenu } from "./hooks/useComposerModelMenu";
 
+import { ComposerSubmitGlyph } from "./ComposerSubmitGlyph";
+
 type ModelMenuController = ReturnType<typeof useComposerModelMenu>;
 type ContextUsage = Parameters<typeof ContextUsageInspector>[0];
 
 export type ComposerToolbarProps = {
   t: TFunction;
+  projectSwitcher?: ReactNode;
   mode: Mode;
   planningLive: boolean;
   providerId?: string;
@@ -76,6 +77,7 @@ export type ComposerToolbarProps = {
 /** Composer controls: mode, permission, model, plugin actions, and send/stop. */
 export function ComposerToolbar({
   t,
+  projectSwitcher,
   mode,
   planningLive,
   providerId,
@@ -119,6 +121,7 @@ export function ComposerToolbar({
   return (
     <div className="composer-toolbar">
       <div className="composer-left">
+        {projectSwitcher}
         <div className="composer-plus">
           <TooltipButton
             type="button"
@@ -131,7 +134,7 @@ export function ComposerToolbar({
               void pickAndAttach();
             }}
           >
-            <IconPlus size={15} aria-hidden="true" />
+            <IconPlus size={16} aria-hidden="true" />
           </TooltipButton>
         </div>
         {localToolsAllowed ? <LiveVoiceControls t={t} workSessionId={workSessionId} /> : null}
@@ -193,7 +196,6 @@ export function ComposerToolbar({
 
       <div className="composer-right">
         {localToolsAllowed ? <ComposerControlSlots side="right" /> : null}
-        {contextUsage ? <ContextUsageInspector {...contextUsage} /> : null}
         <ComposerModelPicker
           t={t}
           controller={modelMenu}
@@ -207,6 +209,7 @@ export function ComposerToolbar({
           onCloseOtherMenus={() => setPermissionOpen(false)}
           onOpenModelSettings={() => useAppStore.getState().setSettingsTab("agent")}
         />
+        {contextUsage ? <ContextUsageInspector {...contextUsage} /> : null}
         {composerTransforms.map((transform) => {
           const key = `${transform.pluginId}/${transform.id}`;
           const isActive = activeTransformKey === key;
@@ -255,7 +258,7 @@ export function ComposerToolbar({
               showToast(error instanceof Error ? error.message : String(error), { variant: "error" });
             })}
           >
-            <IconStop size={14} />
+            <ComposerSubmitGlyph stop />
           </TooltipButton>
         ) : revisingPlan ? (
           <TooltipButton
@@ -267,7 +270,7 @@ export function ComposerToolbar({
             onClick={() => void submit()}
           >
             <span>{t("plan.sendRevision")}</span>
-            <IconArrowUp size={16} aria-hidden="true" />
+            <ComposerSubmitGlyph />
           </TooltipButton>
         ) : (
           <TooltipButton
@@ -288,7 +291,7 @@ export function ComposerToolbar({
             }
             onClick={() => void submit()}
           >
-            <IconArrowUp size={15} />
+            <ComposerSubmitGlyph />
           </TooltipButton>
         )}
       </div>

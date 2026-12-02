@@ -44,10 +44,10 @@ test("home project switcher guards project operations before React rerenders", (
   assert.match(switcher, /busyRef\.current = false;\s*setBusy\(false\)/);
 });
 
-test("home project switcher is a fixed portaled menu that stays inline in the hero", () => {
+test("home project switcher is a fixed portaled menu led by the status-row chip", () => {
   assert.match(
     styles,
-    /\.empty-hero \.home-project-switcher \{[\s\S]*?display:\s*inline-block;/,
+    /\.composer-toolbar \.project-underline \{[^}]*display: flex;/,
   );
   assert.match(
     styles,
@@ -59,7 +59,7 @@ test("home project switcher is a fixed portaled menu that stays inline in the he
   );
 });
 
-test("home project switcher trigger is the underlined name without a chevron", () => {
+test("home project switcher trigger is a folder and truncated name without a chevron", () => {
   assert.match(
     switcher,
     /<span className="project-underline-name">\{name\}<\/span>\s*<\/button>/,
@@ -67,19 +67,19 @@ test("home project switcher trigger is the underlined name without a chevron", (
   assert.doesNotMatch(switcher, /project-underline-chevron/);
   assert.match(
     styles,
-    /\.empty-hero \.project-underline-name \{[\s\S]*?text-decoration:\s*underline dotted;/,
+    /\.composer-toolbar \.project-underline-name \{[^}]*text-overflow: ellipsis;/,
   );
   assert.match(
     styles,
-    /\.empty-hero \.project-underline\[aria-expanded="true"\] \.project-underline-name \{[\s\S]*?text-decoration-style:\s*solid;/,
+    /max-width: clamp\(100px, 24cqw, 240px\)/,
   );
 });
 
-test("home project switcher lists No project first; a temporary home underlines its scope (#2455)", () => {
+test("home project switcher lists No project first; a temporary home keeps its scope chip (#2455)", () => {
   assert.match(switcher, /key: TEMPORARY_KEY, name: temporaryLabel/);
   assert.match(switcher, /if \(project\.temporary\) return selectTemporary\(\);/);
   assert.match(switcher, /await newSession\(\{ projectPath: null \}\)/);
-  // No extra control under the title: the scope word in the title is the trigger.
+  // The existing scope switcher remains available in the status row.
   assert.doesNotMatch(switcher, /home-project-chip/);
   assert.doesNotMatch(styles, /home-project-chip/);
   assert.match(chatSurface, /<HomeProjectSwitcher temporary name=\{t\("chat\.temporaryScope"\)\} \/>/);

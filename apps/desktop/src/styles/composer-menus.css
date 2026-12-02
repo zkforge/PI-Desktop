@@ -333,7 +333,7 @@
 
 .composer-model-body[data-rail] .composer-model-list,
 .composer-model-body[data-rail] .composer-model-rail {
-  height: min(264px, calc(var(--model-pane-rows, 8) * 30px + 4px));
+  height: min(320px, calc(var(--model-pane-rows, 8) * 26px + 4px));
   max-height: none;
 }
 
@@ -360,7 +360,7 @@
   display: flex;
   flex: 0 0 auto;
   min-width: 0;
-  height: 28px;
+  height: 24px;
   align-items: center;
   gap: 6px;
   padding: 0 8px;
@@ -393,7 +393,7 @@
 }
 
 /* One hairline marker travels between sources instead of each item switching
-   its own state: the eye follows the move. Rows are 28px + a 2px gap. */
+   its own state: the eye follows the move. Rows are 24px + a 2px gap. */
 .composer-model-rail-indicator {
   position: absolute;
   top: 8px;
@@ -402,7 +402,7 @@
   height: 12px;
   border-radius: var(--radius-full);
   background: var(--ds-text-primary);
-  transform: translateY(calc(var(--rail-index, 0) * 30px));
+  transform: translateY(calc(var(--rail-index, 0) * 26px));
   transition:
     transform var(--motion-duration-normal) var(--motion-ease-out),
     opacity var(--motion-duration-fast) var(--motion-ease-out);

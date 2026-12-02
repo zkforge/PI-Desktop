@@ -2090,23 +2090,21 @@ this does not claim an installed full-app settings journey.
 - **Preconditions**: App running in both English and zh-CN locales, with an
   empty home and a docked transcript available.
 - **Steps**: 1) Inspect the expanded and collapsed sidebar. 2) Inspect the
-  empty-home hero and docked composer. 3) Observe the eight-frame mascot GIF
-  looping in place, move the pointer over it, and confirm its cadence and
-  geometry do not change. Enable reduced motion and confirm the still first
-  frame is shown. 4) Focus the footer Settings and Plugins icons, then each
-  project/Temporary session create control. 5) Open Settings and the composer
-  input.
-- **Expected**: Visible shell identity reads `PI-Desktop`; the empty-home hero
-  renders the theme-matching 100px `HomeMascotLogo` GIF with a short idle hold
-  and a looping wave. Pointer hover does not alter the cadence or geometry,
-  and reduced motion shows the matching still first frame.
-  The expanded/collapsed
-  sidebar renders the derived `src/assets/brand/logo-*.png` asset through `BrandLogo`
-  and the docked composer prompt row has no leading
-  brand icon or reserved icon slot and its text aligns directly with the input
-  gutter. The right Composer toolbar shows a Bot model × reasoning chip and
-  the single submit slot; an installed plugin may contribute text actions
-  between them. Without such a plugin no prompt-enhancement action appears.
+  empty-home greeting and docked composer. 3) Confirm both artwork seats are
+  empty and remain so with reduced motion. 4) Focus each existing composer
+  control and open its menu with the keyboard. 5) Narrow the composer column.
+- **Expected**: Existing localized greeting copy names the selected project.
+  The greeting is left-aligned near the top; its mark seat is 24×24. The
+  companion seat is 36×24 and appears only on home. The input card remains
+  bottom-docked with identical geometry after the first message. Its attach,
+  existing Live Voice and return-arrow Send use 24px boxes; running with an
+  empty draft shows a ring-and-square Stop. Disabled Send has no filled disc.
+  Status remains one 28px line with 20px chips. Only the model name truncates;
+  effort and permission remain visible. Mode and permission are text-only.
+  Model/effort is one chip followed by the 14px context ring. All composer
+  menus open upward with 4px separation, a blue selection check without fill,
+  and hover/keyboard fill. Model search is a bare hairline row and only the
+  option list scrolls. Existing plugin enhancement/undo actions remain.
   The footer Settings and Plugins actions are compact icon buttons;
   Plugins sits immediately to the right of Settings and exposes a localized
   accessible name. Every scoped session-creation control uses the dedicated
@@ -2115,8 +2113,7 @@ this does not claim an installed full-app settings journey.
 - **Specs linked**: `04-ux/01-ui-ia.md`, `04-ux/07-ui-design-system.md`,
   `04-ux/08-component-spec.md`, `04-ux/09-interaction-patterns.md`,
   `08-meta/decisions-log.md` (D094/D160/D293),
-  `../../adr/0031-icon-free-composer-prompt-row.md`,
-  `../../adr/0152-eight-frame-empty-home-mascot-gif.md`
+  `../../adr/0031-icon-free-composer-prompt-row.md`
 - **Acceptance**: Quality (brand consistency and key operations feel polished)
 - **Milestone**: M5
 - **Status**: Unit-covered (`renderer-branding.test.mjs`); scenario Documented

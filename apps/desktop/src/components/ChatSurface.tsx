@@ -5,7 +5,6 @@ import {
   vendorAccountOmitsSessionModel,
 } from "../lib/chat-launch-error";
 import { Composer } from "./Composer";
-import { HomeMascotLogo } from "./HomeMascotLogo";
 import { HomeProjectSwitcher } from "./HomeProjectSwitcher";
 import { IconX } from "./icons";
 import { TooltipButton } from "./ui";
@@ -16,6 +15,7 @@ import { headPermission } from "../lib/pending-permissions";
 import { headAsk } from "../lib/pending-asks";
 
 import { isRemoteSession } from "../lib/remote-session-safety";
+import { GreetingMark } from "../features/chat/companion/ClaudeCompanion";
 const StableComposer = memo(Composer);
 
 function i18nHasError(t: (key: string) => string, code: string) {
@@ -177,35 +177,31 @@ export const ChatSurface = memo(function ChatSurface({
           <div className="home-scroll">
             <div className="home-stack-inner">
               <div className="empty-hero">
-                <div
-                  className="empty-hero-icon"
-                  data-testid="home-icon"
-                  aria-hidden
-                >
-                  <HomeMascotLogo />
-                </div>
                 <h1>
-                  {heroProject ? (
+                  <GreetingMark />
+                  <span>{heroProject ? (
                     <>
                       {emptyTitleParts.before}
-                      <HomeProjectSwitcher name={heroProject} path={isRemoteSession(activeSession) ? null : workspace?.path || activeSession?.projectPath || null} />
+                      {heroProject}
                       {emptyTitleParts.after}
                     </>
                   ) : isTemporarySession ? (
                     <>
                       {temporaryTitleParts.before}
-                      <HomeProjectSwitcher temporary name={t("chat.temporaryScope")} />
+                      {t("chat.temporaryScope")}
                       {temporaryTitleParts.after}
                     </>
                   ) : (
                     t("chat.emptyTitle")
-                  )}
+                  )}</span>
                 </h1>
               </div>
             </div>
           </div>
           <div className="home-composer-wrap">
-            <StableComposer variant="home" />
+            <StableComposer variant="home" projectSwitcher={heroProject ? (
+              <HomeProjectSwitcher name={heroProject} path={isRemoteSession(activeSession) ? null : workspace?.path || activeSession?.projectPath || null} />
+            ) : isTemporarySession ? <HomeProjectSwitcher temporary name={t("chat.temporaryScope")} /> : undefined} />
           </div>
         </div>
       ) : (

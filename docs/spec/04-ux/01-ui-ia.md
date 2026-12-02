@@ -50,8 +50,7 @@ destination, chat as the home surface, tools and permissions inline.
   discoverable through Settings → Project archive.
   Collapsible to an icon rail (Cmd/Ctrl+B). Its expanded column is user-resizable
   from 240px to 520px (default 264px); dragging below 160px collapses it.
-- **Product identity**: runtime shell copy uses `PI-Desktop`; the home hero and
-  sidebar reuse the derived `src/assets/brand/logo-*.png` marks, while composer prompt
+- **Product identity**: runtime shell copy uses `PI-Desktop`; the sidebar reuses the derived `src/assets/brand/logo-*.png` marks, while composer prompt
   rows have no leading brand icon and session-creation controls use a dedicated
   message-plus icon. On
   Windows/Linux, the expanded sidebar begins with a keyboard-accessible Home
@@ -164,7 +163,7 @@ destination, chat as the home surface, tools and permissions inline.
   the former context-panel overlay; workspace/model/status info lives in the
   composer chips and Settings instead.
 - **Composer**: workspace-agnostic floating pill anchored to the conversation
-  destination — centered empty-home content above a bottom-reserved composer
+  destination — top-aligned empty-home greeting above a bottom-reserved composer
   (D111/D204/D206), bottom-docked in a transcript, with no project / Local / branch
   rail (D095).
   Its left-of-input operating-mode chip is the sole active-session control for
@@ -181,7 +180,7 @@ destination, chat as the home surface, tools and permissions inline.
 
 ### 3.1 Chat home (default)
 - Empty state: a restrained hero title ("What can I help you build?" — an open
-  project turns its name into a dotted-underline
+  project is named in the greeting, with a status-row project
   switcher that lists the sidebar's open projects, can search them, can
   clone a git repository from a syntactically public remote (ADR 0247 / D416), and can open another local folder or a remote project on a connected host), an optional first-run
   checklist, and a bottom-reserved composer. Task entry starts directly in the composer; no
@@ -489,7 +488,7 @@ shared capability contract:
 | Startup guide / announcement | first launch (once) or Settings → About / first launch of a release with an enabled announcement (once) | [05-onboarding](05-onboarding.md) §3–§5 |
 | Notification inbox | none (entry removed, issue #2431) | All/Unread views, task failure rows only (successful completions are hidden, D295), mark-all-read and clear actions (D130/D117) |
 | Toasts | events (plugin toast, backend restored, copy) | top-center of the live main-content safe area; viewport fallback; 4s default, 8s for errors |
-| Project switcher | empty-home underlined project name | sidebar open projects + search + clone git project + open project |
+| Project switcher | empty-home status-row project chip | sidebar open projects + search + clone git project + open project |
 
 ## 5. Navigation model
 
@@ -507,12 +506,12 @@ shared capability contract:
   `chat`. Selecting a temporary thread clears the visible active workspace
   before loading it.
 - Empty home has four explicit session states: a project-bound session shows
-  the project-underlined welcome; clicking the name opens a searchable
+  a project-named welcome; its status-row project chip opens a searchable
   switcher of the sidebar's open projects instead of the folder picker. An
   open project with no session yet names the hero the same way, because that
   empty home already belongs to it and a task started there lands in the
   project. A temporary session shows dedicated temporary-chat copy whose scope
-  word ("temporarily" / 临时) is underlined like a project name and opens the
+  word ("temporarily" / 临时) appears in the greeting and its status chip opens the
   same switcher; with no project and no session the generic welcome title
   stands. The switcher
   lists "Temporary chat" first, so the next task can leave or join a project from
@@ -547,7 +546,7 @@ shared capability contract:
 
 - No provider configured → blocking guidance toward Settings before first run
   (`MODEL_NOT_CONFIGURED`).
-- No workspace → home hero without project underline. The Composer never
+- No workspace → home greeting without project chip. The Composer never
   renders a workspace rail.
 - Background project session → the originating project row retains its
   running/error indicator. Selected shell state can move independently while

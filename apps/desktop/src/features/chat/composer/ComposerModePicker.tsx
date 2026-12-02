@@ -3,14 +3,13 @@ import type { TFunction } from "i18next";
 import type { Mode } from "@pi-desktop/shared";
 import { AnchoredMenu } from "../../../components/settings/AnchoredMenu";
 import { TooltipButton } from "../../../components/ui";
-import { IconCheck, IconChevronDown } from "../../../components/icons";
+import { IconCheck } from "../../../components/icons";
 import { useModesStore } from "../../modes/modes-store";
 import {
   modeDisplayLabel,
   userModePickerEntries,
   type UserModePickerEntry,
 } from "../../modes/mode-picker-model";
-import { ModeIcon } from "./ComposerModeIcon";
 import { MODE_CYCLE } from "./model";
 import "../../../styles/modes.css";
 
@@ -44,7 +43,6 @@ export function ComposerModePicker({
   const catalog = useModesStore((state) => state.catalog);
   const userEntries = userModePickerEntries(catalog);
   const label = modeDisplayLabel(t, mode, catalog);
-  const staged = catalog?.modes.find((entry) => entry.id === mode && !entry.reserved)?.staged;
   // Only the builtin Plan negotiates a proposal, so only Plan has planning copy.
   const planningCopy = t("plan.planning");
   return (
@@ -57,6 +55,7 @@ export function ComposerModePicker({
       role="menu"
       align="start"
       side="top"
+      gap={4}
       trigger={(ref) => (
         <TooltipButton
           ref={ref}
@@ -79,14 +78,8 @@ export function ComposerModePicker({
           }}
         >
           <span className="composer-mode-chip-face" key={mode}>
-            <ModeIcon mode={mode} staged={staged} />
             <span className="composer-mode-chip-label text-sm">{label}</span>
           </span>
-          <IconChevronDown
-            size={12}
-            aria-hidden="true"
-            className="composer-mode-chip-caret"
-          />
         </TooltipButton>
       )}
     >
@@ -103,7 +96,9 @@ export function ComposerModePicker({
             await onSelect(candidate);
           }}
         >
-          <span className="flex-1 text-left">{modeDisplayLabel(t, candidate, catalog)}</span>
+          <span className="flex-1 text-left">{modeDisplayLabel(t, candidate, catalog)}
+            <span className="composer-menu-description">{t(candidate === "agent" ? "chat.modeAgentDescription" : candidate === "plan" ? "chat.modePlanDescription" : "chat.modeGoalDescription")}</span>
+          </span>
           {mode === candidate ? <IconCheck size={13} /> : null}
         </button>
       ))}
@@ -171,7 +166,7 @@ export function ComposerUserModeItems({
               void onPick(entry.id);
             }}
           >
-            <span className="composer-mode-item-label flex-1 text-left">{entry.label}</span>
+            <span className="composer-mode-item-label flex-1 text-left">{entry.label}<span className="composer-menu-description">{entry.description}</span></span>
             {unavailable ? (
               <span className="composer-mode-item-note">{t("modes.picker.unavailable")}</span>
             ) : mode === entry.id ? (

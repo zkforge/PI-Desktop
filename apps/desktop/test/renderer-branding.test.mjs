@@ -60,7 +60,8 @@ test("app chrome uses the shared brand asset without branding the composer input
   await assert.rejects(
     () => access(new URL("../src/assets/home-mascot-groups.png", import.meta.url)),
   );
-  assert.match(chatSurface, /<HomeMascotLogo \/>/);
+  assert.doesNotMatch(chatSurface, /<HomeMascotLogo \/>/);
+  assert.match(chatSurface, /<GreetingMark \/>/);
   assert.match(mascotLogo, /import mascotMotionDarkUrl from\s*"\.\.\/assets\/home-mascot-dark\.gif"/);
   assert.match(mascotLogo, /import mascotMotionLightUrl from\s*"\.\.\/assets\/home-mascot-light\.gif"/);
   assert.match(mascotLogo, /import mascotStillDarkUrl from\s*"\.\.\/assets\/home-mascot-still-dark\.png"/);

@@ -58,25 +58,13 @@ test("composer runtime chips keep compact line-height for descenders", () => {
   );
 });
 
-test("mode selector reserves the longest localized label width", () => {
-  assert.match(
-    composerSource,
-    /className={`icon-btn mode-chip composer-mode-chip/
-  );
-
-  const block = styles.match(/\.composer-mode-chip\s*\{[^}]+\}/)?.[0] ?? "";
-  // The reservation scales with the label's font (--font-scale), so the
-  // localized mode name stays complete at every appearance font size (#1866).
-  for (const prop of ["width", "min-width", "max-width", "flex"]) {
-    assert.match(
-      block,
-      new RegExp(`${prop.replace("-", "\\-")}:\\s*${prop === "flex" ? "0 0 " : ""}calc\\(96px \\* var\\(--font-scale, 1\\)\\);`),
-    );
-  }
-  assert.match(styles, /\.composer-mode-chip-label\s*\{[\s\S]*?text-overflow:\s*ellipsis;/);
+test("text-only mode chip sizes to its localized label", () => {
+  assert.match(composerSource, /className={`icon-btn mode-chip composer-mode-chip/);
+  assert.match(styles, /\.composer-toolbar \.mode-chip \{[^}]*width: auto;[^}]*max-width: none;[^}]*flex: none;/);
+  assert.match(styles, /\.composer-left \{[^}]*flex: 0 0 auto;/);
 });
 
-test("mode chip cross-fades on switch and pulses while planning is live", () => {
+test("text-only mode chip retains planning semantics without decorative animation", () => {
   assert.match(composerSource, /data-planning=\{planningLive \? "true" : undefined\}/);
   assert.match(composerSource, /className="composer-mode-chip-face"/);
   assert.match(
@@ -84,16 +72,5 @@ test("mode chip cross-fades on switch and pulses while planning is live", () => 
     // Only the builtin Plan negotiates a proposal; Goal runs as a staged mode.
     /const planningLive =\s*isRunning && planningState === "planning" && mode === "plan";/,
   );
-  assert.match(
-    styles,
-    /\.composer-mode-chip-face\s*\{[\s\S]*?animation:\s*composer-mode-face-in/,
-  );
-  assert.match(
-    styles,
-    /\.composer-mode-chip\[data-planning="true"\] svg\s*\{[\s\S]*?animation:\s*composer-mode-planning-pulse/,
-  );
-  assert.match(
-    styles,
-    /prefers-reduced-motion:\s*reduce[\s\S]*?\.composer-mode-chip-face,/,
-  );
+  assert.match(styles, /\.composer-mode-chip-face \{ animation: none; \}/);
 });
