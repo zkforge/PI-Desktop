@@ -1,0 +1,41 @@
+/*
+  CCD settings grammar (ADR 0347): a group of settings is one white card with
+  a hairline outline; its rows are flat and divided by hairlines instead of
+  floating as separate tiles. Panels with mixed content (editors, forms) take
+  the same card surface.
+*/
+
+.dialog.settings-dialog {
+  padding: 0;
+}
+
+.settings-panel {
+  border: 1px solid var(--ds-border-default);
+  background: var(--ds-bg-elevated-opaque);
+}
+
+.settings-panel:has(> .settings-row) {
+  gap: 0;
+  border: 1px solid var(--ds-border-default);
+  background: var(--ds-bg-elevated-opaque);
+  overflow: hidden;
+}
+
+.settings-panel > .settings-row {
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-panel > .settings-row + .settings-row {
+  border-top: 1px solid var(--ds-border-subtle);
+}
+
+/* A nested row stays inside the card; the indent moves to its copy. */
+.settings-panel > .settings-row.settings-row-nested {
+  margin-inline-start: 0;
+  padding-inline-start: 36px;
+}
+
+.settings-row-title { font-size: var(--text-base); line-height: var(--leading-body); }

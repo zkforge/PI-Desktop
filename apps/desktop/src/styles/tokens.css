@@ -271,9 +271,9 @@
   --ds-settings-nav-active: #ecebe8;
   --ds-field-inset-bg: #f3f3f2;
   --ds-field-inset-focus-bg: #ffffff;
-  --ds-switch-track-off: #f3f3f2;
-  --ds-switch-track-off-hover: #f0f0ee;
-  --ds-switch-ring-off: #e0e0df;
+  --ds-switch-track-off: #e1e0dd;
+  --ds-switch-track-off-hover: #d6d5d1;
+  --ds-switch-ring-off: #d6d5d1;
   --ds-switch-knob-off: #ffffff;
   --ds-switch-knob-on: #ffffff;
   --ds-send-disabled-bg: transparent;
