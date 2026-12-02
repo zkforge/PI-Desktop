@@ -9,6 +9,8 @@ export type SessionMessageSnapshot = {
   /** First physical position for each id; duplicate arrays are not indexed updates. */
   readonly positions: ReadonlyMap<string, number>;
   readonly unique: boolean;
+  /** Start of the tail produced by live appends since the last rewrite. */
+  readonly appendStart?: number;
 };
 
 type TrackedSessionMessages = {
@@ -166,6 +168,7 @@ export function registerSessionMessageAppend(previous: UiMessage[], next: UiMess
       positions,
       unique: true,
       blocks: Object.freeze(blocks),
+      appendStart: snapshot.appendStart ?? previous.length,
     }),
     toolPositions: nextToolPositions,
   });

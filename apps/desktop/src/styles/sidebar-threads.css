@@ -9,7 +9,7 @@
   min-height: 28px;
   border-radius: var(--radius-sm);
   color: var(--ds-text-secondary);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .thread-item {
@@ -217,14 +217,13 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-2xs);
+  border-radius: var(--radius-xs);
   color: var(--ds-text-muted);
   opacity: 0;
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .sidebar-session-group-add:hover {
@@ -348,7 +347,7 @@
   color: var(--ds-text-muted);
   font-size: var(--text-xs-plus);
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .sidebar-load-more:hover {

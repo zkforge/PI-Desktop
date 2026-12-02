@@ -5460,3 +5460,11 @@ See ADR 0344.
   every spelling and asks for `path` alone. Identical values still fold.
 - Transcripts recorded earlier keep their meaning: the compaction file-op
   collector still reads `path` first, which is how those calls ran.
+
+## 2026-12-02 — Warm paper becomes the desktop visual baseline (D691)
+
+- Replace the cool neutral palette with warm paper surfaces. Use blue for
+  interaction accents and ink for primary actions.
+- Set the home greeting in a system serif. Give user turns a soft bubble and
+  render assistant prose directly on the canvas. Fade new live messages up
+  once, with stationary history and streaming updates.

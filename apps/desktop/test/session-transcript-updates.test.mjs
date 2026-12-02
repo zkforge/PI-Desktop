@@ -88,6 +88,27 @@ test("unknown arrays validate once and receive independent owners", () => {
   assert.equal(getSessionMessageSnapshot(reordered).positions.get("row-2"), 0);
 });
 
+test("live append positions survive token updates and restart at structural rewrites", () => {
+  const loaded = history(2);
+  const sent = upsertLiveSessionMessage(loaded, message("sent", { role: "user" }));
+  const started = upsertLiveSessionMessage(sent, message("live", { status: "streaming" }));
+  const streamed = upsertLiveSessionMessage(started, message("live", { content: "next token" }));
+  assert.equal(getSessionMessageSnapshot(loaded).appendStart, undefined);
+  assert.equal(getSessionMessageSnapshot(streamed).appendStart, loaded.length);
+  assert.equal(getSessionMessageSnapshot(streamed).positions.get("live"), sent.length);
+
+  const rekeyed = projectMessageEnd(streamed, {
+    type: "message_end",
+    replacesMessageId: "live",
+    message: message("durable"),
+  });
+  assert.equal(rekeyed.length, streamed.length);
+  assert.equal(getSessionMessageSnapshot(rekeyed).appendStart, rekeyed.length - 1);
+  const prepended = [message("earlier"), ...rekeyed];
+  assert.equal(getSessionMessageSnapshot(prepended).appendStart, undefined);
+  assert.notEqual(getSessionMessageSnapshot(prepended).owner, getSessionMessageSnapshot(rekeyed).owner);
+});
+
 test("duplicates keep first position, last value and become a tracked unique array", () => {
   const rows = [message("a"), message("b"), message("a", { content: "last a" }), message("c"), message("b", { content: "last b" })];
   const source = getSessionMessageSnapshot(rows);

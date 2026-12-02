@@ -863,6 +863,7 @@ export function useTranscriptScroll({
     showJump,
     historyEntries,
     tailEntry,
+    renderedTailId: visible.at(-1)?.id,
     minimapMessages,
     hasEarlierHistory,
     hydrationBounded,

@@ -32,7 +32,7 @@ test("boot path renders a branded startup splash instead of plain status text", 
 });
 
 test("startup splash motion respects reduced-motion and uses design tokens", () => {
-  assert.match(css, /--motion-duration-fast:\s*150ms/);
+  assert.match(css, /--motion-duration-fast:\s*120ms/);
   assert.match(css, /--motion-duration-normal:\s*200ms/);
   assert.match(css, /--motion-duration-slow:\s*300ms/);
   assert.match(css, /--motion-ease-out:\s*cubic-bezier/);

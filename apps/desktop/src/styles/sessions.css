@@ -199,7 +199,7 @@
   background: var(--ds-tile);
   padding: 6px 10px;
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .import-row:hover {
@@ -416,11 +416,9 @@
   0%,
   100% {
     opacity: 1;
-    transform: scale(1);
   }
   50% {
     opacity: 0.68;
-    transform: scale(0.78);
   }
 }
 
@@ -480,8 +478,8 @@
   pointer-events: none;
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .thread-item:hover .thread-item-more,
@@ -543,7 +541,7 @@
   border: 1px solid var(--ds-border-subtle);
   border-radius: var(--radius-md-plus);
   background: var(--ds-bg-elevated-opaque, var(--ds-bg-primary));
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
 }
 
 .sidebar-floating-menu {
@@ -564,7 +562,7 @@
   max-width: calc(100vw - 16px);
   max-height: min(360px, calc(100vh - 16px));
   overflow-y: auto;
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
 }
 
 .sidebar-row-menu .sidebar-menu-submenu-trigger[aria-expanded="true"] {
@@ -768,9 +766,8 @@
   opacity: 0;
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .sidebar-list-toolbar:hover .sidebar-toolbar-button,
@@ -890,7 +887,7 @@
   border: 1px solid var(--ds-border-default);
   border-radius: var(--radius-md);
   background: var(--ds-bg-elevated-opaque, var(--ds-bg-primary));
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
   color: var(--ds-text-secondary);
   font-family: var(--font-sans);
   font-size: var(--text-sm);

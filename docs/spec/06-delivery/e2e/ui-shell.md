@@ -995,8 +995,8 @@
   3. Switch the app language to `zh-CN` and re-check the same labels.
   4. Hover jump-latest (when visible), stop, search rows, and profile menu items.
 - **Expected**:
-  - Selection highlight uses a neutral text-primary wash (not browser-default blue).
-  - Caret/form accent colors stay on the monochrome token ramp.
+  - Selection uses the blue accent at 22% over the current surface.
+  - Carets use primary ink. Form accents and keyboard focus rings use blue.
   - English section labels may use uppercase + wide tracking; `zh-CN` labels use normal tracking without forced uppercase.
   - Listed chrome controls ease background/color changes via shared motion tokens.
 - **Specs linked**: `04-ux/07-ui-design-system.md`, `04-ux/08-component-spec.md`
@@ -1023,13 +1023,13 @@
      dock question card with its option row. Apply custom surface variables,
      keyboard-focus both searches, then remove the custom theme.
 - **Expected**:
-  - Work panel body reads as quiet `#fafafa` inset paper with a white header band.
-  - Settings fields, browser URL, segment tracks, and shortcut keycaps use light inset fills; focused fields lift with a neutral ring.
-  - Toggle on-state keeps a white knob on the near-black track.
+  - Work panel body uses `#efeee9` inset paper with a white header band.
+  - Settings fields, browser URL, segment tracks, and shortcut keycaps use light inset fills; focused fields use a blue ring.
+  - Toggle on-state uses a blue track and a white knob in light mode.
   - Hover fills on file-tree/diff/resize ease with shared motion tokens, and the divider matches the sidebar: a 32px centered grip on direct hover/focus, not a full-height hairline; keyboard focus and an in-progress drag use the solid accent.
-  - Light dialog scrim is softer than the dark 45% veil (~28% ink).
+  - The flat black dialog scrim uses 35% opacity in light mode and 55% in dark mode.
   - The dock question card paints the composer plate in both palettes — light
-    `#ffffff` with the composer shadow, dark 96% `#212121` — and its option rows
+    `#ffffff` in light and `#2b2b28` in dark, with the composer shadow — and its option rows
     are inlaid `--ds-tile-deep` fills with no raised shadow. A custom
     `--ds-bg-composer` / `--ds-tile-deep` repaints both, and removing it
     restores the built-in paint.
@@ -1038,11 +1038,9 @@
     plain blocks transparent.
   - Custom variables repaint the corresponding fills, keycap ink, and search
     focus states; removing them restores the built-in 8-bit RGBA paint and the
-    existing shadows/focus rings. Prose ink mixes follow `--ds-text-primary`,
-    and the `one-dark-pro` / `one-light` Shiki plate and its ink stay with the
-    Shiki theme by design. This batch does not change plugin APIs.
+    shadows and focus rings. Code blocks use elevated paper with Shiki syntax ink.
 - **Specs linked**: `04-ux/07-ui-design-system.md`, `04-ux/08-component-spec.md`
-- **Acceptance**: D148
+- **Acceptance**: D148, D691
 - **Milestone**: M5
 - **Status detail**: `pnpm test:e2e:theme-surfaces` exercises these ordinary fills,
   focus states, and built-in restoration with real Chromium, production CSS,

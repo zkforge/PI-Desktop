@@ -21,15 +21,14 @@ test("chat prose keeps a refined hierarchy and quieter chrome", () => {
   assert.match(stylesSource, /\.prose-chat\s*\{/);
   assert.match(stylesSource, /\.prose-chat h1\s*\{[\s\S]*?font-size:\s*var\(--text-xl\)/);
   assert.match(stylesSource, /\.prose-chat h2\s*\{[\s\S]*?font-size:\s*var\(--text-lg-plus\)/);
-  // D297: a blockquote is a soft tile, not a rail; no prose block draws a stroke.
+  // A blockquote is a soft tile without a rail.
   assert.match(stylesSource, /\.prose-chat blockquote\s*\{[^}]*background:\s*var\(--ds-tile\)/);
   assert.doesNotMatch(stylesSource, /\.prose-chat blockquote\s*\{[^}]*border-left/);
   assert.match(stylesSource, /\.prose-chat hr\s*\{[^}]*height:\s*0/);
   assert.match(stylesSource, /\.prose-chat code\s*\{/);
-  // Tables carry no shell or cell rules: header is the deep tile, body rows
-  // alternate the faint tile, hover lifts a step.
+  // A hairline frames the table. Row separation is tonal.
   assert.match(stylesSource, /\.prose-chat \.table-wrap\s*\{/);
-  assert.doesNotMatch(stylesSource, /\.prose-chat \.table-wrap\s*\{[^}]*border:/);
+  assert.match(stylesSource, /\.prose-chat \.table-wrap\s*\{[^}]*border:\s*1px solid var\(--ds-border-default\)/);
   assert.doesNotMatch(stylesSource, /\.prose-chat th,\s*\.prose-chat td\s*\{[^}]*border-bottom/);
   assert.match(stylesSource, /\.prose-chat th\s*\{[^}]*background:\s*var\(--ds-tile-deep\)/);
   assert.match(stylesSource, /\.prose-chat tbody tr:nth-child\(even\) td\s*\{[^}]*background:\s*var\(--ds-tile\)/);
@@ -44,7 +43,7 @@ test("chat prose keeps a refined hierarchy and quieter chrome", () => {
   );
   assert.doesNotMatch(stylesSource, /\.prose-chat th\s*\{[^}]*white-space:\s*nowrap/);
   assert.match(stylesSource, /\.code-block\s*\{[^}]*border-radius:\s*var\(--radius-md-plus\)/);
-  assert.doesNotMatch(stylesSource, /\.code-block\s*\{[^}]*border:/);
+  assert.match(stylesSource, /\.code-block\s*\{[^}]*border:\s*1px solid var\(--ds-border-default\)/);
   assert.doesNotMatch(stylesSource, /\.code-block-head\s*\{[^}]*border-bottom/);
   assert.match(stylesSource, /\.code-block-lang\s*\{[\s\S]*?font-family:\s*var\(--font-mono\)/);
   assert.match(stylesSource, /\.thinking-prose\s*\{[\s\S]*?font-size:\s*var\(--text-sm-plus\)/);
@@ -70,19 +69,16 @@ test("markdown resolves relative file links against a base directory", () => {
   assert.match(filesTabSource, /baseDir=\{fileDirOf\(selected\)\}/);
 });
 
-test("code blocks use one-dark-pro with a single surface background", () => {
+test("code blocks keep Shiki syntax ink on a single paper surface", () => {
   assert.match(
     shikiSource,
     /export const THEMES = \{\s*light:\s*"one-light",\s*dark:\s*"one-dark-pro"\s*\}/,
   );
   assert.doesNotMatch(shikiSource, /github-light|github-dark/);
 
-  // Outer card owns the one-dark / one-light editor bg once.
-  assert.match(stylesSource, /\.code-block\s*\{[\s\S]*?--code-block-bg:\s*#282c34/);
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\] \.code-block\s*\{[\s\S]*?--code-block-bg:\s*#fafafa/,
-  );
+  // Both themes paint the code surface at the outer card.
+  assert.match(stylesSource, /\.code-block\s*\{[^}]*background:\s*var\(--ds-bg-elevated\)/);
+  assert.doesNotMatch(stylesSource, /:root\[data-theme="light"\] \.code-block\s*\{[^}]*background:/);
 
   // No nested wash on pre/code/token spans.
   assert.match(
@@ -106,24 +102,13 @@ test("code blocks use one-dark-pro with a single surface background", () => {
 });
 
 test("light theme markdown uses paper-quiet surfaces", () => {
-  /*
-    Each pattern stays inside one rule body with `[^}]*`. An unbounded `[\s\S]*?`
-    would happily run past the closing brace and match a declaration from some
-    later rule, so a stale assertion would keep passing after the CSS moved on.
-  */
-  /*
-    The light ink mixes read `--ds-text-primary`, whose light value is the
-    #1a1c1f they used to hardcode: paint-identical, and now a contributed theme
-    can move the whole light ink tier at once (issue #341).
-  */
-  // Links keep the underline from the base rule and only soften its colour here.
   assert.match(
     stylesSource,
-    /:root\[data-theme="light"\] \.prose-chat a\s*\{[^}]*text-decoration-color:\s*color-mix\(in oklab,\s*var\(--ds-text-primary\) 30%/,
+    /\.prose-chat a\s*\{[^}]*color:\s*var\(--ds-accent\)[^}]*text-decoration-line:\s*underline/,
   );
   assert.match(
     stylesSource,
-    /:root\[data-theme="light"\] \.prose-chat code\s*\{[^}]*background:\s*color-mix\(in oklab,\s*var\(--ds-text-primary\) 6%/,
+    /\.prose-chat code\s*\{[^}]*background:\s*var\(--ds-bg-inset\)[^}]*border:\s*1px solid var\(--ds-border-default\)/,
   );
   // Blockquotes keep their muted ink in light; the tile fill comes from the
   // theme-agnostic base rule, so the override sets colour only (D297).

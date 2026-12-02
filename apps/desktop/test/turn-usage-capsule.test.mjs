@@ -134,10 +134,10 @@ test("the capsule styles use surface tokens and match the meta chip height", () 
   assert.match(popoverRule, /z-index: 60/);
   assert.match(popoverRule, /width: min\(268px, calc\(100vw - 32px\)\)/);
   assert.match(popoverRule, /background: var\(--ds-bg-elevated-opaque\)/);
-  assert.match(popoverRule, /border: 1px solid var\(--ds-border-default\)/);
-  assert.match(popoverRule, /border-radius: var\(--radius-md-plus\)/);
+  assert.match(popoverRule, /border: 1px solid transparent/);
+  assert.match(popoverRule, /border-radius: var\(--radius-lg\)/);
   assert.match(popoverRule, /padding: 12px/);
-  assert.match(popoverRule, /box-shadow: var\(--ds-shadow-dialog\)/);
+  assert.match(popoverRule, /box-shadow: var\(--ds-shadow-popover\)/);
   assert.match(css, /\.turn-usage-popover\.is-open \{/);
   assert.match(
     css,

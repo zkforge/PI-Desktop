@@ -102,8 +102,8 @@
   border-radius: var(--radius-md);
   color: var(--ds-text-muted);
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .composer-queued-prompt-action {
@@ -163,24 +163,31 @@
   /* Positioning context for the autocomplete panel (D123–D125, ADR 0024). */
   position: relative;
   width: 100%;
-  border-radius: var(--ds-composer-radius, var(--radius-2xl));
+  border-radius: var(--ds-composer-radius, var(--radius-3xl));
   background: var(--ds-bg-composer);
   box-shadow: var(--ds-shadow-composer);
   isolation: isolate;
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    box-shadow var(--motion-duration-normal) var(--motion-ease-out),
-    transform var(--motion-duration-normal) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-color);
 }
 
-/* Focus deepens the lift; the shell never gains a stroke (D297). */
+/* Dark contributed themes can set the elevated-primary plate independently. */
+:root[data-theme="dark"] .composer-shell {
+  background: var(--ds-bg-elevated-primary);
+}
+
+.composer-shell:hover {
+  box-shadow: var(--ds-shadow-composer-hover);
+}
+
 .composer-shell:focus-within {
-  box-shadow: 0 7px 24px color-mix(in oklab, var(--ds-text-primary) 9%, transparent);
+  box-shadow: var(--ds-shadow-composer-focus);
 }
 
 /* Native file-system drops get a target cue without changing shell geometry. */
 .composer-shell.is-drop-target {
-  outline: 2px solid color-mix(in oklab, var(--ds-accent) 72%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: 3px;
 }
 
@@ -198,15 +205,19 @@
   width: 100%;
 }
 
+.composer-input::placeholder {
+  color: var(--ds-placeholder-ink);
+  opacity: 1;
+}
+
 .composer-placeholder {
   position: absolute;
   inset: 0;
   overflow: hidden;
   padding-top: 2px;
-  color: var(--ds-text-secondary);
+  color: var(--ds-placeholder-ink);
   font-size: var(--text-base);
   line-height: var(--leading-body);
-  opacity: 0.72;
   pointer-events: none;
   text-overflow: ellipsis;
   user-select: none;
@@ -220,7 +231,7 @@
   }
 
   to {
-    opacity: 0.72;
+    opacity: 1;
   }
 }
 
@@ -237,14 +248,12 @@
   align-items: baseline;
   gap: 8px;
   color: var(--ds-text-primary);
-  /* The shared fade ends at the placeholder's own weight, not this one's. */
   animation: none;
 }
 
 .composer-suggestion-text {
   min-width: 0;
   overflow: hidden;
-  /* 62% of primary ink: brighter than the shell placeholder's 42% at 0.72. */
   opacity: 0.62;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -376,7 +385,7 @@
 }
 
 .composer-chip[data-action="expand-text-reference"]:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--ds-accent) 72%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: 1px;
 }
 
@@ -409,8 +418,8 @@
   border-radius: var(--radius-full);
   color: var(--ds-text-muted);
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .composer-chip-remove:hover,
@@ -488,13 +497,12 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   padding: 0 8px;
   color: var(--ds-text-secondary);
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .icon-btn:hover {
@@ -514,14 +522,15 @@
   flex: 0 0 28px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--ds-accent);
-  color: var(--ds-bg-primary);
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-out), transform var(--motion-duration-fast) var(--motion-ease-out);
+  border-radius: var(--radius-sm);
+  background: var(--ds-primary-action-bg);
+  color: var(--ds-primary-action-fg);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
-.send-btn:hover:not(:disabled) {
-  opacity: 0.9;
+.send-btn:hover:not(:disabled),
+.send-btn:active:not(:disabled) {
+  background: var(--ds-primary-action-hover);
 }
 
 .send-btn:disabled {
@@ -537,22 +546,17 @@
   flex: 0 0 28px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: color-mix(in oklab, var(--ds-text-primary) 16%, transparent);
   color: var(--ds-text-primary);
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    opacity var(--motion-duration-fast) var(--motion-ease-color);
 }
 
-.stop-btn:hover {
-  background: color-mix(in oklab, var(--ds-text-primary) 22%, transparent);
-}
-
-.send-btn:active:not(:disabled),
+.stop-btn:hover,
 .stop-btn:active:not(:disabled) {
-  transform: scale(0.94);
+  background: color-mix(in oklab, var(--ds-text-primary) 22%, transparent);
 }
 
 .nav-item {
@@ -567,9 +571,8 @@
   font-size: var(--text-base); /* readable primary sidebar nav */
   text-align: left;
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .nav-item:hover {
@@ -640,8 +643,8 @@
   line-height: var(--leading-compact);
   text-align: left;
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .plan-approval-artifact:hover,
@@ -688,8 +691,8 @@
   font-size: var(--text-sm-plus);
   line-height: var(--leading-compact);
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .plan-approval-reject {
@@ -940,7 +943,7 @@
 /* The scrollport is keyboard reachable while it is on screen; the inset ring
    stays inside the clip layer that carries the disclosure animation. */
 .todo-dock-list:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--ds-accent) 72%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: -2px;
 }
 
@@ -953,7 +956,7 @@
   padding: 4px 2px;
   color: var(--ds-text-secondary);
   font-size: var(--text-sm);
-  transition: color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 /* The status marker is a glyph, not a box: the plain list reads as text and
@@ -1092,7 +1095,7 @@
   border-radius: var(--radius-sm);
   color: inherit;
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .dock-header-main:hover {
@@ -1231,8 +1234,8 @@
   line-height: var(--leading-tighter);
   white-space: nowrap;
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color),
     box-shadow var(--motion-duration-fast) var(--motion-ease-out);
 }
 
@@ -1295,7 +1298,7 @@
   min-width: 0;
   color: var(--ds-text-secondary);
   font-size: var(--text-sm);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .task-row + .task-row {

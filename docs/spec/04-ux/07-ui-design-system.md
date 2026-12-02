@@ -20,15 +20,19 @@ is not provided by this style repair. See
 3. Map all design decisions to **Tailwind CSS tokens** so that spec → implementation is unambiguous
 4. Enable **future shadcn-like primitive extraction** without re-specifying foundations
 
-## Visual baseline (Codex-aligned)
+## Visual baseline
 
-The desktop shell targets a 1:1 visual match with the local Codex desktop client (ChatGPT.app electron-dark): charcoal surfaces (`#181818`), neutral gray scale (not blue-slate), ~275px sidebar, 46px toolbar rhythm, and a floating pill composer. Semantic token names remain stable; values follow the Codex gray system with a **neutral gray accent** (no blue brand accent).
+PI-Desktop uses warm paper neutrals in light and dark themes. The sidebar and
+settings rail frame the chat canvas. Opaque floating surfaces have soft
+hairlines and restrained shadows. Blue marks interaction and selection. Primary
+actions use ink. The empty-home greeting uses a system serif. User turns sit in
+soft, right-aligned bubbles and assistant prose reads directly on the canvas.
 
 ## 2. Non-goals
 
 1. A consumer-brand identity system with vibrant gradients or playful illustrations
 2. A full component library spec (that is [08-component-spec.md](08-component-spec.md))
-3. Custom font services or CDN font hosting — use local bundling
+3. Custom font services or CDN font hosting. Use installed system fonts.
 4. An interactive color-palette editor; built-in system/light/dark choices and
    plugin-contributed `ui.theme` entries are supported
 5. Pixel-perfect Figma handoff artifacts
@@ -73,14 +77,11 @@ selection is suppressed for chrome by default. The selection contract is:
   an equivalent explicit `user-select: text` rule).
 - The Electron renderer sets both `user-select` and `-webkit-user-select`;
   selection rules must not remove focus-visible rings or window drag regions.
-- Copyable selection paint uses the monochrome accent contract via
-  `::selection` (`color-mix` of `--ds-text-primary` at ~18% over the surface,
-  text remains `--ds-text-primary`). Browser-default blue highlights are not
-  allowed on shell surfaces.
-- `caret-color` and `accent-color` resolve to `--ds-text-primary` /
-  `--ds-accent` so native carets and form accents stay on-theme.
-- Focus-visible rings use `color-mix(in oklab, var(--ds-accent) 80%, transparent)`
-  (no white wash that drifts off the neutral ramp).
+- Copyable selection paint uses `::selection` with the blue accent at 22% over
+  the current surface and primary text.
+- `caret-color` and `accent-color` use `--ds-text-primary` and `--ds-accent`.
+- Keyboard focus uses a 2px solid `--ds-focus` outline at a 2px offset,
+  following the control radius.
 
 ### 3.3 Locale-aware chrome labels
 
@@ -117,12 +118,10 @@ empty rail outside the panel surface.
 
 ### 3.4 Product identity and marks
 
-The visible product identity is **PI-Desktop**, even where the shell borrows
-Codex as a visual reference. The identity contract is deliberately small:
+The visible product identity is **PI-Desktop**.
 
 - The sidebar shell name, settings copy, and composer placeholder use
-  `PI-Desktop`; `Codex` is reserved for the external session-import source or
-  historical design-reference text.
+  `PI-Desktop`. The external session-import source retains its own name.
 - `build/icon_1024.png` is the canonical shell logo master; the renderer
   imports the 192x192 marks derived from it under `src/assets/brand/`
   (ADR 0125). `BrandLogo` imports those
@@ -164,89 +163,48 @@ Codex as a visual reference. The identity contract is deliberately small:
 
 ### 4.1 Semantic token naming
 
-All color references in components use **semantic token names**, never raw hex values.
+Components use `--ds-*` roles. The Tailwind `@theme` block maps those roles to
+`--color-*` utilities. Contributed `ui.theme` themes retain the same token
+names. `--ds-bg-sidebar-image` is an optional image above the sidebar color.
 
-```text
---color-bg-primary        → main background (chat area, panels)
---color-bg-secondary      → sidebar, cards, nested surfaces
---color-bg-tertiary       → hover states, elevated surfaces
---color-bg-inset          → code blocks, inset areas
---color-text-primary      → main body text
---color-text-secondary    → secondary/label text
---color-text-muted        → disabled, placeholder, hint
---color-border-default    → default borders
---color-border-subtle     → subtle separators (divider lines)
---color-accent            → primary accent (CTA, active states)
---color-accent-hover      → accent hover
---color-success           → success/run states
---color-warning           → warning/caution states
---color-error             → error/denied states
---color-info              → informational states
-```
+### 4.2 Dark theme (default)
 
-### 4.2 Dark theme (primary)
-
-| Token | Hex | Tailwind mapping | Usage |
-|---|---|---|---|
-| `--color-bg-primary` | `#181818` | Codex `gray-900` | Main surface |
-| `--color-bg-sidebar` / under | `#000000` (dark) / `#f3f3f3` (light) | Codex `surface-under` / gray-75 | Sidebar rail |
-| `--ds-bg-sidebar-image` | `none` (optional `<image>`) | — | Sidebar `background-image` only (gradients / pictures). `--ds-bg-sidebar` stays a color for glass tint, borders, and `color-mix` |
-| `--color-bg-secondary` | `#212121` | Codex `gray-800` | Elevated surfaces, composer |
-| `--color-bg-tertiary` | `#282828` | Codex `gray-750` | Hover / opaque elevated |
-| `--color-bg-inset` | `#0d0d0d` | Codex `gray-1000` | Code blocks, deepest inset |
-| `--color-text-primary` | `#FFFFFF` | Codex `gray-0` | Body text |
-| `--color-text-secondary` | `rgba(255,255,255,0.70)` | Codex secondary | Labels, secondary |
-| `--color-text-muted` | `#5d5d5d` | Codex `gray-500` | Disabled, hints |
-| `--color-border-default` | `rgba(255,255,255,0.08)` | Codex border | Default borders |
-| `--color-border-subtle` | `rgba(255,255,255,0.05)` | Codex border subtle | Subtle separators |
-| `--color-accent` | `#FFFFFF` (dark) / `#1a1c1f` (light) | inverted gray ink | Primary accent, CTA |
-| `--color-accent-hover` | `#EDEDED` (dark) / `#303030` (light) | gray-100 / gray-700 | Accent hover |
-| `--color-accent-soft` | `#AFAFAF` (dark) / `#5d5d5d` (light) | gray-300 / gray-500 | Soft accent, links |
-| `--color-success` | `#22C55E` | `text-green-500` | Success, run complete |
-| `--color-warning` | `#F59E0B` | `text-amber-500` | Warning, caution |
-| `--color-error` | `#EF4444` | `text-red-500` | Error, denied |
-| `--color-info` | `#6366F1` | `text-indigo-500` | Informational |
-
-### 4.3 Light theme (Codex electron-light)
-
-Neutral gray scale only — no blue-slate surfaces. Chrome components must consume semantic `--ds-*` tokens so light ink stays dark on `#f3f3f3` / `#ffffff`.
-
-| Token | Hex / value | Usage |
+| Role | Token | Value |
 |---|---|---|
-| `--color-bg-primary` | `#ffffff` | Main surface |
-| `--color-bg-secondary` / sidebar | `#f3f3f3` (gray-75) | Sidebar surface |
-| `--color-bg-tertiary` | `#f3f3f3` | Nested / hover base |
-| `--color-bg-inset` | `#ededed` (gray-100) | Code blocks, inset |
-| `--color-text-primary` | `#1a1c1f` | Body + brand |
-| `--color-text-secondary` | `color-mix(#1a1c1f 70%, transparent)` | Nav items, chips, thread titles |
-| `--color-text-muted` | `#5d5d5d` (gray-500) | Section labels |
-| `--color-text-faint` | `#afafaf` (gray-300) | Placeholder |
-| `--color-border-default` | `color-mix(#1a1c1f 8%, transparent)` | Default borders |
-| `--color-border-subtle` | `color-mix(#1a1c1f 5%, transparent)` | Sidebar edge / dividers |
-| `--color-accent` | `#1a1c1f` | Primary accent, CTA, footer badge (neutral ink) |
-| `--color-success` / warning / error | green-500 / orange-500 / red-500 | Status |
+| Canvas | `--ds-bg-primary` | `#21211f` |
+| Sidebar and settings rail | `--ds-bg-sidebar`, `--ds-settings-rail-bg` | `#1b1b19` |
+| Composer and cards | `--ds-bg-composer`, `--ds-bg-elevated` | `#2b2b28` |
+| Menus, popovers, and dialogs | `--ds-bg-elevated-opaque` | `#30302d` |
+| Insets and tracks | `--ds-bg-inset` | `#262624` |
+| Primary / secondary text | `--ds-text-primary`, `--ds-text-secondary` | `#f0efea` / `#c3c1b8` |
+| Muted / faint text | `--ds-text-muted`, `--ds-text-faint` | `#9c9a91` / `#6f6d66` |
+| Subtle / default / strong hairlines | `--ds-border-*` | Warm white at 6% / 11% / 20% |
+| Hover / selected fill | `--ds-bg-hover`, `--ds-bg-active` | Warm white at 6% / 9% |
+| User bubble | `--ds-user-bubble-bg` | Warm white at 7% |
+| Interaction accent | `--ds-accent` | `#6ea4ec` |
+| Primary action fill / glyph | `--ds-primary-action-bg`, `--ds-primary-action-fg` | `#f0efea` / `#1f1e1c` |
 
-**Invariant:** never paint chrome text with raw `gray-0` (`#fff`) under `data-theme="light"`. Use `--ds-text-primary` / `--ds-text-secondary`.
+### 4.3 Light theme
 
-Shared buttons must use semantic theme tokens for both their surface and ink:
-primary actions pair `--ds-accent` with `--ds-bg-primary`, while secondary
-actions sit on the `--ds-tile` fill with primary text and no stroke (D297).
-Hover states use the corresponding accent/tile-hover tokens rather than
-opacity-only changes, so actions remain legible in dark and light themes.
+| Role | Token | Value |
+|---|---|---|
+| Canvas | `--ds-bg-primary` | `#fbfaf7` |
+| Sidebar and settings rail | `--ds-bg-sidebar`, `--ds-settings-rail-bg` | `#f5f4f0` |
+| Composer and cards | `--ds-bg-composer`, `--ds-bg-elevated` | `#ffffff` |
+| Menus, popovers, and dialogs | `--ds-bg-elevated-opaque` | `#ffffff` |
+| Insets and tracks | `--ds-bg-inset` | `#efeee9` |
+| Primary / secondary text | `--ds-text-primary`, `--ds-text-secondary` | `#1f1e1c` / `#52514c` |
+| Muted / faint text | `--ds-text-muted`, `--ds-text-faint` | `#74726b` / `#a3a19a` |
+| Subtle / default / strong hairlines | `--ds-border-*` | Warm ink at 5% / 10% / 18% |
+| Hover / selected fill | `--ds-bg-hover`, `--ds-bg-active` | Warm ink at 5% / 8% |
+| User bubble | `--ds-user-bubble-bg` | Warm ink at 5% |
+| Interaction accent | `--ds-accent` | `#2a6fd6` |
+| Primary action fill / glyph | `--ds-primary-action-bg`, `--ds-primary-action-fg` | `#1f1e1c` / `#ffffff` |
 
-Light-surface polish (D148):
-
-- Docked work panel uses quiet inset paper (`#fafafa`) with a white header band and a combined create trigger in the header so the tool column stays on content without any divider (D297 removed the remaining edge rules).
-- The work-panel header spends one control gap (`--ds-work-panel-control-gap`, 4px) on the whole row: the tab strip to the action group, `+` to maximize, and — through the tokenized 44px safe lane the panel header reserves for the viewport-fixed panel toggle — the action group to that toggle. The three buttons read as one group with no divider between the maximize control and the collapse toggle. Because maximize sits between them, the `+` trigger still keeps more than 24px of visual separation from the toggle hit target on supported window sizes. All three are the shared chrome icon control — 28px square on a transparent seat, hover wash on pointer, dimmed when disabled — so `+`, maximize, and the collapse toggle stay quiet icons instead of filled or raised squares. The toggle's `aria-pressed` state changes glyph and ink only.
-- Shared form fields, browser URL, settings segment tracks, and shortcut keycaps use `--ds-tile` fills with no stroke (D297); focus lifts to white with an accent-tinted ring. An Unbound shortcut uses a localized text state instead of an empty keycap and keeps its recorder and restore controls keyboard-focusable.
-- Settings toggles keep a near-black on-track and force a white knob in light mode.
-  Off/on track and knob colours come from the `--ds-switch-*` theme tokens; a
-  per-theme `:root[data-theme="…"] .settings-toggle` background override
-  out-specifies `.settings-toggle.on` and strands the on-state on the off fill.
-- Switch off-state carries a dim fill plus a 1px inset ring so an empty track
-  still reads as a control; the dark-theme off knob stays light (`--gray-300`)
-  so the knob does not disappear into the track.
-- Dialog scrim softens to ~28% ink so elevated white dialogs remain readable.
+Muted text clears 4.5:1 on the canvas. The faint tier serves placeholders.
+Blue is used for links, focus rings, selection indicators, and progress.
+Success, warning, error, and info retain their semantic roles. Secondary
+buttons use a neutral tile and primary text.
 
 ### 4.4 System theme behavior
 
@@ -266,7 +224,7 @@ token rather than introducing a decorative palette:
 
 | State | Semantic color | Shape / motion | Meaning |
 |---|---|---|---|
-| Selected | neutral accent | static outlined ring | current conversation |
+| Selected | blue accent | static outlined ring | current conversation |
 | In progress | warning orange | filled dot; two breathing cycles, then steady | agent is producing or executing |
 | Completed | success green | check mark | latest unread task turn completed |
 | Failed | error red | circled alert mark | latest unread task turn failed |
@@ -299,83 +257,25 @@ flight — a streaming cursor, a running tool row, a recording microphone —
 may animate for as long as that work lasts. Reduced-motion mode disables
 all of them.
 
-### 4.6 Tailwind CSS variable stub
+### 4.6 Tailwind mapping
 
-The following CSS custom properties stub is the canonical bridge between spec tokens and Tailwind classes. It is **not an app source file** — it documents the intended mapping for implementation.
-
-```css
-/* === Design System Token Bridge (spec reference, not runtime file) === */
-/* Dark theme (default) */
-:root[data-theme="dark"] {
-  --color-bg-primary:       #181818;
-  --color-bg-secondary:     #212121;
-  --color-bg-tertiary:      #282828;
-  --color-bg-inset:         #0d0d0d;
-  --color-text-primary:     #FFFFFF;
-  --color-text-secondary:   rgba(255,255,255,0.70);
-  --color-text-muted:       #5d5d5d;
-  --color-border-default:   #282828;
-  --color-border-subtle:    #212121;
-  --color-accent:           #FFFFFF;
-  --color-accent-hover:     #EDEDED;
-  --color-success:          #22C55E;
-  --color-warning:          #F59E0B;
-  --color-error:            #EF4444;
-  --color-info:             #6366F1;
-}
-
-/* Light theme */
-:root[data-theme="light"] {
-  --color-bg-primary:       #FFFFFF;
-  --color-bg-secondary:     #FFFFFF;
-  --color-bg-tertiary:      #F1F5F9;
-  --color-bg-inset:         #F1F5F9;
-  --color-text-primary:     #181818;
-  --color-text-secondary:   #475569;
-  --color-text-muted:       #94A3B8;
-  --color-border-default:   #E2E8F0;
-  --color-border-subtle:    #F1F5F9;
-  --color-accent:           #1a1c1f;
-  --color-accent-hover:     #303030;
-  --color-success:          #16A34A;
-  --color-warning:          #D97706;
-  --color-error:            #DC2626;
-  --color-info:             #4F46E5;
-}
-
-/* Tailwind v4 theme extension (in tailwind config) */
-/* Maps semantic tokens to utility classes */
-/*
-@theme {
-  --color-bg-primary:    var(--color-bg-primary);
-  --color-bg-secondary:  var(--color-bg-secondary);
-  --color-bg-tertiary:   var(--color-bg-tertiary);
-  --color-bg-inset:      var(--color-bg-inset);
-  --color-text-primary:  var(--color-text-primary);
-  --color-text-secondary: var(--color-text-secondary);
-  --color-text-muted:    var(--color-text-muted);
-  --color-border-default: var(--color-border-default);
-  --color-border-subtle:  var(--color-border-subtle);
-  --color-accent:        var(--color-accent);
-  --color-accent-hover:  var(--color-accent-hover);
-  --color-success:       var(--color-success);
-  --color-warning:       var(--color-warning);
-  --color-error:         var(--color-error);
-  --color-info:          var(--color-info);
-}
-*/
-```
-
-Implementation note: Tailwind v4 supports CSS-first configuration. The `@theme` directive maps custom properties to utility classes (`bg-bg-primary`, `text-text-primary`, etc.). Implementation should validate naming to avoid double-prefix collision (e.g., `bg-bg` is awkward — consider aliasing to `bg-primary`, `text-primary` etc. at the Tailwind level).
+`apps/desktop/src/styles/tokens.css` defines the theme values and the
+`@theme` aliases. For example, `bg-bg-primary` reads `--ds-bg-primary`
+through `--color-bg-primary`.
 
 ## 5. Typography
 
 ### 5.1 Font stacks
 
-| Role | Primary | Fallback stack | Tailwind |
-|---|---|---|---|
-| **UI (sans)** | Inter | `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` | `font-sans` |
-| **Code (mono)** | JetBrains Mono | `"Fira Code", ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace` | `font-mono` |
+| Role | System stack | Tailwind |
+|---|---|---|
+| UI sans | `-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif` | `font-sans` |
+| Code mono | `ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace` | `font-mono` |
+| Home display | `ui-serif, "New York", "Iowan Old Style", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif` | `font-serif` |
+
+The empty-home greeting is the only serif role. It uses 28px at the default
+font scale, weight 400, 1.25 line height, and −0.01em tracking. Assistant prose
+and user bubble text use 15px and 1.6 line height.
 
 The UI stack is user-overridable from Settings → Basics → Appearance
 (ADR 0083). The Font row persists a CSS stack in `AppSettings.fontFamily`;
@@ -395,7 +295,7 @@ zoom remains independent. The UI never asks for a px value.
 
 ### 5.2 Type scale
 
-All font sizes come from the `--text-*` ramp defined in the `@theme` block of `styles/tokens.css` (imported first by `styles/globals.css`, which is now only an import sequence — see D170). Raw px literals for `font-size`, `font-weight`, `line-height`, and `letter-spacing` are **forbidden** in component CSS and TSX arbitrary utilities (`text-[13px]` etc.) — enforced by `scripts/check-style-tokens.mjs` (runs in `pnpm lint`). `-plus` suffixed tokens are the Codex half-steps between named sizes.
+All font sizes come from the `--text-*` ramp defined in the `@theme` block of `styles/tokens.css` (imported first by `styles/globals.css`, which is now only an import sequence — see D170). Raw px literals for `font-size`, `font-weight`, `line-height`, and `letter-spacing` are **forbidden** in component CSS and TSX arbitrary utilities (`text-[13px]` etc.) — enforced by `scripts/check-style-tokens.mjs` (runs in `pnpm lint`). `-plus` suffixed tokens are half-steps between named sizes.
 
 | Token | Size | Usage |
 |---|---|---|
@@ -435,12 +335,12 @@ Letter-spacing tokens: `--tracking-tighter` −0.03em, `--tracking-tight` −0.0
 
 ### 5.4 Weight rules
 
-Weights use `--font-weight-*` tokens only (Codex uses variable-font intermediate weights):
+Weights use `--font-weight-*` tokens only:
 
 - `--font-weight-normal` 400: default body/label text
 - `--font-weight-medium` 500: emphasis, chips, row titles
-- `--font-weight-medium-plus` 520: select Codex chrome labels
-- `--font-weight-strong` 560: destination page titles (Codex electron metric)
+- `--font-weight-medium-plus` 520: select chrome labels
+- `--font-weight-strong` 560: destination page titles
 - `--font-weight-semibold` 600: brand, CTA buttons
 - Never use 700+
 
@@ -462,48 +362,34 @@ Weights use `--font-weight-*` tokens only (Codex uses variable-font intermediate
 
 ### 6.2 Radius scale
 
-All radii come from `--radius-*` tokens (raw px forbidden, same guard as typography):
-
-The scale follows Apple's current shape guidance while preserving the density
-of a desktop coding tool:
-
-- Fixed rounded rectangles are the default for compact and medium controls.
-- Capsules are reserved for pills, segmented selections, status labels, and
-  intentionally prominent actions; circles are reserved for equal-width icon
-  controls, avatars, and dots.
-- Nested surfaces should be concentric where their corners visually align:
-  `outer radius = inner radius + the gap between their edges`.
-- Radius grows with surface size and elevation. Full-width structural panels
-  such as the sidebar, titlebar, and work panel remain square at the window
-  edge.
+Use `--radius-*` tokens. Full-width rails and titlebars stay square at the
+window edge.
 
 | Token | Value | Usage |
 |---|---|---|
-| `--radius-3xs` | 4px | Inline code |
-| `--radius-2xs` | 6px | Small inline chips |
-| `--radius-xs` | 8px | Compact buttons, copy buttons |
-| `--radius-sm` | 10px | Standard buttons, inputs, menu items, tool rows, kbd |
-| `--radius-md` | 12px | Menus and compact cards |
-| `--radius-md-plus` | 14px | Cards and code blocks |
-| `--radius-lg` | 16px | Panels and settings cards |
-| `--radius-lg-plus` | 18px | Large panels and dialogs |
-| `--radius-xl` | 20px | Message bubbles and the composer |
-| `--radius-2xl` | 24px | Composer-adjacent prominent surfaces |
-| `--radius-full` | 9999px | Pills, badges, scroll thumbs |
-| `--radius-round` | 50% | Circular buttons, avatars, dots |
+| `--radius-3xs` | 4px | Small inset controls |
+| `--radius-2xs` | 5px | Inline code |
+| `--radius-xs` | 6px | Compact chips and menu rows |
+| `--radius-sm` | 8px | Buttons, inputs, and sidebar rows |
+| `--radius-md-plus` | 10px | Code blocks and markdown tables |
+| `--radius-md`, `--radius-lg`, `--radius-lg-plus`, `--radius-xl` | 12px | Menus, popovers, floating panels, and cards |
+| `--radius-2xl` | 16px | Dialogs and user bubbles |
+| `--radius-3xl` | 20px | Composer shell |
+| `--radius-full`, `--radius-round` | 9999px, 50% | Capsules and circular shapes |
 
 ### 6.3 Elevation / shadows
 
-Dark theme: elevation is expressed via **background surface layering** (bg-secondary → bg-tertiary), not box-shadow.
+Floating surfaces use opaque fills. Elevation combines a soft shadow with a
+1px default hairline. Composer hairlines are inset and become strong on hover
+and focus-within. Shadows use black.
 
-Light theme: minimal shadows only where layering is insufficient.
-
-| Level | Dark | Light | Usage |
+| Surface | Shadow offsets | Light opacity | Dark opacity |
 |---|---|---|---|
-| `elevation-0` | flat (bg-primary) | flat (bg-primary) | Default surface |
-| `elevation-1` | bg-secondary | bg-secondary + `shadow-sm` | Cards, sidebar |
-| `elevation-2` | bg-tertiary | bg-tertiary + `shadow-md` | Hover, dropdowns |
-| `elevation-3` | bg-tertiary + border-accent | bg-white + `shadow-lg` | Dialogs, overlays |
+| Composer / hover | `0 4px 20px` | 0.04 | 0.35 |
+| Composer focus-within | `0 4px 24px` | 0.07 | 0.35 |
+| Menus and popovers | `0 8px 24px`, `0 2px 6px` | 0.10, 0.06 | 0.40, 0.25 |
+| Dialogs | `0 12px 32px`, `0 2px 6px` | 0.14, 0.06 | 0.45, 0.25 |
+| Modal scrim | Flat black | 0.35 | 0.55 |
 
 Sidebar footer: a transparent utility band with no separator. The Settings,
 Plugins and notification icon buttons stay grouped on the left. The
@@ -567,7 +453,7 @@ floats over the destination pages, so on Windows/Linux a page frame and any
 right-edge detail sheet start below it instead of placing their own header
 actions or close control under the window controls. No application menu is
 rendered inside the window.
-Other menu popovers use the standard opaque elevated-menu surface, `radius-sm`,
+Other menu popovers use the standard opaque elevated-menu surface, `radius-lg`,
 subtle border, and dialog shadow; they are never translucent over readable
 content.
 
@@ -582,24 +468,12 @@ new page or selects another tab.
 Native `<select>` popups remain OS-owned and are outside this renderer
 contract.
 
-Composer elevation (Codex `elevation-prominent`):
-
-- soft: `0 3px 7.5px rgba(0,0,0,0.039)` + `0 0 20px rgba(0,0,0,0.051)` (Codex `#0000000a` / `#0000000d`, both themes)
-- no stroke (D297): the composer lifts by shadow alone; `--ds-elevation-stroke` remains a token for floating layers only
-
-Shadow token values (light theme only):
-
-```text
-shadow-sm:  0 1px 2px rgba(0,0,0,0.05)
-shadow-md:  0 2px 8px rgba(0,0,0,0.08)
-shadow-lg:  0 8px 24px rgba(0,0,0,0.12)
-```
-
 ### 6.4 Border rules
 
-In-flow surfaces draw no strokes (D297). Structure inside a page comes from
-three tonal layers plus spacing, and the border tokens are reserved for
-floating layers where an edge is an elevation cue rather than a partition.
+Tonal layers and spacing define in-flow structure. Inline code, code blocks,
+and Markdown tables use a 1px default hairline. User bubbles have no border or
+shadow and use 10px by 16px padding. They shrink to their content within the
+existing 82% / 600px column cap. Assistant prose has no bubble, border, or shadow.
 
 | Layer | Token | Use |
 |---|---|---|
@@ -607,16 +481,16 @@ floating layers where an edge is an elevation cue rather than a partition.
 | Tile | `--ds-tile` (3.5% text mix); hover `--ds-tile-hover` (6%); deep `--ds-tile-deep` (8%) | Panels, list rows, cards, form fields, chips, code blocks, empty states |
 | Raised | `--ds-raised` + `--ds-raised-shadow` | The active pill of a segmented control, a disclosed detail block, a recorder keycap |
 | Dock | `--ds-bg-dock` (the column), `--ds-bg-dock-raised` (its header and viewer strips) | The work-panel column and the bars inside it. Both are tokens, not literals, so a contributed theme can move them (D419) |
-| Sidebar / settings rail | `--ds-bg-sidebar` (opaque fallback: light `#f3f3f3`, dark `#000000`), `--ds-bg-sidebar-image`, shared macOS glass tint/sheen | One `sidebar-surface` material for both navigation columns; content stays opaque |
-| Settings search | `--ds-settings-field-bg` (light `#ffffff`, dark `#212121`) | Search pill on the settings rail |
-| Active settings item | `--ds-settings-nav-active` (light 12% `#1a1c1f` mixed over white; dark 10% `--gray-0` over transparent) | Selected navigation pill |
+| Sidebar / settings rail | `--ds-bg-sidebar` and optional `--ds-bg-sidebar-image` | Shared, opaque navigation surface in built-in themes |
+| Settings search | `--ds-settings-field-bg` | Opaque elevated paper |
+| Active settings item | `--ds-settings-nav-active` | Selected navigation row |
 | Inset search | `--ds-field-inset-bg`, `--ds-field-inset-focus-bg` (light `#f3f3f3` / white; dark 5% / 7% primary-text mix over transparent) | Plugin search and Agent capability search, including focus |
 | Prose keycap / thinking code | `--ds-prose-kbd-fg` (light `#303030`, dark `--ds-text-secondary`), `--ds-thinking-code-bg` (light `#f0f0f0`, dark 4.5% text mix) | Keycap ink and the thinking-prose code chip |
 | Code-card chrome | `--ds-code-head-bg`, `--ds-code-hover-bg` (light 3.5% / 6% `#1a1c1f` over the plate; dark 4% / 8% white) | The `.code-block` head band and its hover fills. The Shiki syntax plate and its ink are deliberately not tokens — see below |
 | Mermaid canvas | `--ds-mermaid-canvas` (light `#ffffff`, dark 94% `--ds-bg-primary` + 6% text mix) | The diagram body inside `.mermaid-block` |
 | Scrim / veil | `--ds-scrim` (dark ~45% black, light ~28% `#1a1c1f`, D148), `--ds-modal-veil` (dark 78% `--ds-bg-primary`, light ~32% `#1a1c1f`) | The dialog scrim and the plugin permission backdrop |
 | Tool output | `--ds-tool-row-bg` (light 2% `#1a1c1f`, dark `--ds-tile`) | Tool result and error output blocks in the transcript |
-| Disabled send chip | `--ds-send-disabled-bg`, `--ds-send-disabled-fg` (light `#8e8e90` / `#ffffff`; dark 18% text mix / 70% `--gray-900`) | The composer's disabled send button |
+| Disabled send | `--ds-send-disabled-bg`, `--ds-send-disabled-fg` | 20% primary ink fill and muted glyph |
 | Composer placeholder | `--ds-placeholder-ink` (light `#4a4c4f`, dark 42% white) | Input and placeholder ink in both composer states |
 
 Main and settings navigation share the same material, not just matching colors.
@@ -730,17 +604,18 @@ CSS custom properties on `:root` (D146):
 
 | Token | CSS variable | Duration | Usage |
 |---|---|---|---|
-| `duration-fast` | `--motion-duration-fast` | 150ms | Hover transitions, color changes |
-| `duration-normal` | `--motion-duration-normal` | 200ms | Expand/collapse, slide-in, toast/dialog enter |
+| `duration-fast` | `--motion-duration-fast` | 120ms | Hover transitions, color changes |
+| `duration-normal` | `--motion-duration-normal` | 200ms | Expand/collapse, toast/dialog fade |
 | `duration-slow` | `--motion-duration-slow` | 300ms | Panel transitions, boot splash enter |
 
 Interactive surfaces should reference these variables instead of hard-coded
 millisecond literals when practical.
 
-One duration sits outside this scale, and only one:
+The following surfaces have dedicated durations:
 
 | Token | CSS variable | Duration | Usage |
 |---|---|---|---|
+| `message-enter` | `--motion-message-enter` | 280ms | New live message entrance (§8.4.1) |
 | `startup-reveal` | `--motion-startup-reveal` | 1000ms | Boot-animation reveal only (§8.3.1, D679) |
 
 The scale above is sized for in-flow UI feedback — a control answering a
@@ -755,11 +630,12 @@ CSS custom properties on `:root` (D146):
 
 | Token | CSS variable | Curve | Usage |
 |---|---|---|---|
-| `ease-out` | `--motion-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Default enter / hover / fill transitions |
+| `ease-out` | `--motion-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Default enter transitions |
 | `ease-in` | `--motion-ease-in` | `cubic-bezier(0.4, 0, 1, 1)` | Exit animations (toast out, splash out) |
 | `ease-standard` | `--motion-ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Continuous progress indicators (boot bar) |
 
-- Enter animations: `ease-out`
+- Enter animations use `--motion-ease-out`.
+- Hover and active color transitions use `ease` over 120ms.
 - Exit animations: `ease-in`
 - Spring-like for drag/releases: **not in MVP** (use `ease-out`)
 
@@ -777,14 +653,8 @@ plain status text:
 - Exit: 280ms opacity fade (`startup-splash-out`) once `ready` is true, revealing
   the already-mounted shell underneath
 - Reduced motion: near-zero enter/exit and a static full-width bar
-- macOS: the splash uses the same sidebar treatment as the app shell (D304 /
-  D348) — the `--ds-sidebar-glass-tint` fill plus top/bottom sheen over the
-  native `sidebar` vibrancy material, so the boot surface never flashes a
-  mismatched panel ahead of the sidebar. Turning off the macOS `Translucent
-  window` switch paints an opaque native surface (ADR 0332) under the same tint
-  and sheen, and the splash keeps following whichever surface the window has. The
-  mounted shell stays hidden under the splash until the exit fade, then
-  cross-fades in. Other platforms keep the opaque `--ds-bg-primary` fill
+- macOS: built-in themes paint the splash and sidebar with the same opaque
+  paper. Contributed themes can set the sidebar tint, sheen, and image.
 
 This is boot-state feedback, not decorative chrome.
 
@@ -811,21 +681,21 @@ the splash is unchanged, which is what every existing installation gets.
   is not mistaken for a hang.
 - Reduced motion does not play it at all — a shorter cinematic is still a
   cinematic, and the OS request is the opt-out.
-- Unlike the glass splash, this surface is opaque, so it needs no macOS rule
+- The animation surface is opaque and needs no macOS rule
   hiding the mounted shell beneath it.
 
 ### 8.4 Overlay / floating surface enter
 
-Dialogs, search spotlight, and modal backdrops use shared enter keyframes:
+Dialogs, menus, and scrims fade in. Toast removal uses the existing
+`toast-out` completion event. Scrims are flat black at the opacity in §6.3.
 
-- Scrim: `overlay-in` (opacity, `--motion-duration-normal` / `--motion-ease-out`)
-- Dark theme scrim stays ~45% black; light theme uses ~28% `#1a1c1f` so white
-  dialogs do not sit under a heavy veil (D148)
-- Centered surface: `surface-in` (fade + 8px rise + slight scale)
-- Top-anchored surface (search): `surface-in-top`
+#### 8.4.1 Live message entrance
 
-Toast enter/exit keep the existing removal contract (`animationend` on
-`toast-out`) while using the motion tokens and a slightly softer scale.
+A user or assistant message appended live in the visible transcript fades from
+0 to 1 and rises from 8px to its resting position over 280ms with
+`cubic-bezier(0.22, 1, 0.36, 1)`. Opening or switching sessions, loading
+history, remounting virtualized rows, and updating streaming text leave the
+message stationary. Reduced motion disables the entrance.
 
 ### 8.5 Reduced motion
 
@@ -851,30 +721,22 @@ are also explicitly suppressed or collapsed to a static state.
 - No continuous background animations (particles, waves); the bounded
   foreground mascot loop is the explicit empty-home exception
 - No shimmer/skeleton animations longer than 1s loop — use simple fade-in for loading states. Exception: the transcript Thinking indicator's whole-run TextShimmer runs 1.2s with a 220ms fade (ADR turn-process-and-thinking-display); it is not a per-glyph loop and becomes static under reduced motion.
-- No bounce effects
+- No bounce, press scale, or decorative slide-in.
 - No multi-second boot theatrical sequences; splash exits as soon as ready (+ min dwell)
 
 ### 8.7 Responsive interaction feedback
 
 High-frequency workstation feedback must remain compositor-friendly and bounded:
 
-- Destination surfaces, the work panel, jump-to-latest control, and inline
-  error notices enter once with `opacity` plus a maximum 8px
-  `transform`/`scale` offset using `--motion-duration-normal` and
-  `--motion-ease-out`.
-- Icon, navigation, message-action, tab, sidebar tool, and standard button
-  controls provide a subtle pressed scale while active. The base transition
-  includes `transform`, so press and release never snap; hover styling never
-  changes element dimensions or surrounding layout.
-- Composer focus lifts by 1px with a restrained token-based shadow. Its
-  near-opaque surface must not use backdrop blur: transcript updates beneath a
-  blur layer would force avoidable repaint/compositing work while streaming.
+- Destination surfaces, jump-to-latest, and inline notices may fade in.
+- Interactive controls use color feedback. Composer hover and focus-within
+  strengthen the inset hairline without moving the shell.
 - Inline chat error notices wrap long provider detail and keep their actions
   reachable without introducing horizontal page overflow.
 - Stream-driven updates never restart route or shell animations. Every enter
   effect is mount/state-transition feedback, not a response to token arrival.
 - Sidebar and work-panel dock transitions animate their allocated `width` and
-  `flex-basis` together with the bounded opacity/transform offset. MainChat must
+  `flex-basis`. MainChat must
   reflow continuously during the 150–200ms transition, never jump to the final
   dock width before the first painted frame.
 - Replaceable streamed message/tool partials may be coalesced until the next
@@ -915,39 +777,31 @@ model):
 - The home composer is a bottom-reserved sibling of the scroller. Thread mode
   keeps its absolute bottom dock and reserves its measured height without a
   full-width fade veil
-- Composer radius uses Codex `radius-3xl-base` (**20px** / `1.25rem`)
+- Composer radius uses `--radius-3xl` (20px).
 - Empty-home composer height is content-driven: a one-line draft renders the
   compact shell, grows with the draft through seven visible rows, and then
   keeps the shell stable while the textarea scrolls internally
 - The light sidebar has no standalone New task row; scoped session-creation
   controls remain icon-only and use the semantic hover wash
-- Empty hero title uses `var(--ds-text-primary)` (light override `#1a1c1f`);
-  never hardcode light ink for shared hero styles
+- The greeting uses primary ink and the display role in §5.1.
 - Empty-home branding stays quiet: the 100px eight-frame mascot GIF is the
   sole animated hero mark. Light and dark themes each use a dedicated asset
   pair. It loops a short wave with an idle hold so the composer remains the
   primary task surface. Pointer hover does not change the cadence; reduced
   motion shows the matching still first frame.
-- Night home composer plate styles are **dark-scoped only** (elevated-primary
-  `#212121f5` + standard elevation-prominent)
 - Empty draft row keeps **one visible line / 28px optical minimum** so the
   placeholder remains visible; it auto-grows to seven visual lines and
   scrolls internally from line eight onward
 - Home and thread-docked prompt rows stay free of leading brand icons so the
-  draft aligns directly with the input gutter. Light placeholder ~`#525355`
-- Disabled send is a **solid gray chip** (`#8e8e90` light, white arrow), not
-  opacity-only fade
-- Floating composer plates use one solid semantic surface with no internal
-  gradient: `--ds-bg-composer` in light and elevated-primary in dark. A
-  hairline stroke plus the restrained `--elevation-prominent` shadow provides
-  separation; the transcript reserves the measured dock height instead of
-  painting a full-width gradient veil.
+  draft aligns directly with the input gutter. Placeholder ink uses the faint tier.
+- Disabled send uses 20% primary ink and a muted glyph.
+- The composer uses `--ds-bg-composer` and the elevation in §6.3. The
+  transcript reserves the measured dock height.
+
 - In-transcript message-edit uses `--ds-tile-deep` and `--ds-composer-radius`
   with no outer shadow. The row's paint containment and the transcript
   scroller would clip a composer lift. Focus uses an inset 2px accent ring
   so the cue stays inside the plate.
-- Dark elevated shell reads as elevated-primary (`#212121f5` / gray-800 96%)
-  on `#181818` with standard elevation-prominent
 - Starter cards use a two-column grid at workstation widths and collapse to
   one column below 620px. Each card uses a subtle border, a small icon plate,
   a localized title/description, and a quiet arrow affordance; hover/focus
@@ -1115,11 +969,11 @@ Rules:
 ## 10. Layout shell metrics
 
 These metrics define the AppShell frame. See [08-component-spec.md](08-component-spec.md) for component detail.
-Codex parity decisions (D034/D070) supersede any older value here.
+The shell uses these layout metrics.
 
 | Metric | Value | Notes |
 |---|---|---|
-| Titlebar row height | 46px | Codex toolbar rhythm (D034); traffic lights {x:16,y:16} |
+| Titlebar row height | 46px | Toolbar rhythm (D034), traffic lights {x:16,y:16} |
 | Sidebar width (collapsed) | 48px | Icon-only rail |
 | Sidebar width (expanded) | 240–520px (default 275px) | Right-edge handle; drag below 160px collapses (ADR 0141 / ADR 0290) |
 | Main pane minimum readable width | 450px | The MainChat hard floor; the sidebar yields before it is breached (ADR 0238) |
@@ -1206,15 +1060,15 @@ These are **token-level foundations** for common primitives. Detailed component 
 
 | Variant | Padding | Height | Font | Radius | Border | Background |
 |---|---|---|---|---|---|---|
-| Primary | px-3 py-1.5 | 32px | text-sm 500 | radius-sm | none | accent |
+| Primary | px-3 py-1.5 | 32px | text-sm 500 | radius-sm | none | `--ds-primary-action-bg` |
 | Secondary | px-3 py-1.5 | 32px | text-sm 400 | radius-sm | none (D297) | `--ds-tile`, hover `--ds-tile-hover` |
 | Ghost | px-2 py-1 | 28px | text-sm 400 | radius-sm | none | transparent |
-| Icon-only | none | 28px | — | radius-full | none | transparent; `.icon-btn-square` pins the width to `--ds-control-size` |
+| Icon-only | none | 28px | — | radius-sm | none | transparent; `.icon-btn-square` pins the width to `--ds-control-size` |
 | Danger | px-3 py-1.5 | 32px | text-sm 500 | radius-sm | none | error |
 
 An icon-only control states `.icon-btn-square`. `.icon-btn` alone takes its
 width from its content — glyph plus 8px of side padding — which is what a
-label-driven pill wants and what a control with no label must not inherit. The
+labelled button needs and what a control with no label must not inherit. The
 variant pins both axes to `--ds-control-size` (28px), keeps `flex: 0 0` so a
 crowded toolbar row cannot shrink it back out of square, and drops the side
 padding that under the global `border-box` would leave a 12px content box for a
@@ -1227,7 +1081,7 @@ padding that under the global `border-box` would leave a 12px content box for a
 | Height (single-line) | 32px |
 | Padding | px-3 py-1.5 |
 | Font | text-sm font-mono (for composer); text-sm font-sans (for settings) |
-| Border | none (D297); focus → 2px accent-tinted ring |
+| Border | none (D297); keyboard focus → 2px solid accent ring at a 2px offset |
 | Background | `--ds-tile`; focus lifts to `--ds-raised` |
 | Radius | radius-sm |
 | Text correction (D145) | `spellCheck={false}`, `autoCorrect="off"`, `autoCapitalize="off"` on every text input/textarea |
@@ -1239,8 +1093,8 @@ padding that under the global `border-box` would leave a 12px content box for a
 | Padding | p-3 |
 | Border | none (D297) |
 | Radius | radius-lg |
-| Background | `--ds-tile` |
-| Hover (interactive) | bg-tertiary, no shadow change |
+| Background | `--ds-bg-elevated` |
+| Hover (interactive) | Neutral hover fill |
 
 ### 11.4 Dialog / modal
 
@@ -1248,9 +1102,9 @@ padding that under the global `border-box` would leave a 12px content box for a
 |---|---|
 | Max width | 480px |
 | Padding | p-6 |
-| Radius | radius-lg-plus |
-| Background | bg-secondary (dark); bg-white (light) + shadow-lg |
-| Backdrop | rgba(0,0,0,0.5) with `z-dialog` |
+| Radius | radius-2xl |
+| Background | `--ds-bg-elevated-opaque` and `--ds-shadow-dialog` |
+| Backdrop | `--ds-scrim` at `z-dialog` |
 | Close | Escape key + X button top-right |
 
 **Shared dismissal primitive:** `OverlayBackdrop`, exported from
@@ -1319,7 +1173,7 @@ Implementation: `components/ui.tsx → SettingsToggle`.
 | CSS class | `.settings-toggle` / `.settings-toggle.on` |
 | Role | `role="switch"` with `aria-checked` |
 | Variants | default, `busy` (`.is-busy`, `aria-busy`, disabled) |
-| Background | neutral accent when on (not green); theme-specific override in `theme-overrides.css` |
+| Background | blue accent when on |
 
 Every boolean on/off control in Settings and editor sheets **must** use
 `SettingsToggle`. Inline `<button role="switch">` with manual class
@@ -1414,10 +1268,10 @@ adjacent form inputs; dense surfaces may override that metric locally.
 | State | Background | Text | Border | Cursor | Motion |
 |---|---|---|---|---|---|
 | Default | per variant | per variant | per variant | default | — |
-| Hover | bg-tertiary or accent-hover | text-primary | — | pointer | 150ms |
+| Hover | Neutral hover fill or variant hover | text-primary | — | pointer | 120ms ease |
 | Focus | — | — | 2px accent ring offset-2 | default | — |
 | Focus-visible | same as focus (only on keyboard focus) | — | 2px accent ring offset-2 | default | — |
-| Active/pressed | accent bg, text inverted | text-primary (inverted) | — | pointer | — |
+| Active/pressed | Neutral active fill or variant fill | per variant | — | pointer | 120ms ease |
 | Disabled | bg-secondary | text-muted | border-subtle | not-allowed | — |
 | Loading | same as default + spinner | text-secondary | — | wait | spinner 1s rotate |
 
@@ -1457,7 +1311,7 @@ adjacent form inputs; dense surfaces may override that metric locally.
 ### Do
 
 - Use semantic tokens (`text-primary`, `bg-secondary`) — never raw hex in component code
-- Use `font-mono` for all code, file paths, tool arguments, terminal output
+- Use `font-mono` for code, file paths, tool arguments, and terminal output. Reserve `font-serif` for the home greeting.
 - Provide visible focus rings on every interactive element
 - Test contrast ratios: **4.5:1 minimum** for normal text, 3:1 for large text
 - Keep motion under 300ms and respect `prefers-reduced-motion`
@@ -1470,9 +1324,9 @@ adjacent form inputs; dense surfaces may override that metric locally.
 
 ### Don't
 
-- Don't hardcode `#181818` or any hex value in component JSX — use tokens
+- Don't hardcode palette values in component JSX.
 - Don't use emoji as icon substitutes (🚀, ✅, ❌ are text, not UI icons)
-- Don't add decorative gradients, glass-morphism, or neon effects
+- Don't add glass, backdrop blur, neon effects, or orange brand accents.
 - Don't use `z-index` values outside the defined layers
 - Don't animate for decoration — motion is feedback only
 - Don't set `font-size: 16px` as base — 14px is the workstation default
@@ -1486,9 +1340,9 @@ adjacent form inputs; dense surfaces may override that metric locally.
 ## 15. Acceptance criteria
 
 1. All color tokens defined as CSS custom properties with Tailwind `@theme` mapping
-2. Dark and light themes render correctly with ≥4.5:1 contrast on all text/background pairs
+2. Primary, secondary, and muted text on the canvas have at least 4.5:1 contrast in both themes
 3. `system` theme follows `prefers-color-scheme` without white-flash on dark startup
-4. Typography uses Inter (sans) and JetBrains Mono (mono) with defined fallback stacks
+4. Sans and mono use system stacks. The home greeting uses the system serif stack.
 5. Base font size is 14px; no component defaults to 16px body text
 6. All interactive elements have visible `focus-visible` rings using accent color
 7. All motion respects `prefers-reduced-motion: reduce`
@@ -1503,18 +1357,15 @@ adjacent form inputs; dense surfaces may override that metric locally.
 14. Expanded sidebar session titles, project/group titles, and empty-state copy
     use the 13px compact token without changing the 28–32px row pitch
 
-## Dark floating surfaces (Codex parity)
+## Window bounds recovery
 
-- Main surface: `#181818` (`gray-900`)
-- Sidebar / surface-under: `#000000`
-- Floating composer plate: Codex elevated-primary (`#212121f5` / `color-mix(gray-800 96%, transparent)`) with standard elevation-prominent (`0 0 0 .5px` stroke + `0 3px 7.5px #0000000a` + `0 0 20px #0000000d`); no heavier night-only lift
-- Light workspace chips capsule: elevated gray `#f4f4f4` (not pure white-on-white)
-- Combined workspace chips: elevated translucent plate over main, not flat main gray
-- Stage Manager (macOS only): host re-asserts min bounds while collapsed (permanent watchdog). The watchdog and temporary recovery pin are macOS-only; Windows/Linux bounds recovery stays at the normal window layer so switching to another app never leaves PI-Desktop above it (D447).
+Stage Manager on macOS reasserts minimum bounds while collapsed. The watchdog
+and temporary recovery pin are macOS-only. Windows and Linux recover bounds
+at the normal window layer (D447).
 
 ## Destination pages
 
-- **Project archive**: the D066 Codex index table (search / expand / actions)
+- **Project archive**: the project index table (search / expand / actions)
   is embedded in Settings with no duplicate page title or outer page padding;
   the earlier standalone Projects destination and card grid (D042) are
   superseded by D133. Per D267 the destination is composed exactly like the
@@ -1529,7 +1380,7 @@ adjacent form inputs; dense surfaces may override that metric locally.
   row is the header of the card that opens under it — so the detail repeats no
   name, path, or tag. It has no hero block, no decorative gradient, and no
   page-level counter run
-- **Settings**: full-page Codex shell per D063/D090/D133/D166 (275px compact
+- **Settings**: full-page settings shell per D063/D090/D133/D166 (275px compact
   navigation rail sharing the main sidebar material, elevated content cards, Back to app);
   per D092, the content cards fill the pane width available from the current
   window instead of retaining D070's fixed 720px cap — the earlier in-shell

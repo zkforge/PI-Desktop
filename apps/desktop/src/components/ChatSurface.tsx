@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   messageHasTranscriptContent,
@@ -16,6 +16,7 @@ import { headPermission } from "../lib/pending-permissions";
 import { headAsk } from "../lib/pending-asks";
 
 import { isRemoteSession } from "../lib/remote-session-safety";
+import { useLiveMessageEntrance } from "../features/chat/transcript/hooks/useLiveMessageEntrance";
 const StableComposer = memo(Composer);
 
 function i18nHasError(t: (key: string) => string, code: string) {
@@ -129,6 +130,13 @@ export const ChatSurface = memo(function ChatSurface({
   // though revalidation may still be in flight.
   const sessionSwitching =
     Boolean(selectingSessionId) && selectingSessionId !== visibleSessionId;
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  useLiveMessageEntrance(
+    surfaceRef,
+    activeSessionId,
+    messages,
+    visible && activeSessionId === visibleSessionId && !sessionSwitching,
+  );
 
   const hasTranscript =
     Boolean(activePermission) ||
@@ -157,6 +165,7 @@ export const ChatSurface = memo(function ChatSurface({
       : null;
   return (
     <div
+      ref={surfaceRef}
       className={`chat-surface route-surface${sessionSwitching ? " session-switching" : ""}`}
       aria-busy={sessionSwitching}
     >

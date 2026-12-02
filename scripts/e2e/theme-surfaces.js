@@ -1,18 +1,77 @@
 /** Real CSS cascade probe; fixture classes use the built app's complete stylesheet. */
 // Built-in sRGB paint; the settings rail shares the sidebar's opaque fallback.
-const DEFAULT_RGBA = {"light":{"rail":[243,243,243,255],"search":[255,255,255,255],"active":[224,224,225,255],"knob":[255,255,255,255],"composer":[255,255,255,255],"pluginSearch":[243,243,243,255],"capabilitySearch":[243,243,243,255],"pluginFocus":[255,255,255,255],"capabilityFocus":[255,255,255,255],"scrim":[25,29,32,71],"modalVeil":[25,28,31,82],"toolRow":[51,51,51,5],"toolRowPlain":[51,51,51,5],"toolRowError":[51,51,51,5],"codeHead":[28,28,28,9],"mermaidCanvas":[255,255,255,255],"thinkingCode":[240,240,240,255],"sendDisabled":[142,142,144,255],"kbd":[26,26,26,20]},"dark":{"rail":[0,0,0,255],"search":[33,33,33,255],"active":[255,255,255,26],"knob":[24,24,24,255],"composer":[33,33,33,245],"pluginSearch":[255,255,255,13],"capabilitySearch":[255,255,255,13],"pluginFocus":[255,255,255,18],"capabilityFocus":[255,255,255,18],"scrim":[0,0,0,115],"modalVeil":[24,24,24,199],"toolRow":[255,255,255,9],"toolRowPlain":[0,0,0,0],"toolRowError":[255,99,99,18],"codeHead":[255,255,255,10],"mermaidCanvas":[35,35,35,255],"thinkingCode":[255,255,255,11],"sendDisabled":[255,255,255,46],"kbd":[255,255,255,20]}};
-const DEFAULT_SHADOWS = {"light":{"knob":"rgba(0, 0, 0, 0.22) 0px 1px 2px 0px","composer":"rgba(0, 0, 0, 0.04) 0px 3px 7.5px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px","pluginFocus":"oklab(0.22559 -0.00131416 -0.00642684 / 0.35) 0px 0px 0px 1px","capabilityFocus":"oklab(0.22559 -0.00131416 -0.00642684 / 0.35) 0px 0px 0px 1px"},"dark":{"knob":"rgba(0, 0, 0, 0.16) 0px 1px 2px 0px","composer":"rgba(0, 0, 0, 0.04) 0px 3px 7.5px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px","pluginFocus":"oklab(0.999994 0.0000455678 0.0000200868 / 0.45) 0px 0px 0px 1px","capabilityFocus":"oklab(0.999994 0.0000455678 0.0000200868 / 0.45) 0px 0px 0px 1px"}};
+const DEFAULT_RGBA = {
+  light: {
+    rail: [245, 244, 240, 255],
+    search: [255, 255, 255, 255],
+    active: [26, 26, 26, 20],
+    knob: [255, 255, 255, 255],
+    composer: [255, 255, 255, 255],
+    pluginSearch: [239, 238, 233, 255],
+    capabilitySearch: [239, 238, 233, 255],
+    scrim: [0, 0, 0, 89],
+    modalVeil: [0, 0, 0, 89],
+    toolRow: [28, 28, 28, 9],
+    toolRowPlain: [28, 28, 28, 9],
+    toolRowError: [28, 28, 28, 9],
+    codeHead: [28, 28, 28, 9],
+    mermaidCanvas: [255, 255, 255, 255],
+    thinkingCode: [239, 238, 233, 255],
+    sendDisabled: [30, 30, 30, 51],
+    kbd: [26, 26, 26, 20],
+    asktoolCard: [255, 255, 255, 255],
+    asktoolOption: [26, 26, 26, 20],
+    dockMask: [0, 0, 0, 0],
+    pluginFocus: [255, 255, 255, 255],
+    capabilityFocus: [255, 255, 255, 255],
+  },
+  dark: {
+    rail: [27, 27, 25, 255],
+    search: [43, 43, 40, 255],
+    active: [244, 244, 233, 23],
+    knob: [31, 30, 28, 255],
+    composer: [43, 43, 40, 255],
+    pluginSearch: [38, 38, 36, 255],
+    capabilitySearch: [38, 38, 36, 255],
+    scrim: [0, 0, 0, 140],
+    modalVeil: [0, 0, 0, 140],
+    toolRow: [227, 227, 227, 9],
+    toolRowPlain: [0, 0, 0, 0],
+    toolRowError: [255, 99, 99, 18],
+    codeHead: [227, 227, 227, 9],
+    mermaidCanvas: [43, 43, 41, 255],
+    thinkingCode: [38, 38, 36, 255],
+    sendDisabled: [240, 240, 235, 51],
+    kbd: [244, 244, 233, 23],
+    asktoolCard: [43, 43, 40, 255],
+    asktoolOption: [244, 244, 233, 23],
+    dockMask: [0, 0, 0, 0],
+    pluginFocus: [43, 43, 40, 255],
+    capabilityFocus: [43, 43, 40, 255],
+  },
+};
+const DEFAULT_SHADOWS = {
+  light: {
+    knob: "rgba(0, 0, 0, 0.22) 0px 1px 2px 0px",
+    composer: "color(srgb 0.121569 0.117647 0.109804 / 0.1) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.04) 0px 4px 20px 0px",
+    asktoolCard: "color(srgb 0.121569 0.117647 0.109804 / 0.1) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.04) 0px 4px 20px 0px",
+  },
+  dark: {
+    knob: "rgba(0, 0, 0, 0.16) 0px 1px 2px 0px",
+    composer: "color(srgb 0.941176 0.937255 0.917647 / 0.11) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.35) 0px 4px 20px 0px",
+    asktoolCard: "color(srgb 0.941176 0.937255 0.917647 / 0.11) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.35) 0px 4px 20px 0px",
+  },
+};
 /**
  * Surface entries are `[selector, token]` for a surface the token fills,
  * `[selector, token, "ink"]` when the token paints the element's text colour, or
  * `[selector, null, "pinned"]` for a surface whose built-in paint is pinned but
- * which is not token-driven: the tool-row cascade, where light keeps its own
- * lighter tile over the plain and error variants.
+ * which is not token-driven: light uses the regular tool tile for all tool
+ * output, while dark leaves the plain and error variants distinct.
  *
  * The batch migrated in issue #341 (prose ink, code-card chrome, scrims, tool
  * output, disabled send chip) is listed here so a contributed theme has to move
- * each one. The one-dark-pro / one-light Shiki plate is deliberately absent: it
- * belongs to the Shiki theme, not to a CSS token.
+ * each one. Code uses paper surfaces with Shiki syntax ink.
  */
 const surfaces = {
   rail: [".settings-nav", "--ds-settings-rail-bg"],
@@ -40,25 +99,9 @@ const surfaces = {
   dockMask: [".composer-dock-docked", null, "pinned"],
 };
 
-// Issue #360: the dock question card rides the composer plate and its option
-// rows are inlaid on it. D624: the dock itself paints nothing (see `dockMask`),
-// so its built-in paint is pinned to fully transparent rather than to a token.
-// Sampled the same way as the table above.
-Object.assign(DEFAULT_RGBA.light, {
-  asktoolCard: [255, 255, 255, 255],
-  asktoolOption: [26, 26, 26, 20],
-  dockMask: [0, 0, 0, 0],
-});
-Object.assign(DEFAULT_RGBA.dark, {
-  asktoolCard: [33, 33, 33, 245],
-  asktoolOption: [255, 255, 255, 20],
-  dockMask: [0, 0, 0, 0],
-});
-const COMPOSER_SHADOW = "rgba(0, 0, 0, 0.04) 0px 3px 7.5px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px";
-Object.assign(DEFAULT_SHADOWS.light, { asktoolCard: COMPOSER_SHADOW });
-Object.assign(DEFAULT_SHADOWS.dark, { asktoolCard: COMPOSER_SHADOW });
 const customColors = {
   "--ds-bg-primary": "#26313d",
+  "--ds-focus": "#ffe89b",
   "--ds-settings-rail-bg": "#243645",
   "--ds-settings-field-bg": "#365476",
   "--ds-settings-nav-active": "#526f82",
@@ -129,7 +172,13 @@ globalThis.themeSurfacesProbe = async (theme, custom) => {
   ]) {
     document.querySelector(target).focus();
     await settle();
-    if (id === "pluginFocus" && !document.querySelector(target).matches(":focus-visible")) failures.push("plugin search did not receive keyboard focus");
+    if (!document.querySelector(target).matches(":focus-visible")) failures.push(`${id} did not receive keyboard focus`);
+    const ring = getComputedStyle(document.querySelector(selector));
+    const ringToken = getComputedStyle(document.documentElement).getPropertyValue("--ds-focus");
+    if (
+      ring.outlineWidth !== "2px" || ring.outlineStyle !== "solid" ||
+      ring.outlineOffset !== "2px" || String(rgba(ring.outlineColor)) !== String(rgba(ringToken))
+    ) failures.push(`${id} does not show the shared focus outline`);
     values[id] = sample(selector);
     document.activeElement.blur();
     await settle();

@@ -16,12 +16,12 @@
 export const GEN_UI_THEME_TOKENS: Readonly<Record<string, string>> = {
   "--color-background-primary": "--ds-bg-primary",
   "--color-background-secondary": "--ds-bg-elevated-opaque",
-  "--color-background-info": "--ds-accent-soft",
+  "--color-background-info": "--ds-bg-elevated",
   "--color-text-primary": "--ds-text-primary",
   "--color-text-secondary": "--ds-text-muted",
   "--color-text-info": "--ds-accent",
   // Text on `--color-text-info` fills, as the primary button sets it.
-  "--color-text-inverse": "--ds-bg-primary",
+  "--color-text-inverse": "--ds-accent-foreground",
   "--color-text-warning": "--ds-warning",
   "--color-border-primary": "--ds-border-default",
   "--color-border-secondary": "--ds-border-subtle",

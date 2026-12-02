@@ -176,6 +176,7 @@ function TranscriptBody({
     showJump,
     historyEntries,
     tailEntry,
+    renderedTailId,
     minimapMessages,
     hasEarlierHistory,
     hydrationBounded,
@@ -463,7 +464,15 @@ function TranscriptBody({
         role="log"
         aria-live="polite"
       >
-        <div className="thread-content" ref={contentRef}>
+        <div
+          className="thread-content"
+          ref={contentRef}
+          data-live-message-tail={
+            paneVisible && liveTail && !readingWindow && !navigationLoading
+              ? (renderedTailId ?? "")
+              : undefined
+          }
+        >
           <div
             ref={historyBoundaryRef}
             className="transcript-history-loading"

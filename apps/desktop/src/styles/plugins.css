@@ -192,24 +192,16 @@
   width: 100%;
   height: 32px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--ds-field-inset-bg);
   color: var(--ds-text-primary);
   padding: 0 30px 0 31px;
   font-size: var(--text-md);
-  outline: none;
-  transition:
-    box-shadow var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .plugins-search:focus-visible {
   background: var(--ds-field-inset-focus-bg);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ds-accent) 45%, transparent);
-}
-
-:root[data-theme="light"] .plugins-search:focus-visible {
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ds-accent) 35%, transparent);
 }
 
 .plugins-search-clear {
@@ -717,11 +709,10 @@
 @keyframes plugins-menu-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+
   }
 }
 
@@ -1282,7 +1273,6 @@
 @keyframes plugins-review-fade {
   from {
     opacity: 0;
-    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -1688,7 +1678,7 @@
 .plugins-sheet-scrim {
   position: absolute;
   inset: 0;
-  background: color-mix(in oklab, var(--ds-bg-primary) 72%, transparent);
+  background: var(--ds-modal-veil);
   animation: plugins-fade-in var(--motion-duration-fast) var(--motion-ease-out) both;
 }
 
@@ -1705,11 +1695,9 @@
 
 @keyframes plugins-sheet-in {
   from {
-    transform: translateX(16px);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
     opacity: 1;
   }
 }
@@ -2193,20 +2181,19 @@
   flex-direction: column;
   width: min(520px, 100%);
   max-height: min(78vh, 680px);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-2xl);
   background: var(--ds-bg-elevated-opaque, var(--ds-bg-primary));
-  box-shadow: 0 0 0 0.5px var(--ds-border-default), 0 24px 64px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--ds-shadow-dialog);
   animation: plugins-modal-in var(--motion-duration-fast) var(--motion-ease-out) both;
 }
 
 @keyframes plugins-modal-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+
   }
 }
 

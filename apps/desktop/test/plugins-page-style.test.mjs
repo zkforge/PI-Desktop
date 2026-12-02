@@ -37,9 +37,7 @@ test("plugins page styles use design tokens in both themes", () => {
   assert.match(section, /\.plugins-search\s*\{[\s\S]*?--ds-text-primary/);
   assert.match(section, /\.plugins-modal\s*\{[\s\S]*?--ds-bg-elevated-opaque/);
   assert.match(section, /\.plugins-installed-mark\s*\{[\s\S]*?--ds-success/);
-  // The permission-review veil is a token now (issue #341): light's 32% ink sits
-  // in the light token block instead of a literal `:root[data-theme]` override,
-  // and dark reads the same token from the base rule.
+  // The permission-review veil uses the shared scrim through a theme token.
   assert.match(
     section,
     /\.plugins-modal-backdrop\s*\{[^}]*background:\s*var\(--ds-modal-veil\)/,
@@ -61,11 +59,11 @@ test("plugins page styles use design tokens in both themes", () => {
 
   assert.match(
     stylesSource,
-    /\.btn-primary\s*\{[\s\S]*?background:\s*var\(--ds-accent\);[\s\S]*?color:\s*var\(--ds-bg-primary\);/,
+    /\.btn-primary\s*\{[\s\S]*?background:\s*var\(--ds-primary-action-bg\);[^}]*color:\s*var\(--ds-primary-action-fg\);/,
   );
   assert.match(
     stylesSource,
-    /\.btn-secondary\s*\{[\s\S]*?background:\s*var\(--ds-bg-secondary\);[\s\S]*?color:\s*var\(--ds-text-primary\);[\s\S]*?--ds-border-default/,
+    /\.btn-secondary\s*\{[\s\S]*?background:\s*var\(--ds-tile-hover\);[^}]*color:\s*var\(--ds-text-primary\);/,
   );
 });
 

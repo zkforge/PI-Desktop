@@ -163,12 +163,21 @@ test("theme variables map from host design tokens and skip empty values", async 
   const { genUiThemeVars, GEN_UI_THEME_TOKENS } = await ssr.load(
     "/src/features/chat/gen-ui/gen-ui-theme.ts",
   );
-  const tokens = { "--ds-text-primary": " #fff ", "--ds-bg-primary": "#181818", "--font-mono": "" };
+  const tokens = {
+    "--ds-text-primary": " #f0efea ",
+    "--ds-bg-primary": "#21211f",
+    "--ds-bg-elevated": "#2b2b28",
+    "--ds-accent": "#6ea4ec",
+    "--ds-accent-foreground": "#1f1e1c",
+    "--font-mono": "",
+  };
   const vars = genUiThemeVars((name) => tokens[name] ?? "");
   assert.deepEqual(vars, {
-    "--color-text-primary": "#fff",
-    "--color-background-primary": "#181818",
-    "--color-text-inverse": "#181818",
+    "--color-text-primary": "#f0efea",
+    "--color-background-primary": "#21211f",
+    "--color-background-info": "#2b2b28",
+    "--color-text-info": "#6ea4ec",
+    "--color-text-inverse": "#1f1e1c",
   });
 
   // Every posted guest variable is one the bundled visualize stylesheet reads.

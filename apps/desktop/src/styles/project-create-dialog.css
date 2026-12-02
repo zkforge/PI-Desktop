@@ -11,7 +11,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 0;
-  border-radius: var(--radius-lg-plus);
+  border-radius: var(--radius-2xl);
   background: var(--ds-bg-elevated-opaque);
   box-shadow: var(--ds-shadow-dialog);
   padding: 0;
@@ -490,7 +490,7 @@
   .project-create-dialog {
     width: 100%;
     max-height: calc(100vh - 20px);
-    border-radius: var(--radius-lg-plus);
+    border-radius: var(--radius-2xl);
   }
 
   .project-create-dialog-head {

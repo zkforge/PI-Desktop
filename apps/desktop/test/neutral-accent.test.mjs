@@ -9,37 +9,19 @@ const recentSource = await readFile(
   "utf8",
 );
 
-test("design accent tokens are neutral gray, not blue", () => {
+test("blue interaction accents are separate from ink primary actions", () => {
   assert.doesNotMatch(stylesSource, /--blue-\d+/);
   assert.doesNotMatch(stylesSource, /#0285ff/i);
   assert.doesNotMatch(stylesSource, /#339cff/i);
   assert.doesNotMatch(stylesSource, /#99ceff/i);
   assert.doesNotMatch(stylesSource, /#e5f3ff/i);
 
-  assert.match(
-    stylesSource,
-    /--ds-accent:\s*var\(--gray-0\)/,
-  );
-  assert.match(
-    stylesSource,
-    /--ds-accent-hover:\s*var\(--gray-100\)/,
-  );
-  assert.match(
-    stylesSource,
-    /--ds-accent-soft:\s*var\(--gray-300\)/,
-  );
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\][\s\S]*?--ds-accent:\s*#1a1c1f/,
-  );
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\][\s\S]*?--ds-accent-hover:\s*#303030/,
-  );
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\][\s\S]*?--ds-accent-soft:\s*#5d5d5d/,
-  );
+  assert.match(stylesSource, /--ds-accent:\s*#6ea4ec/);
+  assert.match(stylesSource, /--ds-accent-hover:\s*#90baf1/);
+  assert.match(stylesSource, /--ds-accent-soft:\s*var\(--ds-accent\)/);
+  assert.match(stylesSource, /:root\[data-theme="light"\]\s*\{[^}]*--ds-accent:\s*#2a6fd6/);
+  assert.match(stylesSource, /:root\[data-theme="light"\]\s*\{[^}]*--ds-accent-hover:\s*#215db9/);
+  assert.match(stylesSource, /--ds-primary-action-bg:\s*var\(--ds-text-primary\)/);
 });
 
 test("project color dots stay on the gray ladder", () => {

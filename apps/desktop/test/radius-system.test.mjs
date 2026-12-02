@@ -11,18 +11,19 @@ const uiKit = await readFile(
   "utf8",
 );
 
-test("fixed radii follow the Apple-inspired desktop ladder", () => {
+test("fixed radii follow the warm desktop scale", () => {
   const expected = [
     ["3xs", 4],
-    ["2xs", 6],
-    ["xs", 8],
-    ["sm", 10],
+    ["2xs", 5],
+    ["xs", 6],
+    ["sm", 8],
     ["md", 12],
-    ["md-plus", 14],
-    ["lg", 16],
-    ["lg-plus", 18],
-    ["xl", 20],
-    ["2xl", 24],
+    ["md-plus", 10],
+    ["lg", 12],
+    ["lg-plus", 12],
+    ["xl", 12],
+    ["2xl", 16],
+    ["3xl", 20],
   ];
 
   for (const [name, value] of expected) {
@@ -31,8 +32,8 @@ test("fixed radii follow the Apple-inspired desktop ladder", () => {
 
   assert.match(tokens, /--radius-full:\s*9999px;/);
   assert.match(tokens, /--radius-round:\s*50%;/);
-  assert.match(tokens, /--ds-composer-radius:\s*var\(--radius-xl\);/);
-  assert.match(tokens, /--ds-composer-radius-lg:\s*var\(--radius-xl\);/);
+  assert.match(tokens, /--ds-composer-radius:\s*var\(--radius-3xl\);/);
+  assert.match(tokens, /--ds-composer-radius-lg:\s*var\(--radius-3xl\);/);
 });
 
 test("shared compact controls are rounded rectangles while badges stay pills", () => {

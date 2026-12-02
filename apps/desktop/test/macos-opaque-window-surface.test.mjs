@@ -178,32 +178,11 @@ test("only macOS sidebar and splash surfaces receive the translucent glass treat
   }
 });
 
-test("the sidebar glass tint stays thin over the opaque native surface", () => {
-  // Slice at the @theme block so later partials cannot fake a token, and match
-  // the light selector at a line start — the file header comment quotes it.
+test("built-in sidebar paint is opaque with themeable material tokens", () => {
   const tokenSource = stylesSource.slice(0, stylesSource.indexOf("@theme {"));
-  const lightIndex = /\n:root\[data-theme="light"\]\s*\{/.exec(tokenSource)?.index ?? -1;
-  assert.ok(lightIndex > 0, "expected a light theme token block");
-  const themes = {
-    dark: tokenSource.slice(0, lightIndex),
-    light: tokenSource.slice(lightIndex),
-  };
-
-  for (const [theme, block] of Object.entries(themes)) {
-    for (const token of [
-      "--ds-sidebar-glass-tint",
-      "--ds-sidebar-glass-sheen-top",
-      "--ds-sidebar-glass-sheen-bottom",
-    ]) {
-      assert.match(block, new RegExp(`${token}:`), `${theme} must define ${token}`);
-    }
-    const tint = block.match(
-      /--ds-sidebar-glass-tint:\s*color-mix\(in oklab,\s*var\(--ds-bg-sidebar\)\s*(\d+)%,\s*transparent\)/,
-    );
-    assert.ok(tint, `${theme}: tint must derive from --ds-bg-sidebar`);
-    assert.ok(
-      Number(tint[1]) <= 60,
-      `${theme}: tint ${tint[1]}% is too opaque for the surface to read as glass`,
-    );
-  }
+  assert.match(tokenSource, /--ds-sidebar-glass-tint:\s*var\(--ds-bg-sidebar\)/);
+  assert.match(tokenSource, /--ds-sidebar-glass-sheen-top:\s*transparent/);
+  assert.match(tokenSource, /--ds-sidebar-glass-sheen-bottom:\s*transparent/);
+  assert.match(tokenSource, /--ds-bg-under:\s*#1b1b19/);
+  assert.match(tokenSource, /:root\[data-theme="light"\]\s*\{[^}]*--ds-bg-under:\s*#f5f4f0/);
 });

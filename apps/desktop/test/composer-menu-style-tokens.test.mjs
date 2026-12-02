@@ -26,15 +26,19 @@ test("composer model chip uses the existing single-line height token", () => {
   assert.equal(declaration(rule(tokens, "@theme"), "--leading-none"), "1");
 });
 
-test("light model menu token preserves its opaque surface and original shadow", () => {
-  const menu = rule(menus, ':root[data-theme="light"] .composer-model-menu');
+test("model menu uses opaque surfaces and the shared popover lift", () => {
+  const menu = rule(menus, ".composer-model-menu");
   assert.equal(declaration(menu, "background"), "var(--ds-bg-elevated-opaque)");
   assert.equal(declaration(menu, "backdrop-filter"), "none");
   assert.equal(declaration(menu, "-webkit-backdrop-filter"), "none");
   assert.equal(declaration(menu, "box-shadow"), "var(--ds-shadow-model-menu)");
   assert.equal(
     declaration(rule(tokens, ':root[data-theme="light"]'), "--ds-shadow-model-menu"),
-    "0 0 0 0.5px color-mix(in oklab, #1a1c1f 10%, transparent), " +
-      "0 8px 32px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06)",
+    "var(--ds-shadow-popover)",
+  );
+  assert.equal(
+    declaration(rule(tokens, ':root[data-theme="light"]'), "--ds-shadow-popover"),
+    "var(--ds-elevation-stroke), 0 8px 24px rgba(0, 0, 0, 0.10), " +
+      "0 2px 6px rgba(0, 0, 0, 0.06)",
   );
 });

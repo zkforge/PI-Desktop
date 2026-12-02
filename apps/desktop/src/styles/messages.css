@@ -264,7 +264,7 @@
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
   text-align: start;
-  transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .asktool-option-copy {
@@ -551,16 +551,16 @@
      owns the scrolling instead. */
   overflow: hidden;
   background: color-mix(in oklab, var(--ds-error) 10%, var(--ds-bg-elevated-opaque));
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(4px);
+
   visibility: hidden;
   /* Leaving the trigger keeps the plate for one short beat, so a reader
      reaching for the scrollbar is not punished for the trip. */
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out) 240ms,
-    transform var(--motion-duration-fast) var(--motion-ease-out) 240ms,
+
     visibility 0s linear calc(var(--motion-duration-fast) + 240ms);
 }
 
@@ -572,7 +572,7 @@
      plate is its child - so a long provider message can be scrolled and
      selected instead of losing its first lines above the scrollport. */
   pointer-events: auto;
-  transform: translateY(0);
+
   visibility: visible;
   transition-delay: 0s;
 }
@@ -665,11 +665,9 @@
   60%,
   100% {
     opacity: 0.35;
-    transform: scale(0.8);
   }
   30% {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -852,8 +850,8 @@
   color: var(--ds-text-secondary);
   text-align: left;
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .review-change-card-header:hover {
@@ -986,8 +984,8 @@
   font-size: var(--text-xs-plus);
   white-space: nowrap;
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .review-change-rollback:hover:not(:disabled),
@@ -1291,7 +1289,7 @@
 .copy-btn:active:not(:disabled),
 .sidebar-toolbar-button:active:not(:disabled),
 .sidebar-session-group-add:active:not(:disabled) {
-  transform: scale(0.96);
+  background: var(--ds-bg-active);
 }
 
 .copy-btn {
@@ -1305,9 +1303,8 @@
   color: var(--ds-text-muted);
   font-size: var(--text-xs-plus);
   line-height: var(--leading-compact);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .copy-btn:hover {
@@ -1394,8 +1391,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color),
     box-shadow var(--motion-duration-fast) var(--motion-ease-out);
 }
 
@@ -1466,30 +1463,30 @@
   display: flex;
   width: min(268px, calc(100vw - 32px));
   flex-direction: column;
-  border: 1px solid var(--ds-border-default);
-  border-radius: var(--radius-md-plus);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
   padding: 12px;
   color: var(--ds-text-primary);
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
   font-size: var(--text-xs);
   line-height: var(--leading-body);
   text-align: left;
   white-space: normal;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(4px);
+
   visibility: hidden;
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out),
+
     visibility 0s linear var(--motion-duration-fast);
 }
 
 .turn-usage-popover.is-open {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
+
   visibility: visible;
   transition-delay: 0s;
 }
@@ -1619,8 +1616,8 @@
   font: inherit;
   line-height: var(--leading-compact);
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .context-inspector-trigger:hover {
@@ -1677,30 +1674,30 @@
   flex-direction: column;
   gap: 0;
   overflow-y: auto;
-  border: 1px solid var(--ds-border-default);
-  border-radius: var(--radius-md-plus);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
   padding: 16px;
   color: var(--ds-text-primary);
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
   font-size: var(--text-xs);
   line-height: var(--leading-body);
   text-align: left;
   white-space: normal;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(4px);
+
   visibility: hidden;
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out),
+
     visibility 0s linear var(--motion-duration-fast);
 }
 
 .context-inspector-popover.is-open {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
+
   visibility: visible;
   transition-delay: 0s;
 }
@@ -2028,6 +2025,23 @@
   border-radius: var(--radius-lg-plus);
   padding: 10px 14px;
   line-height: var(--leading-chat);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .message-bubble[data-live-message-enter] {
+    animation: live-message-enter var(--motion-message-enter) var(--motion-ease-out);
+  }
+}
+
+@keyframes live-message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .message-user-text {
@@ -3250,7 +3264,7 @@
   border-radius: var(--radius-full);
   background: transparent;
   content: "";
-  transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .disclosure-collapse-rail:hover::before,

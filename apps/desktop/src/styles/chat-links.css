@@ -22,8 +22,8 @@
 }
 .chat-code-link:hover code,
 .chat-code-link:focus-visible code {
-  color: var(--ds-accent);
-  text-decoration-color: var(--ds-accent);
+  color: var(--ds-link-on-inset);
+  text-decoration-color: var(--ds-link-on-inset);
 }
 
 /* Sent-message file node: same .composer-chip surface, button reset + hover. */
@@ -49,7 +49,7 @@
   padding: 0;
   margin: 0;
   font: inherit;
-  color: inherit;
+  color: var(--ds-link-on-inset);
   cursor: pointer;
   /* Chromium centers button labels by default; wrapped links should read as text. */
   text-align: start;
@@ -63,7 +63,7 @@
 }
 .chat-text-link:hover,
 .chat-text-link:focus-visible {
-  color: var(--ds-accent);
+  color: var(--ds-link-on-inset);
 }
 
 /* Tool-row summaries that resolve to a previewable file/URL. */

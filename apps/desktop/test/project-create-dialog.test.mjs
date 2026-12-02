@@ -158,7 +158,7 @@ test("the stylesheet keeps balanced blocks and no duplicated tail", () => {
 
 test("create project dialog remains usable on narrow screens and reduced motion", () => {
   assert.match(styles, /width: min\(100%, 480px\)/);
-  assert.match(styles, /border-radius: var\(--radius-lg-plus\)/);
+  assert.match(styles, /border-radius: var\(--radius-2xl\)/);
   assert.match(styles, /font-size: var\(--text-lg\)/);
   assert.match(styles, /font-size: var\(--text-base\)/);
   assert.match(styles, /gap: 16px/);

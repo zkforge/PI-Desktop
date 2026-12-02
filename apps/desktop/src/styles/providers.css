@@ -77,7 +77,7 @@
   padding: 6px 12px;
   font-size: var(--text-sm-plus);
   line-height: var(--leading-tighter);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .settings-segment-item:hover {
@@ -152,7 +152,7 @@
   flex: 0 0 auto;
   border-radius: var(--radius-sm);
   color: var(--ds-text-secondary);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .provider-dialog-close:hover:not(:disabled) {
@@ -254,7 +254,7 @@
   animation: provider-model-card-in var(--motion-duration-normal) var(--motion-ease-out) both;
   transition:
     box-shadow var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .provider-model-card:hover {
@@ -308,7 +308,7 @@
   justify-content: center;
   flex: 0 0 auto;
   color: var(--ds-text-muted);
-  transition: transform var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .provider-model-card.is-expanded .provider-model-card-chevron {
@@ -405,7 +405,7 @@
   border-radius: var(--radius-xs);
   color: var(--ds-text-muted);
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .provider-model-card-remove:hover {
@@ -562,7 +562,7 @@
   font-size: var(--text-xs-plus);
   line-height: var(--leading-tighter);
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .provider-thinking-chip:hover {
@@ -619,7 +619,7 @@
   color: var(--ds-text-primary);
   text-align: left;
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), box-shadow var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), box-shadow var(--motion-duration-fast) var(--motion-ease-out);
 }
 
 .provider-model-multi-trigger:hover,
@@ -662,15 +662,15 @@
   overflow: hidden;
   padding: 4px;
   border: 1px solid var(--ds-border-default);
-  border-radius: var(--radius-md-plus);
+  border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-4px);
+
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out),
+
     visibility 0s linear var(--motion-duration-fast);
   visibility: hidden;
 }
@@ -678,10 +678,10 @@
 .provider-model-multi-menu.is-open {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
+
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out),
+
     visibility 0s;
   visibility: visible;
 }
@@ -696,7 +696,7 @@
   border-radius: var(--radius-xs);
   background: var(--ds-tile);
   color: var(--ds-text-muted);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .provider-model-search-wrap:focus-within {
@@ -748,7 +748,7 @@
   color: var(--ds-text-primary);
   text-align: left;
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .provider-model-multi-option:hover,
@@ -1300,7 +1300,7 @@
   color: var(--ds-text-primary);
   text-align: left;
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .oauth-option:hover {

@@ -24,7 +24,7 @@
   max-width: calc(100vw - 24px);
   border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
   border: 1px solid var(--ds-border-subtle);
   color: var(--ds-text-primary);
   overflow: hidden;

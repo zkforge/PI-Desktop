@@ -14,9 +14,9 @@
   margin: auto;
   padding: 0;
   border: 1px solid var(--ds-border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-2xl);
   color: var(--ds-text-primary);
-  background: var(--ds-bg-elevated-opaque);
+  background: var(--ds-bg-elevated);
 }
 .markdown-table-preview-head {
   display: flex;
@@ -57,5 +57,5 @@
   top: 0;
   z-index: 1;
   /* The inline table's translucent header would expose scrolling rows. */
-  background: color-mix(in oklab, var(--ds-bg-elevated-opaque), var(--ds-text-primary) 8%);
+  background: color-mix(in oklab, var(--ds-bg-elevated), var(--ds-text-primary) 8%);
 }

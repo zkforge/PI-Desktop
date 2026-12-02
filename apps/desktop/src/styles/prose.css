@@ -4,17 +4,9 @@
   thinking-prose variant.
 */
 
-/*
-  Chat prose — refined markdown typography for the assistant transcript.
-  Goal: calm reading surface with clear hierarchy — headings without rules,
-  links always discoverable, borderless inline code, quotes as soft tiles, and
-  code/table shells that sit in the same family as the rest of the UI. No block
-  draws a stroke (D297): tone and spacing carry the structure.
-  Blocks render as direct children of .prose-chat.
-*/
 .prose-chat {
   color: var(--ds-text-primary);
-  font-size: var(--text-base);
+  font-size: var(--text-base-plus);
   line-height: var(--leading-prose);
   overflow-wrap: break-word;
   word-break: break-word;
@@ -283,35 +275,24 @@
   background: none;
 }
 
-/* Links stay monochrome but are always discoverable: a soft permanent
-   underline that firms up on hover, instead of relying on color alone. */
+/* Keep links underlined at rest and on hover. */
 .prose-chat a {
-  color: var(--ds-text-primary);
+  color: var(--ds-accent);
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in oklab, var(--ds-text-primary) 32%, transparent);
+  text-decoration-color: color-mix(in oklab, var(--ds-accent) 32%, transparent);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  transition: color var(--motion-duration-fast) var(--motion-ease-out), text-decoration-color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: color var(--motion-duration-fast) var(--motion-ease-color), text-decoration-color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .prose-chat a:hover {
-  color: var(--ds-text-primary);
-  text-decoration-color: color-mix(in oklab, var(--ds-text-primary) 85%, transparent);
+  color: var(--ds-accent);
+  text-decoration-color: currentcolor;
 }
 
 .prose-chat a:focus-visible {
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: var(--radius-3xs);
-}
-
-/* Light only softens the permanent underline; the base rule already paints the
-   `--ds-text-primary` ink, so the colour line is not duplicated here. */
-:root[data-theme="light"] .prose-chat a {
-  text-decoration-color: color-mix(in oklab, var(--ds-text-primary) 30%, transparent);
-}
-
-:root[data-theme="light"] .prose-chat a:hover {
-  text-decoration-color: color-mix(in oklab, var(--ds-text-primary) 80%, transparent);
 }
 
 .prose-chat img,
@@ -335,43 +316,30 @@
   white-space: nowrap;
 }
 
-/* Inline code: borderless soft chip — the hairline frame used to add noise
-   around every token in dense technical answers. */
+/* Inline code uses a quiet inset fill and a hairline. */
 .prose-chat code {
   font-family: var(--font-mono);
-  font-size: var(--text-sm-plus);
+  font-size: var(--text-inline-code);
   font-variant-ligatures: none;
-  background: color-mix(in oklab, var(--ds-text-primary) 7%, transparent);
-  border-radius: var(--radius-3xs);
+  background: var(--ds-bg-inset);
+  border-radius: var(--radius-2xs);
+  border: 1px solid var(--ds-border-default);
   padding: 0.14em 0.4em;
-  color: color-mix(in oklab, var(--ds-text-primary) 94%, var(--ds-accent-soft));
-}
-
-:root[data-theme="light"] .prose-chat code {
-  background: color-mix(in oklab, var(--ds-text-primary) 6%, transparent);
   color: var(--ds-text-primary);
 }
 
-/* Fallback for a bare <pre> that bypassed the code-block chrome */
+/* Fallback for bare preformatted content. */
 .prose-chat pre {
   font-family: var(--font-mono);
   font-size: var(--text-sm-plus);
   line-height: var(--leading-relaxed);
-  background: #282c34;
+  background: var(--ds-bg-elevated);
+  border: 1px solid var(--ds-border-default);
   border-radius: var(--radius-md-plus);
   padding: 14px 16px;
   overflow: auto;
   margin: 0.85em 0;
-  box-shadow: none;
-  color: #abb2bf;
-}
-
-/* Shiki one-light plate + ink. The Shiki theme owns this pair
-   (apps/desktop/src/lib/shiki.ts); see the guard header. */
-:root[data-theme="light"] .prose-chat pre {
-  background: #fafafa;
-  box-shadow: none;
-  color: #383a42;
+  color: var(--ds-text-primary);
 }
 
 .prose-chat pre code {
@@ -383,13 +351,14 @@
   border-radius: 0;
 }
 
-/* GFM tables (D297): no shell, no cell rules. The header row is the deepest
-   tile, body rows alternate a faint tile, and hover lifts the row a step. */
+/* GFM tables use a hairline shell with tonal row separation. */
 .prose-chat .table-wrap {
   margin: 0.9em 0;
   max-width: 100%;
   width: 100%;
   overflow-x: auto;
+  background: var(--ds-bg-elevated);
+  border: 1px solid var(--ds-border-default);
   border-radius: var(--radius-md-plus);
 }
 
@@ -423,7 +392,7 @@
 }
 
 .prose-chat tbody tr td {
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .prose-chat tbody tr:hover td {
@@ -450,22 +419,20 @@
 
 /*
   Code block — single surface + slim language rail.
-  Body background is transparent so Shiki (one-dark-pro / one-light) owns the
-  palette; we only paint the outer card once (no nested pre/code wash).
+  Shiki supplies syntax ink. The outer card owns the surface and hairline.
 */
 .code-block {
-  --code-block-bg: #282c34; /* one-dark-pro editor background */
   margin: 0.9em 0;
   border-radius: var(--radius-md-plus);
-  background: var(--code-block-bg);
+  background: var(--ds-bg-elevated);
+  border: 1px solid var(--ds-border-default);
   overflow: hidden;
   box-shadow: none;
   color: #abb2bf;
 }
 
-/* Shiki one-light plate + ink, the same pair as the bare `pre` fallback. */
+/* Plain code uses the matching theme’s Shiki foreground. */
 :root[data-theme="light"] .code-block {
-  --code-block-bg: #fafafa; /* one-light editor background */
   color: #383a42;
 }
 
@@ -514,7 +481,7 @@
   height: 28px;
   border-radius: var(--radius-xs);
   color: var(--ds-text-muted);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out), opacity var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color), opacity var(--motion-duration-fast) var(--motion-ease-out);
   opacity: 0.75;
 }
 
@@ -619,7 +586,7 @@
   height: 28px;
   border-radius: var(--radius-xs);
   color: var(--ds-text-muted);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .mermaid-action-btn:hover,

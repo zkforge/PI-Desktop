@@ -14,13 +14,12 @@
 .message-row.user .message-bubble {
   width: max-content;
   max-width: 100%;
-  border-radius: var(--radius-lg-plus);
-  border-bottom-right-radius: var(--radius-xs);
-  background: color-mix(in oklab, var(--ds-text-primary) 8%, transparent);
-  padding: 10px 15px;
+  border-radius: var(--radius-2xl);
+  background: var(--ds-user-bubble-bg);
+  padding: 10px 16px;
   color: var(--ds-text-primary);
-  font-size: var(--text-base);
-  line-height: var(--leading-chat);
+  font-size: var(--text-base-plus);
+  line-height: var(--leading-prose);
 }
 
 .message-row.assistant {
@@ -261,17 +260,17 @@
     0 0 20px rgba(0, 0, 0, 0.051);
   animation: jump-latest-in var(--motion-duration-normal) var(--motion-ease-out)
     both;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 @keyframes jump-latest-in {
   from {
     opacity: 0;
-    scale: 0.88;
+
   }
   to {
     opacity: 1;
-    scale: 1;
+
   }
 }
 
@@ -467,7 +466,7 @@
   transition:
     opacity var(--motion-duration-fast) var(--motion-ease-out),
     height var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 :root[data-theme="light"] .chat-width-handle::before {
@@ -563,7 +562,7 @@
   border-radius: var(--radius-full);
   background: color-mix(in oklab, var(--ds-text-primary) 14%, transparent);
   transition: width 90ms var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out);
+    background var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .minimap-marker.user {
@@ -761,10 +760,11 @@
 .empty-hero h1 {
   margin: 0;
   max-width: min(100%, 42rem);
-  font-size: var(--text-2xl); /* Codex --text-xl / heading-xl */
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
   font-weight: var(--font-weight-normal);
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tighter);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
   color: var(--ds-text-primary);
   white-space: pre-wrap;
 }
@@ -796,7 +796,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   text-decoration-color: var(--ds-text-faint);
-  transition: text-decoration-color 150ms ease;
+  transition: text-decoration-color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .empty-hero .project-underline:hover .project-underline-name,
@@ -818,7 +818,7 @@
 
 .empty-hero .project-underline:focus-visible {
   outline: 2px solid var(--ds-focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: var(--radius-3xs);
 }
 
@@ -833,10 +833,10 @@
   max-height: min(420px, calc(100vh - 24px));
   padding: 6px;
   overflow: hidden;
-  border: 1px solid var(--ds-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-popover);
   color: var(--ds-text-primary);
   opacity: 0;
   pointer-events: none;

@@ -4,16 +4,7 @@
   banners and the destination page shell.
 */
 
-/*
-  Global search (Codex-style ⌘K spotlight): top-anchored dialog over a dimmed
-  scrim. Same floating-surface family as .dialog; rows reuse the menu idiom.
-
-  The ⌘K spotlight keeps one veil in both palettes. §8.4/D148 give the light
-  theme ~28% ink so white dialogs do not sit under a heavy veil; tokenizing this
-  value would either change built-in light paint or record a value the design
-  system does not own, so it stays a literal and is listed as an explicit
-  exemption in scripts/style-surface-tokens.mjs (issue #341).
-*/
+/* Global search shares the dialog surface and scrim. */
 .search-overlay {
   position: fixed;
   inset: 0;
@@ -21,7 +12,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  background: color-mix(in oklab, #000 45%, transparent);
+  background: var(--ds-scrim);
   padding: clamp(48px, 16vh, 140px) 24px 48px;
   animation: overlay-in var(--motion-duration-normal) var(--motion-ease-out) both;
 }
@@ -32,8 +23,8 @@
   max-height: min(460px, 100%);
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--ds-border-default);
-  border-radius: var(--radius-lg-plus);
+  border: 1px solid transparent;
+  border-radius: var(--radius-2xl);
   background: var(--ds-bg-elevated-opaque);
   box-shadow: var(--ds-shadow-dialog);
   animation: surface-in-top var(--motion-duration-normal) var(--motion-ease-out) both;
@@ -56,7 +47,6 @@
   color: var(--ds-text-primary);
   font-size: var(--text-base-plus);
   line-height: var(--leading-compact-plus);
-  outline: none;
 }
 
 .search-input::placeholder {
@@ -87,7 +77,7 @@
   font-size: var(--text-md-plus);
   line-height: var(--leading-compact);
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .search-item.active {
@@ -215,7 +205,7 @@
   width: min(356px, calc(100% - 32px));
   padding: 12px;
   border: 1px solid var(--ds-border-subtle);
-  border-radius: var(--radius-md-plus);
+  border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
   box-shadow: var(--ds-shadow-dialog);
   color: var(--ds-text-primary);
@@ -488,7 +478,7 @@
   justify-content: center;
   border-radius: var(--radius-2xs);
   color: var(--ds-text-muted);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .update-notice-dismiss:hover {
@@ -499,11 +489,9 @@
 @keyframes update-notice-in {
   from {
     opacity: 0;
-    transform: translateY(-6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -515,7 +503,7 @@
   gap: 10px;
   max-width: 100%;
   border: 1px solid var(--ds-border-subtle);
-  border-radius: var(--radius-md-plus);
+  border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
   box-shadow: var(--ds-shadow-dialog);
   padding: 10px 10px 10px 12px;
@@ -584,7 +572,7 @@
   justify-content: center;
   border-radius: var(--radius-2xs);
   color: var(--ds-text-muted);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background var(--motion-duration-fast) var(--motion-ease-color), color var(--motion-duration-fast) var(--motion-ease-color);
 }
 
 .toast-dismiss:hover {
@@ -604,40 +592,33 @@
 @keyframes surface-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes surface-in-top {
   from {
     opacity: 0;
-    transform: translateY(-10px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes toast-out {
   to {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
   }
 }
 
@@ -801,8 +782,8 @@
   border-radius: var(--radius-sm);
   color: var(--ds-text-primary);
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
+    background var(--motion-duration-fast) var(--motion-ease-color),
+    color var(--motion-duration-fast) var(--motion-ease-color),
     transform var(--motion-duration-fast) var(--motion-ease-out);
 }
 
@@ -830,11 +811,9 @@
 @keyframes notice-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 .lifecycle-confirmation-overlay {
