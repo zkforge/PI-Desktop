@@ -5,11 +5,11 @@ import { loadStyles } from "./helpers/styles.mjs";
 
 const styles = await loadStyles();
 
-test("work panel uses a quiet light-theme inset surface", () => {
+test("work panel uses the light card surface", () => {
   // The light inset and its raised strips are tokens, not literals pinned by a
   // `:root[data-theme="light"]` override, so a contributed theme can move them
   // (D418). A literal here would put the dock out of every theme's reach.
-  assert.match(styles, /--ds-bg-dock:\s*#fafafa/);
+  assert.match(styles, /--ds-bg-dock:\s*#ffffff/);
   assert.match(styles, /--ds-bg-dock-raised:\s*#ffffff/);
   assert.match(styles, /\.work-panel\s*\{[\s\S]*?background:\s*var\(--ds-bg-dock\)/);
   assert.match(
@@ -35,13 +35,13 @@ test("work panel interactive rows ease hover fills with motion tokens", () => {
     ".work-browser-url input",
   ]) {
     const re = new RegExp(
-      `${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{[\\s\\S]*?transition:[\\s\\S]*?var\\(--motion-duration-fast\\)`,
+      `${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{[\\s\\S]*?transition:[\\s\\S]*?var\\(--motion-(?:duration-fast|interaction)\\)`,
     );
     assert.match(styles, re, `${selector} should transition with motion tokens`);
   }
 });
 
-test("button press feedback eases transform instead of snapping", () => {
+test("shared controls use color feedback without press transforms", () => {
   for (const selector of [
     ".btn",
     ".icon-btn",
@@ -52,34 +52,28 @@ test("button press feedback eases transform instead of snapping", () => {
     ".sidebar-session-group-add",
   ]) {
     const escaped = selector.replace(".", "\\.");
-    const re = new RegExp(
-      `${escaped}\\s*\\{[\\s\\S]*?transform var\\(--motion-duration-fast\\)`,
-    );
-    assert.match(styles, re, `${selector} should ease pressed feedback`);
+    const control = styles.match(new RegExp(`^${escaped}\\s*\\{([^}]*)\\}`, "m"))?.[1] ?? "";
+    assert.match(control, /transition:\s*background-color var\(--motion-interaction\), color var\(--motion-interaction\);/);
   }
-  assert.match(styles, /\.btn:active:not\(:disabled\)\s*\{[\s\S]*?scale\(0\.98\)/);
-  assert.match(styles, /\.send-btn:active:not\(:disabled\)[\s\S]*?scale\(0\.94\)/);
-  assert.match(styles, /\.stop-btn:active:not\(:disabled\)[\s\S]*?scale\(0\.94\)/);
+  assert.doesNotMatch(styles, /\.(?:btn|icon-btn|send-btn|stop-btn|title-nav-btn|nav-item|copy-btn|sidebar-toolbar-button|sidebar-session-group-add):active\b[^{}]*\{[^}]*scale\(/);
 });
 
 test("settings and form controls gain light-theme surfaces", () => {
-  // D297: fields are filled wells from the shared tile tokens in both themes,
-  // with no per-theme hex override and no stroke; focus lifts them onto the
-  // raised layer behind an accent ring.
+  // Both themes share the field fills and the base keyboard focus ring.
   const field = styles.match(/\.field-input,\n\.field-select,\n\.field-textarea\s*\{[^}]*\}/)?.[0] ?? "";
   assert.match(field, /border:\s*0/);
   assert.match(field, /background:\s*var\(--ds-tile-hover\)/);
   assert.doesNotMatch(styles, /:root\[data-theme="light"\]\s+\.field-input/);
   assert.match(
     styles,
-    /\.field-input:focus,\n\.field-select:focus,\n\.field-textarea:focus\s*\{[^}]*background:\s*var\(--ds-raised\)[^}]*box-shadow:\s*0 0 0 2px/,
+    /\.field-input:focus,\n\.field-select:focus,\n\.field-textarea:focus\s*\{[^}]*background:\s*var\(--ds-raised\)/,
   );
   assert.match(styles, /\.settings-toggle\.on \.settings-toggle-thumb\s*\{[^}]*background:\s*var\(--ds-switch-knob-on\)/);
   assert.doesNotMatch(styles, /:root\[data-theme="light"\]\s+\.settings-toggle\.on\s+\.settings-toggle-thumb\s*\{[^}]*background:/);
   // D297: the segment track and keycaps come from the shared tile/raised
   // tokens, so they need no per-theme override and carry no stroke.
   assert.doesNotMatch(styles, /:root\[data-theme="light"\]\s+\.settings-segment\s*\{/);
-  assert.match(styles, /\.settings-segment\s*\{[^}]*border-radius:\s*var\(--radius-full\)[^}]*background:\s*color-mix/);
+  assert.match(styles, /\.settings-segment\s*\{[^}]*border-radius:\s*var\(--radius-sm\)[^}]*background:\s*var\(--ds-bg-inset\)/);
   assert.doesNotMatch(styles, /\.settings-segment\s*\{[^}]*box-shadow/);
   assert.match(
     styles,
@@ -91,13 +85,10 @@ test("settings and form controls gain light-theme surfaces", () => {
     /\.shortcut-keybinding kbd\s*\{[^}]*background:\s*var\(--ds-raised\)[^}]*box-shadow:\s*var\(--ds-raised-shadow\)/,
   );
   assert.doesNotMatch(styles, /\.shortcut-keybinding kbd\s*\{[^}]*border:/);
-  // The dialog scrim is a token now (issue #341). Its light value used to sit as
-  // a literal inside a `:root[data-theme="light"]` override, which raised
-  // specificity above the base rule *and* skipped the variable; the lighter
-  // light veil now lives in the light token block, so a theme can move it.
+  // The same scrim token selects each palette's flat black backdrop.
   assert.match(
     styles,
-    /:root\[data-theme="light"\][\s\S]*?--ds-scrim:\s*color-mix\(in oklab,\s*#1a1c1f 28%/,
+    /:root\[data-theme="light"\][\s\S]*?--ds-scrim:\s*rgba\(0, 0, 0, \.4\)/,
   );
   assert.match(styles, /\.overlay\s*\{[^}]*background:\s*var\(--ds-scrim\)/);
   assert.doesNotMatch(styles, /:root\[data-theme="light"\]\s+\.overlay\s*\{/);
@@ -127,7 +118,7 @@ test("switch on-track outranks the per-theme off-track", () => {
   assert.doesNotMatch(styles, /\.settings-toggle(\.on)?\s*\{[^}]*inset 0 0 0 1px/);
   assert.match(
     styles,
-    /\.settings-toggle:focus-visible,\n\.settings-toggle\.on:focus-visible\s*\{[^}]*box-shadow:\s*0 0 0 2px/,
+    /\.settings-toggle:focus-visible,\n\.settings-toggle\.on:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--ds-focus\);[^}]*outline-offset:\s*2px/,
   );
   // Both themes must define the switch tokens, or one falls back to nothing.
   for (const token of [

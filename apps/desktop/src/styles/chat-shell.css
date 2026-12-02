@@ -122,7 +122,8 @@
   display: block;
   width: 28%;
   height: 100%;
-  background: var(--ds-accent);
+  border-radius: var(--radius-progress);
+  background: var(--ds-selection-accent);
   animation: session-switch-progress 720ms var(--motion-ease-standard) infinite;
   transform: translateX(-110%);
 }
@@ -251,32 +252,15 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-round);
-  background: var(--ds-raised);
+  border-radius: var(--radius-sm);
+  background: var(--ds-bg-elevated-opaque);
+  box-shadow: var(--ds-shadow-card);
   color: var(--ds-text-secondary);
-  /* Lifted by shadow alone (D297). */
-  box-shadow:
-    var(--ds-raised-shadow),
-    0 3px 7.5px rgba(0, 0, 0, 0.039),
-    0 0 20px rgba(0, 0, 0, 0.051);
-  animation: jump-latest-in var(--motion-duration-normal) var(--motion-ease-out)
-    both;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-@keyframes jump-latest-in {
-  from {
-    opacity: 0;
-    scale: 0.88;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .jump-latest-btn:hover {
-  background: var(--ds-raised);
+  background: var(--ds-bg-hover);
   color: var(--ds-text-primary);
 }
 
@@ -761,10 +745,10 @@
 .empty-hero h1 {
   margin: 0;
   max-width: min(100%, 42rem);
-  font-size: var(--text-2xl); /* Codex --text-xl / heading-xl */
+  font-size: var(--text-xl);
   font-weight: var(--font-weight-normal);
   letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tighter);
+  line-height: var(--leading-tight);
   color: var(--ds-text-primary);
   white-space: pre-wrap;
 }

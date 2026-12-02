@@ -23,6 +23,7 @@ body,
   color: var(--ds-text-primary);
   font-family: var(--font-sans);
   font-size: var(--text-base);
+  font-weight: var(--font-weight-normal);
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -101,39 +102,41 @@ button {
 
 button:disabled,
 input:disabled,
-textarea:disabled {
+textarea:disabled,
+select:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.55;
+}
+
+button:disabled:is(.icon-btn, .send-btn, .stop-btn, .password-input-toggle, .settings-icon-button, [aria-label]:has(> svg:only-child)) {
+  opacity: 0.4;
 }
 
 :focus-visible {
-  outline: 1.5px solid color-mix(in oklab, var(--ds-accent) 80%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: 2px;
 }
 
-/* Theme-aware text selection keeps the monochrome accent contract on
- * copyable surfaces (transcript, code, inputs). Chrome stays non-selectable. */
+/* Menu navigation uses the same fill for keyboard and pointer feedback. */
+:where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]):focus-visible {
+  outline: none;
+  background-color: var(--ds-bg-hover);
+}
+
+/* Keep selection on copyable surfaces within the neutral state ladder. */
 ::selection {
-  background: color-mix(in oklab, var(--ds-text-primary) 18%, transparent);
+  background: var(--ds-bg-active);
   color: var(--ds-text-primary);
 }
 
 html {
   caret-color: var(--ds-text-primary);
-  accent-color: var(--ds-accent);
+  accent-color: var(--ds-selection-accent);
 }
 
 /*
-  Scrollbars are quiet at rest: 6px, trackless, thumb transparent. The thumb
-  appears only while the pointer is over the owning scroll region (`:hover`),
-  the region contains keyboard focus (`:focus-within`), or the region is
-  scrolling (`[data-scrolling]`, set by
-  lib/scrollbar-reveal.ts for a short hold after the last scroll event), then
-  strengthens under the pointer. Everything goes through the
-  ::-webkit-scrollbar pseudo-elements: WebKit and Chromium ignore them on any
-  element that also sets `scrollbar-width` or `scrollbar-color`, so partials
-  must not use those standard properties (a per-surface width override on
-  `::-webkit-scrollbar` is fine).
+  Scroll events reveal the native thumb. Hovering the visible thumb or
+  dragging it keeps it readable without changing the scrollport's geometry.
 */
 ::-webkit-scrollbar {
   width: 6px;
@@ -148,15 +151,15 @@ html {
   border: 1px solid transparent;
   background-clip: content-box;
 }
-:hover::-webkit-scrollbar-thumb,
-:focus-within::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:vertical { border-block-width: 0; }
+::-webkit-scrollbar-thumb:horizontal { border-inline-width: 0; }
 [data-scrolling]::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--ds-text-primary) 16%, transparent);
+  background: var(--ds-scrollbar-thumb);
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:active {
-  background: color-mix(in oklab, var(--ds-text-primary) 28%, transparent);
+  background: var(--ds-scrollbar-thumb-hover);
   background-clip: content-box;
 }
 

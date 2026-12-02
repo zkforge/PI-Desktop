@@ -914,7 +914,7 @@
   - Escape and outside click dismiss the menu without creating anything.
 
 ## E2E-076: Startup splash appears then yields to the main shell
-- **Status**: Partially automated (`startup-splash-motion.test.mjs` covers splash markup, motion tokens, reduced-motion, and catalog keys; `macos-sidebar-vibrancy.test.mjs` covers the darwin glass splash and shell cross-fade; `startup-animation.test.mjs` and `packages/shared/src/startup-animation.test.ts` cover the D679 animation's bounds, phase machine, discovery, surface, and boot-surface ranking; `pnpm test:e2e:startup-animation` boots the real app against a generated video and asserts `pi-startup:` decoding, advancing playback, the reveal, and that an unplayable file still yields the shell; full window timing remains Draft)
+- **Status**: Partially automated (`startup-splash-motion.test.mjs` covers splash markup, motion tokens, reduced-motion, and catalog keys; `macos-opaque-window-surface.test.mjs` covers the opaque splash and shell cross-fade; `startup-animation.test.mjs` and `packages/shared/src/startup-animation.test.ts` cover the D679 animation's bounds, phase machine, discovery, surface, and boot-surface ranking; `pnpm test:e2e:startup-animation` boots the real app against a generated video and asserts `pi-startup:` decoding, advancing playback, the reveal, and that an unplayable file still yields the shell; full window timing remains Draft)
 - **Priority**: P1
 - **Covers**: A, Quality / US-UI shell polish
 - **Preconditions**: App launch path available (dev or packaged).
@@ -923,7 +923,7 @@
   2. Observe the first painted renderer surface before bootstrap completes.
   3. Wait until sessions/settings bootstrap finishes.
   4. Repeat with OS `prefers-reduced-motion: reduce` when available.
-  5. On macOS, compare the splash surface with the sidebar glass after the shell appears.
+  5. On macOS, inspect the splash canvas and the shell reveal.
   6. Repeat with `bootstrap` held unanswered past the watchdog bounds, and observe the boot surface at 30s and after 180s (issue #831).
   7. Drop a short playable video into `<dataDir>/startup/` and relaunch (D679).
   8. Replace it with an unplayable file (for example a renamed text file) and relaunch.
@@ -932,7 +932,7 @@
   - Before ready: full-window splash with brand mark, shell name, tagline, and accessible starting status (`data-testid="startup-splash"`).
   - After ready: splash exits with a short fade (or instantly under reduced motion) and the main shell (or settings page) is interactive underneath.
   - If the initial state never arrives, the splash is replaced rather than held: the boot surface gains logs, diagnostics, and quit at 30s (`STARTUP_SLOW_HINT_MS`) without reporting a failure, and at 180s (`STARTUP_STALLED_MS`) becomes the recovery surface, which also offers a retry (`data-testid="startup-recovery"`); every action works without a backend, the renderer-drawn window controls stay above the surface on Windows/Linux, and quit goes through `pi-desktop/app/quit`.
-  - On macOS the splash uses the same glass tint and sheen as the sidebar over native `sidebar` vibrancy; the mounted shell stays hidden until the splash exit fade, then cross-fades in. Other platforms keep the opaque `--ds-bg-primary` fill.
+  - The splash uses the opaque `--ds-bg-primary` canvas. On macOS the mounted shell stays hidden until the splash exit fade, then cross-fades in.
   - Use a six-second playable fixture with skip-when-ready off. Observe advancing
     playback beyond the two-second first-frame bound and through at least 5.75s
     before reveal. A `playing` event must retire the first-frame timeout even
@@ -1023,16 +1023,18 @@
      dock question card with its option row. Apply custom surface variables,
      keyboard-focus both searches, then remove the custom theme.
 - **Expected**:
-  - Work panel body reads as quiet `#fafafa` inset paper with a white header band.
-  - Settings fields, browser URL, segment tracks, and shortcut keycaps use light inset fills; focused fields lift with a neutral ring.
-  - Toggle on-state keeps a white knob on the near-black track.
-  - Hover fills on file-tree/diff/resize ease with shared motion tokens, and the divider matches the sidebar: a 32px centered grip on direct hover/focus, not a full-height hairline; keyboard focus and an in-progress drag use the solid accent.
-  - Light dialog scrim is softer than the dark 45% veil (~28% ink).
-  - The dock question card paints the composer plate in both palettes — light
-    `#ffffff` with the composer shadow, dark 96% `#212121` — and its option rows
-    are inlaid `--ds-tile-deep` fills with no raised shadow. A custom
-    `--ds-bg-composer` / `--ds-tile-deep` repaints both, and removing it
-    restores the built-in paint.
+  - Work-panel strips use the built-in card palette.
+  - Settings fields and segmented tracks use opaque fills. Keyboard focus uses
+    a 2px blue outline with a 2px offset. Menu rows use the hover fill.
+  - Toggle on-state uses an inverse knob on the neutral track.
+  - Nested row actions use the stronger hover fill on selected rows.
+  - Dialog scrims are flat black at 40% in light mode and 55% in dark mode.
+  - The question card and composer are opaque white in light mode and
+    `#222222` in dark mode, with their palette-specific composer shadow.
+    Question options use `--ds-tile-deep`. A custom theme can repaint both
+    surfaces, and removing the theme restores the built-in paint.
+  - Body uses the bundled Geist face at 14px / 20px. Applying a global font
+    override and clearing it swaps and restores the font stack live.
   - Tool output keeps its cascade: light paints the same lighter tile over error
     output and over plain tool blocks, while dark shows the error tint and leaves
     plain blocks transparent.
@@ -1368,11 +1370,11 @@
   follows semantic `--ds-text-*` / `--ds-bg-*` tokens in both themes; no
   hard-coded white (`gray-0`) text on light surfaces.
 
-## US-UI-15 Codex density + elevation
+## US-UI-15 Foundation density and elevation
 - Sidebar rows use a compact ~28–32px pitch with the 12–14px hierarchy from
-  US-UI-69 and 8px horizontal padding (Codex `radius-token-row` 10px).
-- Floating composer uses Codex elevation-prominent: 0.5px stroke + soft 3px/20px shadow (not heavy 10–30px drop).
-- Empty hero title is 28px / 34px line-height, weight 400.
+  US-UI-69 and 8px horizontal padding and 8px row radius.
+- Floating composer uses a 13px corner, a 1px outline and the palette-specific composer shadow.
+- Empty hero title is 20px / 25px, weight 400.
 - Window restores ≥1000×700 (target 1200×800) if Stage Manager collapses it.
 
 ## US-UI-16 Sidebar footer utility layout
@@ -1392,7 +1394,7 @@
   themes each use a dedicated GIF and still PNG.
 - Pointer hover does not change the cadence or geometry; reduced motion shows
   the matching still first frame. The mascot remains decorative.
-- Title is 28px / weight 400; active project name uses dotted underline (1px, offset 4px).
+- Title is 20px / 25px / weight 400; active project name uses dotted underline (1px, offset 4px).
 - Composer does not render attachment or appshot controls before their payload
   reaches pi end to end.
 
@@ -1423,7 +1425,7 @@
 
 ## US-UI-20 Dark floating composer box
 - Switch to dark theme on chat home.
-- Expect main `#181818`, sidebar `#000000`, and the floating composer plate at elevated-primary (`#212121f5` / gray-800 96%) with elevation-prominent stroke + soft lift so the box reads against the main surface.
+- Expect canvas `#141414`, sidebar `#111111`, and composer `#222222` with a 1px outline and card shadow.
 
 ## US-UI-21 Composer model menu configures pi
 - Create a session with provider A/model A, then open the Composer-right model ×
@@ -1551,7 +1553,7 @@
   remains actionable and the composer is directly available.
 
 ## US-UI-32 Dark floating box elevation
-- Given dark theme empty home, when the composer shell is painted, it uses elevated-primary `#212121` on `#181818` with elevation-prominent stroke+lift identical to light (no heavier custom dark shadow).
+- The dark composer uses an opaque `#222222` plate on `#141414` with a 13px radius and the dark card shadow.
 
 ## US-UI-33 Scoped sidebar session groups
 - The home sidebar has no Recents aggregate.
@@ -1576,7 +1578,7 @@
 - At ~1200×690 light home, the hero forms one centered block; the home
   scroller does not clip its top or overlap the bottom composer, and no starter
   grid is rendered.
-- Dark home composer plate reads as elevated-primary `#212121f5` with elevation-prominent against `#181818` (not flat same-surface).
+- The dark composer uses the opaque `#222222` plate and dark composer shadow.
 - Light composer renders as one uninterrupted solid surface with no context
   rail or independent top elevation.
 - Model chip shows the active model ID; its menu contains only runnable
@@ -1593,7 +1595,7 @@
 
 ## US-UI-41 Dark hero + night box readability
 - Dark empty home hero title ink is light-on-dark (`--ds-text-primary` / near white), not hardcoded `#1a1c1f`.
-- Night composer plate is elevated-primary `#212121f5` on main `#181818` with elevation-prominent; light theme is not forced to the night plate fill.
+- The dark composer uses the opaque `#222222` plate and dark composer shadow.
 
 ## US-UI-42 Light scoped session creation chrome
 - On the light sidebar, the Sessions and Projects scoped create controls remain
@@ -1604,15 +1606,14 @@
 - Composer plate is bottom-aligned and content-driven: an empty or one-line
   draft uses the compact shell rather than a fixed ~140px minimum; the surface
   remains uniformly solid with no decorative wash.
-- Switch dark theme: night plate is elevated-primary (`#212121f5` / gray-800
-  96%) with the same restrained elevation and no internal gradient.
+- Switch to dark theme and confirm the opaque plate and dark composer shadow.
 
 ## US-UI-44 Settings compact directory + merged sections
 - Open Settings light theme at ~1200×690.
-- Full-page shell: rail ~260px on `#f3f3f3`, main `#fff`; search pill at the
+- Full-page shell: rail ~260px on `#fcfcfb`, main `#fcfcfb`; search pill at the
   rail top; Back to app pinned at the rail foot and vertically centred on the
   main shell's sidebar footer icon line; Appearance active pill with an
-  accent-tinted fill and an accent glyph.
+  opaque selected fill and full-strength ink.
 - Rail order is exactly Appearance / 外观, Conversation / 对话,
   Shortcuts / 快捷键, Voice / 语音, Behavior / 行为, Models / 模型,
   Instructions / 指令, Skills / 技能, MCP, Subagents / 子智能体,
@@ -1648,7 +1649,7 @@
 - Plugin load/enable/disable/uninstall remains available from the app shell's
   independent Extensions destination; its Marketplace tab always uses the
   official catalog, so Settings has no duplicate Extensions destination.
-- Dark: rail `#000`, main `#181818`, cards elevated `#212121`.
+- Dark: rail `#111111`, main `#141414`, cards `#222222`.
 
 ## US-UI-38 Composer workspace context omitted
 - On empty home, project home, and after starting a transcript, the composer
@@ -1660,8 +1661,8 @@
 - Empty composer prompt rows show no leading brand icon and retain visible
   placeholder ink (not a blank white/night hole).
 - Auto-resize never collapses empty textarea below ~28px.
-- Disabled send control is a solid gray chip on light (`#8e8e90`), full opacity with white arrow.
-- Dark night plate remains elevated-primary `#212121f5` with readable elevation-prominent on `#181818`.
+- Disabled send has a bare surface and a dimmed icon at 0.4 opacity.
+- The dark composer uses the opaque `#222222` plate and dark composer shadow.
 
 ## US-UI-31b (superseded)
 - Superseded by US-UI-31 home empty vertical stack (D111).
@@ -1736,7 +1737,7 @@
 ## US-UI-53 Settings dark shell (D070)
 - Dark theme Settings General: black rail, elevated cards, blue on-toggles, Back returns to chat.
 - Row descriptions use theme-aware secondary text and remain clearly readable on
-  the `#212121` card surface; they must not fall back to low-contrast muted ink.
+  the `#222222` card surface; they must not fall back to low-contrast muted ink.
 
 ## US-UI-54 Toast variants + lifecycle (D085)
 - Trigger a success (save provider), an error (run with an invalid key), and an
@@ -2112,26 +2113,16 @@
 - **Milestone**: M5
 - **Status**: Partially automated (renderer style/source contract)
 
-## US-UI-74 macOS native sidebar vibrancy
-- Open the desktop app on macOS in both light and dark appearances with the
-  sidebar expanded, then exercise the existing collapse/expand path.
-- Expect the main window to use native `sidebar` vibrancy with a thin
-  theme tint behind `.sidebar` and any rendered `.sidebar-rail`: the material
-  follows the app theme (`nativeTheme.themeSource`), so a dark shell stays on a
-  dark plate and a light shell stays on a light plate. Desktop content stays
-  perceptible through the material and the surface carries a top-to-bottom
-  sheen rather than a flat fill. The dock carries no seam or hairline — the
-  glass meets the opaque main pane flush, so no hard divider separates the two
-  panes. Switching language or other non-theme settings does not rebuild the
-  glass. Disabling or uninstalling a selected plugin theme returns native
-  chrome to `system`.
-- Expect `.main-pane`, `.main-titlebar`, and `.conversation-topbar` to remain
-  solid theme surfaces without whole-window transparency or a strong artificial
-  blur/card treatment. Sidebar collapse/expand, resize, traffic-light placement,
-  and drag/no-drag hit regions remain unchanged.
-- **Specs linked**: `04-ux/08-component-spec.md` §1.7, §3.4; decisions-log D304 / D348
-- **Milestone**: M6
-- **Status**: Partially automated (`macos-sidebar-vibrancy.test.mjs` source contract); native visual verification Draft
+## US-UI-74 macOS sidebar surface
+
+- Open the app on macOS in both built-in palettes and collapse and expand the
+  sidebar. Confirm the sidebar, rail and settings rail use opaque theme
+  surfaces. The main pane and titlebars use the canvas.
+- Check that sidebar resize, traffic lights and window drag regions remain
+  reachable. Apply and remove a contributed theme that paints the sidebar and
+  verify the built-in surface returns.
+- **Specs linked**: `04-ux/07-ui-design-system.md`, `04-ux/08-component-spec.md` §1.7
+- **Status**: Partially automated (`macos-opaque-window-surface.test.mjs`). Native visual verification is Draft.
 
 ## US-UI-75 Light message-edit plate
 - Open a populated transcript in light and dark themes and choose Edit on a
@@ -2250,8 +2241,7 @@
   1) Open Settings → Appearance and confirm the Interface card shows a Font row
      below Theme and Language with a trigger labeled "System default".
   2) Open the Font picker and confirm it lists System default followed by
-     installed system families only — no bundled open-licensed families and no
-     license badge on any row; confirm the search input filters families and the
+     installed system families. Geist is provided by System default. Confirm the search input filters families and the
      current selection shows a check badge; confirm the menu opens as a floating
      layer above the card (not clipped or squeezed inside it) and stays readable
      when the card is near the bottom edge of the window; with many installed
@@ -2261,22 +2251,21 @@
      trigger label and the whole UI re-render in that family without a reload,
      including CJK fallback rendering for Chinese text.
   4) Reopen the picker and confirm the family is still selected, then select
-     System default and confirm the UI returns to the built-in token stack
-     immediately.
+     System default and confirm the UI returns to Geist immediately.
   5) Restart the app and reopen Settings and confirm the default is still
      applied (the override is cleared, persisting an empty
      `AppSettings.fontFamily`).
   6) With a profile whose stored stack names a formerly bundled family (for
-     example `"Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+     example `"LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
      sans-serif`), confirm the Font row shows that family under the Saved group,
-     that no font file is loaded from the app, and that the UI renders through
+     and that the UI renders through
      the system CJK fallback tier.
 - **Expected**: The Font row is a searchable picker whose trigger previews the
   current family in that face; options are System default and the installed
   system families enumerated by Electron main via
   `pi-desktop/app/systemFonts` (cached 60 s, hidden `.`-prefixed families
-  excluded); the app ships no font files, so no bundled group and no license
-  badge appear, and a stored stack that matches no option stays listed first
+  excluded). System default displays the bundled Geist stack. A stored stack
+  that matches no option stays listed first
   under Saved; selection persists as a CSS stack in `AppSettings.fontFamily` and
   overrides `--font-sans` live; Chinese text stays readable through the
   system-only CJK fallback tier; the menu is a body-level floating layer that is
@@ -2287,7 +2276,7 @@
   stack.
 
 - **Specs linked**: `04-ux/06-settings-ia.md`, `04-ux/07-ui-design-system.md`,
-  `03-runtime/01-ipc-protocol.md`, ADR 0083, ADR 0298
+  `03-runtime/01-ipc-protocol.md`, ADR 0083, ADR 0347
 - **Acceptance**: A (core shell), H (localization)
 - **Milestone**: M5+
 - **Status**: Documented
@@ -2675,23 +2664,13 @@
 - **Preconditions**: PI-Desktop is open with the expanded sidebar, more
   temporary sessions than the five-row cap, and enough retained project
   sessions to overflow the Projects region.
-- **Steps**: 1) Inspect the idle Sessions and Projects scrollbars in light and
-  dark themes. 2) Move the pointer into each list and then away from it,
-  confirming that only the hovered list's thumb appears. 3) Move the pointer
-  back into each list, drag its thumb through the region, and keyboard-focus a
-  row to confirm the focused list keeps its thumb available. 4) Scroll the
-  list with the wheel or trackpad after moving the pointer away from the thumb.
-  5) Open a long conversation and a long right-side work-panel view, including
-  the file manager view when the bundled plugin is enabled, and compare their idle,
-  hovered, focused, and scrolling states on Windows.
-- **Expected**: Both regions remain independently scrollable and the footer
-  stays fixed. Every in-app scrollbar is trackless, 6px wide, and transparent
-  at rest; hovering or focusing the owning scroller reveals only its thumb,
-  while scrolling reveals it for 300ms after the last scroll event. Dragging
-  keeps it visible without changing the scroll region's width. Chat, code,
-  Settings, and the right-side work-panel scrollbars all match this rule. A
-  docked or detached plugin panel receives the same host-injected rule; an
-  external page inside Browser keeps its own page-owned scrollbar.
+- **Steps**: In both themes, scroll Sessions, Projects, a long conversation
+  and a right-side renderer view by wheel or keyboard. Watch the thumb during
+  scrolling, after scrolling stops, and while dragging the visible thumb.
+- **Expected**: The regions stay independently scrollable with stable
+  gutters. The transparent 6px track holds a rounded 4px thumb, visible for
+  800ms after a scroll. Dragging keeps it visible. Plugin panel and external
+  Browser pages use their own scrollbar rules.
 - **Specs linked**: `04-ux/07-ui-design-system.md`,
   `04-ux/08-component-spec.md`, `04-ux/09-interaction-patterns.md`
 - **Acceptance**: Quality (sidebar polish and independent navigation)

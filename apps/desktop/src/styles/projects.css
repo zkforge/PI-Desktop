@@ -865,11 +865,10 @@
 }
 
 .project-delete-dialog-confirm {
-  background: var(--ds-error);
-  border-color: var(--ds-error);
-  color: var(--ds-bg-primary);
+  background: var(--ds-danger);
+  color: var(--ds-menu-danger-ink);
 }
 
 .project-delete-dialog-confirm:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--ds-error) 85%, black);
+  background: var(--ds-danger-hover);
 }

@@ -77,14 +77,14 @@
 }
 
 .plugin-scenic-theme-card:hover { border-color: var(--ds-accent); }
-.plugin-scenic-theme-card:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 3px; }
+.plugin-scenic-theme-card:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 .plugin-scenic-theme-card.active { border-color: var(--ds-accent); box-shadow: 0 0 0 1px var(--ds-accent), 0 12px 28px color-mix(in srgb, #000 30%, transparent); }
 .plugin-scenic-theme-card > img { position: absolute; z-index: -2; width: 100%; height: 100%; inset: 0; object-fit: cover; }
 .plugin-scenic-theme-card-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, transparent 18%, color-mix(in srgb, #000 72%, transparent) 100%); }
 .plugin-scenic-theme-card-content { position: absolute; right: 16px; bottom: 15px; left: 16px; display: grid; gap: 3px; }
 .plugin-scenic-theme-card-title { font-weight: 650; font-size: 15px; text-shadow: 0 1px 7px #000; }
 .plugin-scenic-theme-card-description { color: color-mix(in srgb, #fff 78%, transparent); font-size: 12px; text-shadow: 0 1px 5px #000; }
-.plugin-scenic-theme-card-check { position: absolute; top: 12px; right: 12px; display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--ds-accent); color: var(--ds-accent-foreground); font-weight: 700; }
+.plugin-scenic-theme-card-check { position: absolute; top: 12px; right: 12px; display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--ds-bg-elevated-opaque); color: var(--ds-selection-accent); font-weight: var(--font-weight-normal); }
 
 .plugin-scenic-blur-control { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px; border: 1px solid color-mix(in srgb, var(--ds-border) 84%, transparent); border-radius: var(--radius-md-plus); background: color-mix(in srgb, var(--ds-bg-elevated) 82%, transparent); box-shadow: 0 10px 24px color-mix(in srgb, #000 16%, transparent); }
 .plugin-scenic-blur-copy { display: grid; gap: 3px; }
@@ -142,20 +142,15 @@
   width: 100%;
   height: 32px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--ds-settings-field-bg);
   color: var(--ds-text-primary);
   padding: 0 12px 0 30px;
   font-size: var(--text-md);
-  outline: none;
 }
 
 .settings-search::placeholder {
   color: var(--ds-text-muted);
-}
-
-.settings-search:focus {
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ds-accent) 28%, transparent);
 }
 
 .settings-nav-scroll {
@@ -203,11 +198,11 @@
   gap: 10px;
   border-radius: var(--radius-md);
   padding: 7px 10px;
-  color: var(--ds-text-secondary);
+  color: var(--ds-text-nav);
   font-size: var(--text-md);
   line-height: var(--leading-tight);
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .settings-nav-item:hover {
@@ -215,13 +210,8 @@
   color: var(--ds-text-primary);
 }
 
-/*
- * The selected destination carries a tint of the accent rather than another
- * step of gray, and its glyph takes the accent outright: with fifteen rows in
- * four clusters, "where am I" has to survive a glance (D684).
- */
 .settings-nav-item.active {
-  background: color-mix(in oklab, var(--ds-accent) 12%, var(--ds-settings-nav-active));
+  background: var(--ds-settings-nav-active);
   color: var(--ds-text-primary);
 }
 
@@ -236,7 +226,7 @@
 }
 
 .settings-nav-item.active .settings-nav-icon {
-  color: var(--ds-accent);
+  color: var(--ds-text-primary);
   opacity: 1;
 }
 
@@ -1410,7 +1400,8 @@
 
 .shortcut-recorder.recording {
   justify-content: center;
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ds-accent) 30%, transparent);
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
 }
 
 .shortcut-recording-label {
@@ -1538,9 +1529,7 @@
   flex: 0 0 auto;
   border-radius: var(--radius-full);
   background: var(--ds-switch-track-off);
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    box-shadow var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction);
 }
 
 .settings-toggle:hover {
@@ -1563,7 +1552,8 @@
 
 .settings-toggle:focus-visible,
 .settings-toggle.on:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ds-accent) 24%, transparent);
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
 }
 
 /*
@@ -1571,7 +1561,7 @@
   cursor says why clicking does nothing.
 */
 .settings-toggle:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -1595,18 +1585,13 @@
   height: 16px;
   border-radius: var(--radius-full);
   background: var(--ds-switch-knob-off);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-  transition: transform var(--motion-duration-fast) var(--motion-ease-out), background var(--motion-duration-fast) var(--motion-ease-out);
+  box-shadow: var(--ds-shadow-card);
+  transition: background-color var(--motion-interaction);
 }
 
 .settings-toggle.on .settings-toggle-thumb {
   transform: translateX(12px);
   background: var(--ds-switch-knob-on);
-}
-
-:root[data-theme="light"] .settings-toggle.on .settings-toggle-thumb {
-  /* Preserve the light on-state shadow; its fill comes from the knob token. */
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
 }
 
 .settings-empty {
@@ -1806,8 +1791,8 @@
   max-height: min(420px, calc(100vh - 160px));
   border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
-  border: 1px solid var(--ds-border-subtle);
+  box-shadow: var(--ds-shadow-menu);
+  border: 1px solid var(--ds-panel-border);
   color: var(--ds-text-primary);
   opacity: 0;
   pointer-events: none;
@@ -1906,7 +1891,7 @@
 
 .settings-font-check {
   flex: 0 0 auto;
-  color: var(--ds-accent);
+  color: var(--ds-selection-accent);
 }
 
 .settings-font-empty {
@@ -2025,8 +2010,8 @@
   max-height: min(420px, calc(100vh - 160px));
   border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
-  border: 1px solid var(--ds-border-subtle);
+  box-shadow: var(--ds-shadow-menu);
+  border: 1px solid var(--ds-panel-border);
   color: var(--ds-text-primary);
   opacity: 0;
   pointer-events: none;
@@ -2194,7 +2179,7 @@
 .settings-theme-check,
 .settings-menu-select-check {
   flex: 0 0 auto;
-  color: var(--ds-accent);
+  color: var(--ds-selection-accent);
 }
 
 .settings-language-divider,
@@ -2308,8 +2293,7 @@
 }
 
 .agent-capability-segment-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ds-accent) 22%, transparent);
+  outline: 2px solid var(--ds-focus);
 }
 
 .agent-capability-segment-count {
@@ -2335,26 +2319,20 @@
   max-width: 320px;
   align-items: center;
   gap: 6px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--ds-field-inset-bg);
   padding: 0 11px;
   color: var(--ds-text-muted);
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    box-shadow var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .agent-capability-search-wrap:focus-within {
   background: var(--ds-field-inset-focus-bg);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ds-accent) 45%, transparent);
 }
 
-:root[data-theme="light"] .agent-capability-search-wrap {
-  box-shadow: none;
-}
-
-:root[data-theme="light"] .agent-capability-search-wrap:focus-within {
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ds-accent) 35%, transparent);
+.agent-capability-search-wrap:has(.agent-capability-search:focus-visible) {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
 }
 
 .agent-capability-search {
@@ -2856,19 +2834,13 @@
   background: transparent;
   color: var(--ds-text-secondary);
   cursor: pointer;
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .settings-icon-button:hover:not(:disabled),
 .settings-icon-button:focus-visible {
-  background: var(--ds-tile-deep);
+  background: var(--ds-bg-hover);
   color: var(--ds-text-primary);
-}
-
-.settings-icon-button:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ds-accent) 20%, transparent);
 }
 
 .agent-mcp-scope {

@@ -38,15 +38,15 @@ test("toast messages stay copyable inside the non-selectable shell", async () =>
 test("copyable surfaces use theme-aware selection and caret colors", () => {
   assert.match(
     globalStyles,
-    /::selection\s*\{[\s\S]*?background:\s*color-mix\(in oklab, var\(--ds-text-primary\) 18%, transparent\)/,
+    /::selection\s*\{[\s\S]*?background:\s*var\(--ds-bg-active\)/,
   );
   assert.match(
     globalStyles,
-    /html\s*\{[\s\S]*?caret-color:\s*var\(--ds-text-primary\);[\s\S]*?accent-color:\s*var\(--ds-accent\);/,
+    /html\s*\{[\s\S]*?caret-color:\s*var\(--ds-text-primary\);[\s\S]*?accent-color:\s*var\(--ds-selection-accent\);/,
   );
   assert.match(
     globalStyles,
-    /:focus-visible\s*\{[\s\S]*?outline:\s*1\.5px solid color-mix\(in oklab, var\(--ds-accent\) 80%, transparent\)/,
+    /:focus-visible\s*\{[\s\S]*?outline:\s*2px solid var\(--ds-focus\);[^}]*outline-offset:\s*2px/,
   );
 });
 

@@ -48,8 +48,6 @@
  *  - `BOX_SHADOW_ALPHA` — a shadow only offsets darkness, so a black- or
  *    white-alpha shadow value is allowed. A background/scrim that is a black
  *    mix still paints a surface and is checked.
- *  - `ALLOWED_LITERALS` — base-rule fills the guard deliberately allows, each
- *    with the decision it answers to.
  *  - `ALLOWED_NON_DS_VARS` — base rules that deliberately track a fixed,
  *    non-theme palette (the image-viewer lightbox chrome, the project-tile
  *    glyph ink over the fixed tile colours), each with the reason.
@@ -83,19 +81,6 @@ const KEYWORDS = /\b(?:transparent|currentcolor|inherit|initial|unset|revert|non
 
 const COLOR_PROPERTIES =
   /^(?:color|background|background-color|background-image|text-decoration-color|-webkit-text-fill-color|border|border-(?:top|right|bottom|left)|border-color|border-(?:top|right|bottom|left)-color|outline|outline-color|fill|stroke|text-shadow|filter|accent-color|caret-color)$/;
-
-/**
- * Literals the guard deliberately allows, each with the reason it answers to.
- * Keyed by the selector text the declaration appears in.
- */
-export const ALLOWED_LITERALS = [
-  {
-    selector: /\.search-overlay/,
-    property: "background",
-    reason:
-      "The ⌘K spotlight has never had a light override and keeps the dark 45% black veil in both palettes. §8.4/D148 give the light scrim ~28% #1a1c1f 'so white dialogs do not sit under a heavy veil', and .search-dialog is --ds-bg-elevated-opaque white, so tokenizing this value either changes built-in light paint or records a value the design system does not own. A maintainer call, recorded here instead of guessed (issue #341).",
-  },
-];
 
 /**
  * Rules that deliberately track a fixed, non-theme palette (rule 3). Keyed by
@@ -139,11 +124,6 @@ function residualLiterals(value, { shadow }) {
   return out;
 }
 
-function allowed(selector, property) {
-  return ALLOWED_LITERALS.some(
-    (entry) => entry.selector.test(selector) && entry.property === property,
-  );
-}
 /**
  * Report theme-escaping surface colours in a stylesheet.
  * @param {string} css
@@ -188,7 +168,6 @@ export function findLiteralSurfaceColors(css) {
       if (!inLiteralScope) continue;
       const residual = residualLiterals(value, { shadow: isShadow });
       if (!LITERAL.test(residual)) continue;
-      if (allowed(selector, property)) continue;
       violations.push({
         line,
         property,

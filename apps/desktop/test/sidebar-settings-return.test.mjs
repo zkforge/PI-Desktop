@@ -52,7 +52,7 @@ test("settings interrupts either phase and rapid return cannot replay it", () =>
   assert.deepEqual(nextSidebarTransition(idle(true, false), false, true), idle());
 });
 
-test("home and settings use the same material without animating the settings plate", async () => {
+test("home and settings use the same opaque sidebar surface without animating the settings plate", async () => {
   const [styles, sidebar, settings] = await Promise.all([
     loadStyles(),
     readFile(new URL("../src/components/Sidebar.tsx", import.meta.url), "utf8"),
@@ -61,14 +61,14 @@ test("home and settings use the same material without animating the settings pla
   assert.match(sidebar, /cx\("sidebar", "sidebar-surface", className\)/);
   assert.match(settings, /className="settings-nav sidebar-surface"/);
   assert.match(styles, /\.sidebar-surface,\s*\.sidebar-rail\s*\{[^}]*background-color:\s*var\(--ds-bg-sidebar[^}]*background-image:\s*var\(--ds-bg-sidebar-image/);
-  assert.match(styles, /:root\[data-platform="darwin"\] \.sidebar-surface,/);
+  assert.doesNotMatch(styles, /:root\[data-platform="darwin"\] \.sidebar-surface,/);
   assert.match(styles, /\.settings-content\s*\{[^}]*background:\s*var\(--ds-bg-primary\);/);
   assert.doesNotMatch(styles, /\.settings-shell-full \.settings-nav\s*\{[^}]*background:/);
   assert.match(styles, /\.route-surface,\s*\.settings-content-enter\s*\{[^}]*animation:\s*route-surface-in/);
   assert.doesNotMatch(styles, /\.route-surface,\s*\.settings-shell-full\s*\{/);
   assert.match(styles, /--ds-bg-sidebar:\s*var\(--ds-settings-rail-bg, var\(--ds-bg-under\)\)/);
-  assert.match(styles, /--ds-bg-sidebar:\s*var\(--ds-settings-rail-bg, #f3f3f3\)/);
-  assert.match(styles, /--ds-settings-rail-bg:\s*var\(--ds-bg-under\)/);
-  assert.match(styles, /--ds-settings-rail-bg:\s*#f3f3f3/);
+  assert.match(styles, /--ds-bg-sidebar:\s*var\(--ds-settings-rail-bg, #fcfcfb\)/);
+  assert.match(styles, /--ds-settings-rail-bg:\s*#111111/);
+  assert.match(styles, /--ds-settings-rail-bg:\s*#fcfcfb/);
   assert.doesNotMatch(styles, /--ds-settings-rail-bg:\s*var\(--ds-bg-sidebar/);
 });

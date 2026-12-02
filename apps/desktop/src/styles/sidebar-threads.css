@@ -8,8 +8,8 @@
 .sidebar-session-group-header {
   min-height: 28px;
   border-radius: var(--radius-sm);
-  color: var(--ds-text-secondary);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  color: var(--ds-text-nav);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .thread-item {
@@ -102,6 +102,14 @@
 
 .thread-item.active {
   background: var(--ds-bg-active);
+}
+
+.thread-item.archived .thread-item-title {
+  color: var(--ds-text-archived);
+}
+
+.thread-item.archived:is(:hover, .active, .selected) .thread-item-title {
+  color: var(--ds-text-archived-hover);
 }
 
 .sidebar-session-groups {
@@ -220,11 +228,7 @@
   border-radius: var(--radius-2xs);
   color: var(--ds-text-muted);
   opacity: 0;
-  transition:
-    opacity var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .sidebar-session-group-add:hover {
@@ -348,7 +352,7 @@
   color: var(--ds-text-muted);
   font-size: var(--text-xs-plus);
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .sidebar-load-more:hover {

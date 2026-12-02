@@ -9,37 +9,26 @@ const recentSource = await readFile(
   "utf8",
 );
 
-test("design accent tokens are neutral gray, not blue", () => {
+test("the action accent stays neutral and selection has a separate blue", () => {
   assert.doesNotMatch(stylesSource, /--blue-\d+/);
   assert.doesNotMatch(stylesSource, /#0285ff/i);
   assert.doesNotMatch(stylesSource, /#339cff/i);
   assert.doesNotMatch(stylesSource, /#99ceff/i);
   assert.doesNotMatch(stylesSource, /#e5f3ff/i);
 
-  assert.match(
-    stylesSource,
-    /--ds-accent:\s*var\(--gray-0\)/,
-  );
-  assert.match(
-    stylesSource,
-    /--ds-accent-hover:\s*var\(--gray-100\)/,
-  );
-  assert.match(
-    stylesSource,
-    /--ds-accent-soft:\s*var\(--gray-300\)/,
-  );
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\][\s\S]*?--ds-accent:\s*#1a1c1f/,
-  );
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\][\s\S]*?--ds-accent-hover:\s*#303030/,
-  );
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\][\s\S]*?--ds-accent-soft:\s*#5d5d5d/,
-  );
+  const dark = stylesSource.match(/^:root,\n:root\[data-theme="dark"\] \{([^}]*)\}/m)?.[1] ?? "";
+  const light = stylesSource.match(/^:root\[data-theme="light"\] \{([^}]*)\}/m)?.[1] ?? "";
+  assert.match(dark, /--ds-accent:\s*#e8e8e6;/);
+  assert.match(dark, /--ds-accent-hover:\s*#ffffff;/);
+  assert.match(dark, /--ds-accent-soft:\s*#afafaf;/);
+  assert.match(light, /--ds-accent:\s*#1f1f1d;/);
+  assert.match(light, /--ds-accent-hover:\s*#303030;/);
+  assert.match(light, /--ds-accent-soft:\s*#5d5d5d;/);
+  assert.match(dark, /--ds-selection-accent:\s*#789be3;/);
+  assert.match(light, /--ds-selection-accent:\s*#4b76ce;/);
+  for (const palette of [light, dark]) {
+    assert.match(palette, /--ds-focus:\s*var\(--ds-selection-accent\);/);
+  }
 });
 
 test("project color dots stay on the gray ladder", () => {

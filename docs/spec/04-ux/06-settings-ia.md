@@ -162,9 +162,9 @@ D684.
     hard-code the option list.
   - **Font**: a searchable picker row (trigger shows the current family rendered
     in that face) offering the System default and installed system families
-    enumerated by Electron main; the app ships no fonts of its own (ADR 0298),
-    so there is no bundled group and no license badge, and a stack saved while
-    a removed family existed still appears under Saved; selection
+    enumerated by Electron main. System default resolves to the bundled Geist
+    stack (ADR 0347). A stack with no corresponding option appears under
+    Saved. Selection
     persists as `AppSettings.fontFamily` and applies to the global UI stack
     (`--font-sans`) without a reload; System default clears the override;
     every stack ends in the system-only CJK fallback tier (`PingFang SC`,

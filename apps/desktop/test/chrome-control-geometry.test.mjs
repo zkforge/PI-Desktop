@@ -172,7 +172,7 @@ test("the work-panel header controls take the shared seat, not one of their own"
   assert.match(sharedChromeControlRule(), /background:\s*transparent;/);
   assert.match(
     sharedChromeControlRule(),
-    /transition:[^;]*var\(--motion-duration-fast\)/,
+    /transition:\s*background-color var\(--motion-interaction\), color var\(--motion-interaction\);/,
   );
 
   // Hover and disabled are the group's states too, so neither control can drift

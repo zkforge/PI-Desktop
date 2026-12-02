@@ -50,10 +50,10 @@ function makeScreen(scaleFactor = 1) {
   };
 }
 
-test("default window radius matches the global medium radius token", () => {
+test("default window radius matches the floating-surface radius token", () => {
   const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
-  const match = tokens.match(/^\s*--radius-md:\s*(\d+(?:\.\d+)?)px;/m);
-  assert.ok(match, "the global medium radius token is defined");
+  const match = tokens.match(/^\s*--radius-lg:\s*(\d+(?:\.\d+)?)px;/m);
+  assert.ok(match, "the floating-surface radius token is defined");
   assert.equal(DEFAULT_WINDOW_CORNER_RADIUS, Number(match[1]));
 });
 

@@ -161,26 +161,25 @@
 
 .composer-shell {
   /* Positioning context for the autocomplete panel (D123–D125, ADR 0024). */
+  border: 1px solid var(--ds-composer-border);
   position: relative;
   width: 100%;
   border-radius: var(--ds-composer-radius, var(--radius-2xl));
   background: var(--ds-bg-composer);
   box-shadow: var(--ds-shadow-composer);
   isolation: isolate;
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    box-shadow var(--motion-duration-normal) var(--motion-ease-out),
-    transform var(--motion-duration-normal) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
-/* Focus deepens the lift; the shell never gains a stroke (D297). */
+/* Editing strengthens the existing outline without moving the input. */
 .composer-shell:focus-within {
-  box-shadow: 0 7px 24px color-mix(in oklab, var(--ds-text-primary) 9%, transparent);
+  border-color: var(--ds-composer-focus-border);
+  box-shadow: var(--ds-shadow-composer-focus);
 }
 
 /* Native file-system drops get a target cue without changing shell geometry. */
 .composer-shell.is-drop-target {
-  outline: 2px solid color-mix(in oklab, var(--ds-accent) 72%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: 3px;
 }
 
@@ -376,7 +375,7 @@
 }
 
 .composer-chip[data-action="expand-text-reference"]:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--ds-accent) 72%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: 1px;
 }
 
@@ -488,13 +487,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   padding: 0 8px;
   color: var(--ds-text-secondary);
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .icon-btn:hover {
@@ -510,22 +506,22 @@
 .send-btn {
   display: inline-flex;
   height: 28px;
-  width: 28px; /* Codex spacing-token-button-composer = 28px */
+  width: 28px;
   flex: 0 0 28px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--ds-accent);
-  color: var(--ds-bg-primary);
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-out), transform var(--motion-duration-fast) var(--motion-ease-out);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ds-text-primary);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .send-btn:hover:not(:disabled) {
-  opacity: 0.9;
+  background: var(--ds-bg-hover);
 }
 
 .send-btn:disabled {
-  opacity: 1;
+  opacity: 0.4;
   background: var(--ds-send-disabled-bg);
   color: var(--ds-send-disabled-fg);
 }
@@ -537,23 +533,17 @@
   flex: 0 0 28px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-full);
-  background: color-mix(in oklab, var(--ds-text-primary) 16%, transparent);
+  border-radius: var(--radius-xs);
+  background: transparent;
   color: var(--ds-text-primary);
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .stop-btn:hover {
-  background: color-mix(in oklab, var(--ds-text-primary) 22%, transparent);
+  background: var(--ds-bg-hover);
 }
 
 .send-btn:active:not(:disabled),
-.stop-btn:active:not(:disabled) {
-  transform: scale(0.94);
-}
 
 .nav-item {
   display: flex;
@@ -563,13 +553,10 @@
   border-radius: var(--radius-sm);
   padding: 6px 8px;
   min-height: 32px; /* Codex nav ~31-32px pitch */
-  color: var(--ds-text-secondary);
+  color: var(--ds-text-nav);
   font-size: var(--text-base); /* readable primary sidebar nav */
   text-align: left;
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .nav-item:hover {
@@ -940,7 +927,7 @@
 /* The scrollport is keyboard reachable while it is on screen; the inset ring
    stays inside the clip layer that carries the disclosure animation. */
 .todo-dock-list:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--ds-accent) 72%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: -2px;
 }
 

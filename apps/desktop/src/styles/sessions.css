@@ -478,10 +478,7 @@
   opacity: 0;
   /* The hidden control is not a pointer target until its row reveals it. */
   pointer-events: none;
-  transition:
-    opacity var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .thread-item:hover .thread-item-more,
@@ -526,6 +523,10 @@
 .thread-item-more[aria-expanded="true"] {
   background: var(--ds-bg-hover);
   color: var(--ds-text-primary);
+}
+
+.thread-item:is(.active, .selected) .thread-item-more:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--ds-bg-hover-strong);
 }
 
 .sidebar-row-menu,
@@ -766,11 +767,7 @@
   border-radius: var(--radius-2xs);
   color: var(--ds-text-muted);
   opacity: 0;
-  transition:
-    opacity var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .sidebar-list-toolbar:hover .sidebar-toolbar-button,

@@ -60,7 +60,7 @@ test("footer sits on the sidebar content grid without a hairline", () => {
 test("footer Settings entry shares the 32px control line", () => {
   const block = globalStyles.match(/\.footer-settings\s*\{[^}]+\}/)?.[0] ?? "";
   assert.match(block, /height:\s*32px/);
-  assert.match(block, /transition:[^;]*var\(--motion-duration-fast\)/);
+  assert.match(block, /transition:[^;]*var\(--motion-interaction\)/);
   assert.doesNotMatch(globalStyles, /\.footer-action\s*\{/);
 });
 

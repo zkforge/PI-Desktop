@@ -22,7 +22,7 @@ test("surface guard preserves tokens and the enumerated exemptions", () => {
 .settings-search { background: var(--ds-settings-field-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
 .plugins-search:focus-visible { background: color-mix(in oklab, var(--ds-text-primary) 7%, transparent); }
 .settings-search-clear { background: #fff; }
-.search-overlay { background: color-mix(in oklab, #000 45%, transparent); }
+.search-overlay { background: var(--ds-scrim); }
 .code-block-lang { color: color-mix(in oklab, #383a42 62%, transparent); }
 .prose { background: rgb(255, 255, 255); }
 `),
@@ -71,7 +71,8 @@ test("surface guard covers the tokenized families and every opaque colour form",
 :root[data-theme="dark"] .prose-chat kbd { filter: drop-shadow(#336699 0 1px 2px); }
 :root[data-theme="dark"] .toast { box-shadow: 0 0 0 1px #ffffff; }
 .plugins-modal-backdrop { background: var(--ds-modal-veil); }
-:root[data-theme="light"] .mermaid-block-body { background: var(--ds-mermaid-canvas); }`);
+:root[data-theme="light"] .mermaid-block-body { background: var(--ds-mermaid-canvas); }
+.search-overlay { background: color-mix(in oklab, #000 45%, transparent); }`);
   assert.deepEqual(
     violations.map(({ line, property }) => [line, property]),
     [
@@ -82,6 +83,7 @@ test("surface guard covers the tokenized families and every opaque colour form",
       [6, "text-shadow"],
       [7, "filter"],
       [8, "box-shadow"],
+      [11, "background"],
     ],
   );
 });

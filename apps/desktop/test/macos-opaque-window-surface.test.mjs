@@ -120,22 +120,11 @@ test("a theme change repaints the macOS native surface instead of skipping it", 
   assert.match(windowIpcSource, /applyMainWindowBackground\(/);
 });
 
-test("the macOS startup splash shares the sidebar glass tint and sheen", () => {
-  const macGlassBlock =
-    stylesSource.match(
-      /:root\[data-platform="darwin"\] \.startup-splash,\n:root\[data-platform="darwin"\] \.sidebar-surface,\n:root\[data-platform="darwin"\] \.sidebar-rail\s*\{[^}]*\}/,
-    )?.[0] ?? "";
-  assert.match(macGlassBlock, /background-color:\s*var\(--ds-sidebar-glass-tint\)/);
-  assert.match(macGlassBlock, /var\(--ds-sidebar-glass-sheen-top\)/);
-  assert.match(macGlassBlock, /var\(--ds-sidebar-glass-sheen-bottom\)/);
-  assert.doesNotMatch(macGlassBlock, /var\(--ds-bg-primary\)/);
-  // Keep splash `position: fixed`; relative is only for the dock surfaces.
-  assert.doesNotMatch(macGlassBlock, /position:\s*relative/);
-
-  // Other platforms keep the opaque boot surface; the glass is darwin-only.
-  const baseSplashBlock = stylesSource.match(/\n\.startup-splash\s*\{[^}]*\}/)?.[0] ?? "";
-  assert.match(baseSplashBlock, /background:\s*var\(--ds-bg-primary\)/);
-  assert.doesNotMatch(baseSplashBlock, /glass/);
+test("the macOS startup splash uses the opaque canvas and keeps the shell reveal", () => {
+  const splash = styleBlock("\\.startup-splash");
+  assert.match(splash, /position:\s*fixed/);
+  assert.match(splash, /background:\s*var\(--ds-bg-primary\)/);
+  assert.doesNotMatch(splash, /gradient|backdrop-filter/);
 
   assert.match(
     stylesSource,
@@ -147,19 +136,12 @@ test("the macOS startup splash shares the sidebar glass tint and sheen", () => {
   );
 });
 
-test("only macOS sidebar and splash surfaces receive the translucent glass treatment", () => {
-  const macGlassBlock =
-    stylesSource.match(
-      /:root\[data-platform="darwin"\] \.startup-splash,\n:root\[data-platform="darwin"\] \.sidebar-surface,\n:root\[data-platform="darwin"\] \.sidebar-rail\s*\{[^}]*\}/,
-    )?.[0] ?? "";
-  assert.match(macGlassBlock, /background-color:\s*var\(--ds-sidebar-glass-tint\)/);
-  // Sheen, not a flat tint — this is what keeps the material reading as glass.
-  assert.match(macGlassBlock, /var\(--ds-sidebar-glass-sheen-top\)/);
-  assert.match(macGlassBlock, /var\(--ds-sidebar-glass-sheen-bottom\)/);
-  // No dock seam on any platform (D297): neither the macOS glass rule nor the
-  // base `.sidebar` rule draws a right edge, so the glass meets the opaque main
-  // pane flush and no transparent override is needed.
-  assert.doesNotMatch(macGlassBlock, /border-right/);
+test("the sidebar uses an opaque palette fill and preserves the optional theme image", () => {
+  const sidebar = styleBlock("\\.sidebar-surface,\\s*\\.sidebar-rail");
+  assert.match(sidebar, /background-color:\s*var\(--ds-bg-sidebar/);
+  assert.match(sidebar, /background-image:\s*var\(--ds-bg-sidebar-image, none\)/);
+  assert.doesNotMatch(sidebar, /gradient|backdrop-filter|border-right/);
+  assert.doesNotMatch(stylesSource, /(?:background-color|background-image):[^;]*var\(--ds-sidebar-glass-/);
   const baseSidebarBlock = stylesSource.match(/\n\.sidebar\s*\{[^}]*\}/)?.[0] ?? "";
   assert.doesNotMatch(baseSidebarBlock, /border-right/);
 
@@ -178,7 +160,7 @@ test("only macOS sidebar and splash surfaces receive the translucent glass treat
   }
 });
 
-test("the sidebar glass tint stays thin over the opaque native surface", () => {
+test("the built-in sidebar is opaque in both palettes", () => {
   // Slice at the @theme block so later partials cannot fake a token, and match
   // the light selector at a line start — the file header comment quotes it.
   const tokenSource = stylesSource.slice(0, stylesSource.indexOf("@theme {"));
@@ -189,21 +171,10 @@ test("the sidebar glass tint stays thin over the opaque native surface", () => {
     light: tokenSource.slice(lightIndex),
   };
 
-  for (const [theme, block] of Object.entries(themes)) {
-    for (const token of [
-      "--ds-sidebar-glass-tint",
-      "--ds-sidebar-glass-sheen-top",
-      "--ds-sidebar-glass-sheen-bottom",
-    ]) {
-      assert.match(block, new RegExp(`${token}:`), `${theme} must define ${token}`);
-    }
-    const tint = block.match(
-      /--ds-sidebar-glass-tint:\s*color-mix\(in oklab,\s*var\(--ds-bg-sidebar\)\s*(\d+)%,\s*transparent\)/,
-    );
-    assert.ok(tint, `${theme}: tint must derive from --ds-bg-sidebar`);
-    assert.ok(
-      Number(tint[1]) <= 60,
-      `${theme}: tint ${tint[1]}% is too opaque for the surface to read as glass`,
-    );
+  assert.match(themes.light, /--ds-settings-rail-bg:\s*#fcfcfb;/);
+  assert.match(themes.dark, /--ds-settings-rail-bg:\s*#111111;/);
+  for (const block of Object.values(themes)) {
+    assert.match(block, /--ds-bg-sidebar:\s*var\(--ds-settings-rail-bg,/);
+    assert.match(block, /--ds-bg-sidebar-image:\s*none;/);
   }
 });

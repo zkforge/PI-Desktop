@@ -38,16 +38,14 @@ test("the source rail and pane move with the selection instead of snapping", () 
   assert.match(stylesSource, /\.composer-model-rail-item \{[^}]*height: 28px;/);
   assert.match(stylesSource, /\.composer-model-rail \{[^}]*gap: 2px;/);
   assert.match(stylesSource, /transform: translateY\(calc\(var\(--rail-index, 0\) \* 30px\)\)/);
-  // The pane is keyed by source and slides in from the side the rail moved
-  // toward; the first render after opening does not animate.
+  // The pane keeps source identity and navigation direction.
   assert.match(listSource, /key=\{activeSection \?\? "search"\}/);
   assert.match(listSource, /data-step=\{sectionStep === 0 \? undefined : sectionStep < 0 \? "back" : "forward"\}/);
   assert.match(modelMenuSource, /setSectionStep\(to < from \? -1 : 1\)/);
   assert.match(modelMenuSource, /setSectionStep\(0\)/);
-  // A current row is marked by a drawn check, and every motion has a
-  // reduced-motion opt-out.
-  assert.match(stylesSource, /\.composer-model-check path \{[^}]*animation: composer-model-check-draw/);
-  assert.match(stylesSource, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.composer-model-pane\[data-step\][\s\S]*?\.composer-model-rail-indicator/);
+  assert.match(stylesSource, /\.composer-model-check \{[^}]*color: var\(--ds-selection-accent\)/);
+  assert.doesNotMatch(stylesSource, /@keyframes composer-model-(?:pane-in|check-draw)/);
+  assert.match(stylesSource, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.composer-model-rail-indicator/);
 });
 
 test("Escape clears a search before it closes the menu", () => {

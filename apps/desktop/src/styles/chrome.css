@@ -31,8 +31,7 @@
 }
 
 /*
- * On macOS the splash is glass, so the shell that mounts under it as soon as
- * `ready` flips would bleed through the tint. Hide it until the exit fade,
+ * On macOS keep the shell hidden until the splash exit fade,
  * then cross-fade without replaying the dock's explicit toggle animation.
  */
 :root[data-platform="darwin"] .app-shell.is-booting:has(.startup-splash:not(.is-exiting))
@@ -515,27 +514,6 @@
   flex-direction: column;
 }
 
-/*
- * macOS supplies the blur through native sidebar vibrancy. The renderer
- * only adds a thin tint plus sheen on the sidebar, rail, and boot splash —
- * an opaque splash would flash a painted panel before the glass sidebar.
- * The sheen keeps the material reading as glass; a flat tint looks painted.
- * The main pane and titlebars remain opaque `bg-primary`.
- */
-:root[data-platform="darwin"] .startup-splash,
-:root[data-platform="darwin"] .sidebar-surface,
-:root[data-platform="darwin"] .sidebar-rail {
-  background-color: var(--ds-sidebar-glass-tint);
-  background-image: var(--ds-bg-sidebar-image, none),
-    linear-gradient(
-      180deg,
-      var(--ds-sidebar-glass-sheen-top),
-      transparent 220px
-    ),
-    linear-gradient(0deg, var(--ds-sidebar-glass-sheen-bottom), transparent 160px);
-  background-repeat: no-repeat;
-}
-
 :root[data-platform="darwin"] .sidebar-rail {
   position: relative;
 }
@@ -561,12 +539,9 @@
 
 /* Preview- and route-band actions take the shared chrome-control geometry from
    the `.ct-icon-btn` group below (28px square, `--radius-md`, transparent seat,
-   hover wash). Only the press feedback belongs to the lane itself. */
+   hover fill). */
 .title-nav-btn {
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .title-nav-btn.active {
@@ -839,8 +814,7 @@
   cursor: pointer;
   -webkit-app-region: no-drag;
   app-region: no-drag;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .conversation-topbar .ct-back:hover {
@@ -881,8 +855,7 @@
   background: transparent;
   color: var(--ds-text-secondary);
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .conversation-topbar .ct-icon-btn:hover:not(:disabled),
@@ -1196,7 +1169,7 @@
   border-radius: var(--radius-sm);
   color: var(--ds-text-secondary);
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .notification-item:hover {

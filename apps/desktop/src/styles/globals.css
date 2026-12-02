@@ -10,6 +10,7 @@
   Reordering these imports changes rendering.
 */
 @import "./tokens.css";
+@import "./fonts.css";
 @import "./base.css";
 @import "./chrome.css";
 @import "./chat-shell.css";

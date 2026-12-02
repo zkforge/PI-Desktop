@@ -3196,7 +3196,8 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
     scrollport's bottom edge, so a transcript pinned to its end keeps its last
     row fully opaque and the conversation pane's own surface - including a
     contributed theme's background - stays visible behind the dock.
-  - The Plan/Goal approval bar paints `--ds-bg-composer` with `--ds-shadow-composer` rather than the in-flow `--ds-tile` wash, so it remains a readable plate over the transparent composer dock.
+  - The Plan/Goal approval bar uses the opaque `--ds-bg-composer` plate and
+    palette-specific `--ds-shadow-composer` over the transparent dock.
   - The retry hover tooltip mixes the error tint over `--ds-bg-elevated-opaque`, so transcript text does not show through.
   - The retry tooltip is capped to the room above the tail status row and
     scrolls the remainder, so a long provider message keeps its first lines

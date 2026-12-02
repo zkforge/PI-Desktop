@@ -22,8 +22,8 @@
 }
 .chat-code-link:hover code,
 .chat-code-link:focus-visible code {
-  color: var(--ds-accent);
-  text-decoration-color: var(--ds-accent);
+  color: var(--ds-link);
+  text-decoration-color: var(--ds-link);
 }
 
 /* Sent-message file node: same .composer-chip surface, button reset + hover. */
@@ -63,7 +63,7 @@
 }
 .chat-text-link:hover,
 .chat-text-link:focus-visible {
-  color: var(--ds-accent);
+  color: var(--ds-link);
 }
 
 /* Tool-row summaries that resolve to a previewable file/URL. */
@@ -71,7 +71,7 @@
   cursor: pointer;
 }
 .tool-row-summary.linked:hover {
-  color: var(--ds-accent);
+  color: var(--ds-link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -91,7 +91,7 @@
   cursor: pointer;
 }
 .chat-image-chip:hover {
-  color: var(--ds-accent);
+  color: var(--ds-link);
   background: var(--ds-tile-hover);
 }
 
