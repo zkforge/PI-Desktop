@@ -356,6 +356,13 @@ deleteRunningSessionBlocked: "請先停止執行中的會話，再刪除它。",
     sessionMissing: "該對話已不存在",
   },
   chat: {
+    sessionUsageTitle: "工作階段用量",
+    environmentTitle: "環境",
+    moreModels: "更多模型",
+    pinModel: "釘選模型",
+    unpinModel: "取消釘選模型",
+    pinLimit: "最多可釘選 4 個模型",
+    modelSettings: "模型設定",
     contextCard: {
       title: "對話脈絡", branch: "分支", changes: "目前對話的變更", all: "全部 {{count}} 項", preview: "預覽",
       openGroup: "開啟「{{group}}」", detached: "分離的 HEAD", actionFailed: "無法執行此外掛程式動作。", empty: "此對話目前沒有可顯示的脈絡。",

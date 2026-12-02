@@ -1,7 +1,8 @@
+import { sameRecentModel, type RecentModel } from "../../../lib/recent-models";
 import { formatTokenCount, type ModelInfo, type ProviderPublic } from "@pi-desktop/shared";
 import type { TFunction } from "i18next";
 import type { CSSProperties, RefObject } from "react";
-import { IconCheck, IconEye, IconSearch, IconSettings, IconSparkles, IconX } from "../../../components/icons";
+import { IconPin, IconCheck, IconEye, IconSearch, IconSettings, IconSparkles, IconX } from "../../../components/icons";
 import { TooltipButton } from "../../../components/ui";
 import {
   composerModelBadges,
@@ -19,6 +20,8 @@ export type ComposerModelGroup = {
 };
 
 type ModelRowProps = {
+  pins?: RecentModel[];
+  onTogglePin?: (providerId: string, modelId: string) => void;
   t: TFunction;
   provider: ProviderPublic;
   model: ModelInfo;
@@ -30,11 +33,14 @@ type ModelRowProps = {
   selectModel: (provider: ProviderPublic, modelId: string) => void | Promise<void>;
 };
 
-function ModelRow({ t, provider, model, index, highlighted, active, showProvider, selectModel }: ModelRowProps) {
+function ModelRow({ t, provider, model, index, highlighted, active, showProvider, selectModel, pins, onTogglePin }: ModelRowProps) {
+  const pinned = pins?.some(pin => sameRecentModel(pin, { providerId: provider.id, modelId: model.modelId })) ?? false;
+  const full = !pinned && (pins?.length ?? 0) >= 4;
   const optionTitle = model.modelId;
   const alias = composerModelBinding(provider, model.modelId)?.alias?.trim();
   const optionDisplayName = composerModelDisplayName(provider, model.modelId);
   return (
+    <div className="composer-model-pin-row">
     <button
       type="button"
       data-model-index={index}
@@ -89,6 +95,10 @@ function ModelRow({ t, provider, model, index, highlighted, active, showProvider
         {active ? <IconCheck size={13} className="composer-model-check" /> : null}
       </span>
     </button>
+    {onTogglePin && <TooltipButton className="composer-model-pin" tooltip={t(full ? "chat.pinLimit" : pinned ? "chat.unpinModel" : "chat.pinModel")}
+      ariaLabel={t(pinned ? "chat.unpinModel" : "chat.pinModel")} aria-disabled={full} aria-pressed={pinned}
+      onClick={() => { if (!full) onTogglePin(provider.id, model.modelId); }}><IconPin size={16} fill={pinned ? "currentColor" : "none"} /></TooltipButton>}
+    </div>
   );
 }
 
@@ -101,8 +111,10 @@ export function ComposerModelList({
   t, query, setQuery, modelSearchRef, modelListRef, modelGroups,
   modelHighlight, setModelHighlight, selectedProviderId, selectedModelId, selectModel,
   recentEntries, sections, activeSection, sectionStep, selectSection, showSectionRail, searching, paneRows,
-  onOpenModelSettings,
+  onOpenModelSettings, pins, onTogglePin,
 }: {
+  pins?: RecentModel[];
+  onTogglePin?: (providerId: string, modelId: string) => void;
   onOpenModelSettings?: () => void;
   paneRows: number;
   recentEntries: Array<{ provider: ProviderPublic; model: ModelInfo }>;
@@ -220,7 +232,7 @@ export function ComposerModelList({
           {recentEntries.length > 0 ? (
             <div className="composer-model-group" role="group" aria-label={t("chat.recentModels")}>
               {recentEntries.map(({ provider, model }, index) => (
-                <ModelRow
+                <ModelRow pins={pins} onTogglePin={onTogglePin}
                   key={`${provider.id}:${model.modelId}`}
                   t={t} provider={provider} model={model} index={index}
                   highlighted={modelHighlight === index}
@@ -243,7 +255,7 @@ export function ComposerModelList({
               {group.models.map((model) => {
                 const index = flatIndex++;
                 return (
-                  <ModelRow
+                  <ModelRow pins={pins} onTogglePin={onTogglePin}
                     key={`${group.provider.id}:${model.modelId}`}
                     t={t} provider={group.provider} model={model} index={index}
                     highlighted={modelHighlight === index}

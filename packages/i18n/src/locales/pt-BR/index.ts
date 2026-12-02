@@ -353,6 +353,13 @@ export const ptBR = {
     sessionMissing: "Essa sessão não existe mais"
   },
   chat: {
+    sessionUsageTitle: "Uso da sessão",
+    environmentTitle: "Ambiente",
+    moreModels: "Mais modelos",
+    pinModel: "Fixar modelo",
+    unpinModel: "Desafixar modelo",
+    pinLimit: "É possível fixar até 4 modelos",
+    modelSettings: "Configurações do modelo",
     contextCard: {
       title: "Contexto da sessão", branch: "Branch", changes: "Alterações da sessão atual",
       all: "Ver tudo ({{count}})", preview: "Prévia", openGroup: "Abrir {{group}}", detached: "HEAD desanexado",

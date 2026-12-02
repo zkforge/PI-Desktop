@@ -5,20 +5,29 @@
 
 ## Conversation header presentation
 
-The conversation header is a borderless 46px canvas band. Verify the quiet
-project chip, truncating title with chevron, 28px action seats and tooltips.
-The title menu enters the existing rename editor; remote/scheduled titles stay
-read-only. No view tabs or additional header actions are present. Keyboard
-focus and the native drag region remain usable. Automated coverage:
-`topbar-title-inline-rename.test.mjs` and `transcript-ccd-user-path.test.mjs`.
+The conversation header is a borderless 46px band with right-side actions only.
+Verify no project chip, session title or title menu remains. Rename a local
+session from its sidebar overflow menu, then switch sessions and reopen it.
+Check collapsed-sidebar and scheduled-return actions, 28px seats, tooltips,
+keyboard focus and the native drag region. Existing title-editor assertions
+must be replaced by sidebar-rename coverage before final validation.
+
+Projects: click the section label to fold/unfold, restart and verify retention.
+Click a project name to select it; use its open/closed folder to fold sessions.
+Verify matching project/session text insets, 8px opaque selection, no active bar,
+a running dot before titles and at most one project dot. Completion/permission
+and failure remain trailing session markers. Reduced motion makes dots static.
 
 ## E2E-SESSION-CONTEXT — Inspect the active conversation from one card
 
-- Enter an isolated local conversation. Hold one source: no partial card, then
-  one complete default-open card without stealing focus. Close and reopen by
-  keyboard: no new source reads, loading frame or entry animation. Save the
-  default closed, restart, and verify no automatic reads. Measure the nav gap
-  and unchanged transcript/composer geometry at both widths.
+- Enter an isolated local conversation and open Session context. Verify the
+  work panel opens Overview with Context, Session usage and Environment cards,
+  with no transcript overlay. No reads occur while the overview is absent.
+  Switch sessions during a pending read; old data/actions must not leak.
+  Close and reopen the work panel and check focus, resize and narrow layouts.
+- Only Overview and Files remain permanent strip destinations. Open a review
+  from a changed file and a terminal/browser through an existing app action;
+  verify transient tabs still work and closing them removes only that tab.
 - Toggle groups independently; More / All must not double as disclosure. The
   branch is a text label. No native commit history appears with extensions
   disabled. With a compatible File Manager in a supported local repository,
@@ -1941,19 +1950,13 @@ focus and the native drag region remain usable. Automated coverage:
 
 ## US-UI-61 Assistant context summary + retry (D103, D184, D244, D347)
 - Complete an assistant turn that reports usage.
-- Expect a model badge under the answer and the compact Context inspector in
-  the composer toolbar, left of the model picker. The trigger shows the
-  remaining-capacity ring and percentage; clicking it (or activating it from
-  the keyboard) shows remaining tokens plus percentage, used/window counts,
-  two unboxed turn/speed values, one inline exact provider-usage summary, and
-  one aggregate tool-usage summary with types, calls, and approximate tokens.
-  Per-tool rows, bars, badges, explanatory estimate copy, and inner section
-  hairlines are not shown.
-- Hovering the trigger changes nothing; the open panel closes on a second
-  activation, an outside click, or Escape.
-- Scroll or resize while the panel is open; expect the body-level overlay to
-  flip, clamp, and remain fully visible instead of being clipped by the
-  composer or transcript.
+- Expect a display-only 16px context ring after the model picker. Verify a
+  blue 2px used-capacity arc from twelve o'clock and a border-token track.
+  Its title/accessibility name includes the percentage; clicks and hover open
+  no popup, and the ring has no tab stop.
+- Open Overview from the header and check Context and Session usage retain
+  used/window values, provider/tool aggregates, costs, timing and compaction.
+  Resize and scroll: the cards remain ordinary right-panel content.
 - Hover the action row and click Retry; the nearest preceding user prompt is
   re-sent.
 

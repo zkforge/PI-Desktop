@@ -311,7 +311,7 @@
 
     running     dot + ripple    — work in flight, breathing halo
     permission  dot + halo      — needs the user; the row is tinted too
-    selected    accent bar      — the session on screen
+    selected    accessible name — the session on screen
     completed   filled chip ✓   — settled
     failed      filled chip !   — settled, needs a look
 
@@ -352,14 +352,6 @@
   box-shadow: 0 0 0 2.5px color-mix(in oklab, var(--ds-purple) 24%, transparent);
   content: "";
   animation: sidebar-status-ping 1.4s cubic-bezier(0, 0, 0.2, 1) 2;
-}
-
-.thread-item-status.selected::before {
-  width: 3px;
-  height: 14px;
-  border-radius: var(--radius-full);
-  background: var(--ds-accent);
-  content: "";
 }
 
 .thread-item-status.completed,

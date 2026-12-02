@@ -363,6 +363,13 @@ export const ko = {
     sessionMissing: "해당 세션이 더 이상 존재하지 않습니다",
   },
   chat: {
+    sessionUsageTitle: "세션 사용량",
+    environmentTitle: "환경",
+    moreModels: "더 많은 모델",
+    pinModel: "모델 고정",
+    unpinModel: "모델 고정 해제",
+    pinLimit: "모델은 최대 4개까지 고정할 수 있습니다",
+    modelSettings: "모델 설정",
     contextCard: {
       title: "세션 컨텍스트", branch: "브랜치", changes: "현재 세션의 변경 사항", all: "전체 {{count}}개", preview: "미리보기",
       openGroup: "{{group}} 열기", detached: "분리된 HEAD", actionFailed: "이 플러그인 작업을 실행할 수 없습니다.",

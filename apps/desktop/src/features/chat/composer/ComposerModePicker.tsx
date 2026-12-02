@@ -1,3 +1,4 @@
+import { navigatePickerRows } from "./menu-keyboard";
 import type { Dispatch, SetStateAction } from "react";
 import type { TFunction } from "i18next";
 import type { Mode } from "@pi-desktop/shared";
@@ -52,6 +53,13 @@ export function ComposerModePicker({
       onClose={() => setOpen(false)}
       menuClassName="composer-mode-menu"
       label={t("settings.mode")}
+      onMenuKeyDown={(event) => {
+        navigatePickerRows(event);
+        if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+        const index = /^[1-9]$/.test(event.key) ? Number(event.key) - 1 : -1;
+        const option = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[index];
+        if (option && !option.disabled && option.getAttribute("aria-disabled") !== "true") { event.preventDefault(); option.click(); }
+      }}
       role="menu"
       align="start"
       side="top"
@@ -83,7 +91,8 @@ export function ComposerModePicker({
         </TooltipButton>
       )}
     >
-      {MODE_CYCLE.map((candidate) => (
+      <div className="composer-picker-heading">{t("settings.mode")}</div>
+      {MODE_CYCLE.map((candidate, index) => (
         <button
           key={candidate}
           type="button"
@@ -99,7 +108,7 @@ export function ComposerModePicker({
           <span className="flex-1 text-left">{modeDisplayLabel(t, candidate, catalog)}
             <span className="composer-menu-description">{t(candidate === "agent" ? "chat.modeAgentDescription" : candidate === "plan" ? "chat.modePlanDescription" : "chat.modeGoalDescription")}</span>
           </span>
-          {mode === candidate ? <IconCheck size={13} /> : null}
+          {mode === candidate ? <IconCheck size={16} /> : null}<span className="composer-option-number">{index + 1}</span>
         </button>
       ))}
       <ComposerUserModeItems
@@ -141,7 +150,7 @@ export function ComposerUserModeItems({
       <div className="composer-mode-menu-group" aria-hidden="true">
         {t("modes.picker.custom")}
       </div>
-      {entries.map((entry) => {
+      {entries.map((entry, index) => {
         const unavailable = !entry.available;
         const title = unavailable
           ? entry.reason
@@ -169,9 +178,8 @@ export function ComposerUserModeItems({
             <span className="composer-mode-item-label flex-1 text-left">{entry.label}<span className="composer-menu-description">{entry.description}</span></span>
             {unavailable ? (
               <span className="composer-mode-item-note">{t("modes.picker.unavailable")}</span>
-            ) : mode === entry.id ? (
-              <IconCheck size={13} />
             ) : null}
+            {mode === entry.id ? <IconCheck size={16} /> : null}<span className="composer-option-number">{MODE_CYCLE.length + index + 1}</span>
           </button>
         );
       })}

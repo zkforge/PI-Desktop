@@ -1,3 +1,4 @@
+import { ProjectsSectionLabel, ProjectFolderToggle, useProjectsFold } from "./sidebar/ProjectControls";
 import { SidebarMoreIcon as IconMore } from "./sidebar/NavIcon";
 import { RemoteProjectGroups } from "./remote/RemoteProjectGroups";
 import { groupRemoteProjectSessions } from "../lib/remote-project-catalog";
@@ -64,14 +65,8 @@ import {
 } from "../lib/sidebar-session-status";
 import {
   projectRunSummaryIsLive,
-  resolveSidebarRunningAffordances,
   summarizeProjectRuns,
 } from "../lib/sidebar-project-runs";
-import {
-  ProjectRunBadge,
-  ProjectRunCount,
-  ProjectRunRail,
-} from "./ProjectRunIndicator";
 import { formatSessionLink, sidebarModuleVisible } from "@pi-desktop/shared";
 import type { SessionSummary } from "@pi-desktop/shared";
 import type {
@@ -118,17 +113,13 @@ import {
   IconArchiveRestore,
   IconArrowUpDown,
   IconBranch,
-  IconCheck,
-  IconChevronDown,
   IconCopy,
-  IconCircleAlert,
   IconNewSession,
   IconFolder,
   IconNewProject,
   IconPin,
   IconPencil,
   IconSidebar,
-  IconStar,
   IconTrash,
   IconX,
 } from "./icons";
@@ -260,10 +251,7 @@ export function Sidebar({
   const setPage = useAppStore((s) => s.setPage);
   const page = useAppStore((s) => s.page);
   const settings = useAppStore((s) => s.settings);
-  // Project headers must answer "is anything running under here?" while the
-  // group is collapsed, so both affordances are resolved once per render
-  // rather than re-derived per row.
-  const runningAffordances = resolveSidebarRunningAffordances(settings);
+  const [projectsFolded, toggleProjectsFolded] = useProjectsFold();
   // Per-module visibility from Settings → Appearance → Sidebar modules.
   const moduleVisible = (id: Parameters<typeof sidebarModuleVisible>[1]) =>
     sidebarModuleVisible(settings?.sidebarModules, id);
@@ -1126,9 +1114,7 @@ export function Sidebar({
               : "Permission required";
     const label = t(labelKey, { defaultValue: fallback });
     return (
-      <span className={`thread-item-status ${status}`} aria-label={label} title={label}>
-        {status === "completed" ? <IconCheck size={10} aria-hidden /> : null}
-        {status === "failed" ? <IconCircleAlert size={11} aria-hidden /> : null}
+      <span role="img" className={status === "selected" ? "sr-only" : `thread-item-status ${status}`} aria-label={label} title={label}>
       </span>
     );
   };
@@ -2160,7 +2146,7 @@ export function Sidebar({
           );
         }}
       >
-        {status ? renderSessionStatus(status) : null}
+        {running ? renderSessionStatus("running") : null}
         <button
           type="button"
           className="thread-item-main"
@@ -2186,6 +2172,7 @@ export function Sidebar({
           aria-current={active ? "page" : undefined}
           aria-describedby={sessionHoverCard?.session.id === session.id ? `session-hover-${session.id}` : undefined}
         >
+          <span className="thread-item-title">{deleting ? t("nav.deletingTask", { title }) : title}</span>
           {sessionPinned(session, meta) ? (
             <IconPin size={11} className="thread-item-pin" aria-hidden />
           ) : null}
@@ -2196,7 +2183,7 @@ export function Sidebar({
             <span className="thread-item-source" title={session.remoteHostLabel}>{t("remote:remote")}</span>
           ) : null}
           <WorktreeBadge worktree={session.worktree} sessionId={session.id} />
-          <span className="thread-item-title">{deleting ? t("nav.deletingTask", { title }) : title}</span>
+
           {options?.global ? (
             <span
               className="thread-item-project"
@@ -2207,6 +2194,7 @@ export function Sidebar({
           ) : null}
         </button>
         {counts}
+        {status && status !== "running" ? renderSessionStatus(status) : null}
         <div className={cx("thread-item-meta", sessionMenu === session.id && "is-menu-open")}>
           {lastReplyDate ? (
             <span className="thread-item-last-reply">{lastReplyDate}</span>
@@ -2268,11 +2256,6 @@ export function Sidebar({
       pendingPermissions,
     );
     const runIsLive = projectRunSummaryIsLive(runSummary);
-    const showRunBadge = runningAffordances.badge && runIsLive;
-    const showRunRail = runningAffordances.rail && runIsLive;
-    // Counts belong to one affordance only: the rail's figures stand in for
-    // the badge when it is switched off, so both on never prints them twice.
-    const showRunCount = runningAffordances.railCount && runIsLive;
 
     const renderProjectSessions = (sessions: typeof visibleSessions) => (
       <>
@@ -2288,7 +2271,7 @@ export function Sidebar({
     return (
       <section
         key={entry.key}
-        className={`sidebar-session-group project-group ${entry.meta.archived ? "archived" : ""} ${runIsLive ? "has-running-sessions" : ""} ${showRunRail ? "has-run-rail" : ""} ${collapsedProject ? "is-collapsed" : ""} ${dropProjectKey === entry.key ? "is-drop-target" : ""} ${draggingProjectKey === entry.key ? "is-dragging" : ""} ${dropIndicator?.key === entry.key ? (dropIndicator.insertAfter ? "is-drop-after" : "is-drop-before") : ""}`}
+        className={`sidebar-session-group project-group ${entry.meta.archived ? "archived" : ""} ${runIsLive ? "has-running-sessions" : ""} ${collapsedProject ? "is-collapsed" : ""} ${dropProjectKey === entry.key ? "is-drop-target" : ""} ${draggingProjectKey === entry.key ? "is-dragging" : ""} ${dropIndicator?.key === entry.key ? (dropIndicator.insertAfter ? "is-drop-after" : "is-drop-before") : ""}`}
         aria-labelledby={projectId}
         data-sidebar-project-group={entry.key}
         data-current-workspace={entry.active ? "true" : undefined}
@@ -2306,19 +2289,15 @@ export function Sidebar({
           onProjectDropTargetDrop(event, entry);
         }}
       >
-        {showRunRail ? <ProjectRunRail summary={runSummary} /> : null}
         <div
           className="sidebar-session-group-header"
           onClick={(event) => {
             // Same one-target rule as a session row: the header's own controls
             // stay the only spelled-out targets, so the gutter next to a hidden
-            // control still activates and toggles the group.
+            // control still activates the project.
             const target = event.target as HTMLElement | null;
             if (target?.closest("button, [data-action]")) return;
-            void (async () => {
-              if (!entry.active && !(await selectProject(entry.path))) return;
-              setCollapsed(entry.path, !collapsedProject);
-            })();
+            if (!entry.active) void selectProject(entry.path);
           }}
           onContextMenu={(event) => {
             if (projectReorderRef.current) {
@@ -2337,6 +2316,7 @@ export function Sidebar({
             );
           }}
         >
+          <ProjectFolderToggle expanded={!collapsedProject} label={entry.name} controls={`${projectId}-sessions`} onToggle={() => setCollapsed(entry.path, !collapsedProject)} />
           <TooltipButton
             type="button"
             id={projectId}
@@ -2346,11 +2326,10 @@ export function Sidebar({
             tooltipClassName="ui-tooltip-path"
             ariaLabel={entry.name}
             aria-describedby={`${projectId}-path-description`}
-            aria-expanded={!collapsedProject}
-            aria-controls={`${projectId}-sessions`}
             aria-keyshortcuts="ArrowUp ArrowDown"
             aria-grabbed={draggingProjectKey === entry.key}
-            data-action="toggle-project-collapse"
+            aria-current={entry.active ? "location" : undefined}
+            data-action="select-project"
             onDragStart={(event) => event.preventDefault()}
             onPointerDown={(event) => beginProjectReorderPress(event, entry.key)}
             onKeyDown={(event) => moveProjectWithKeyboard(event, entry.key)}
@@ -2359,30 +2338,11 @@ export function Sidebar({
                 suppressProjectTitleClickRef.current = false;
                 return;
               }
-              void (async () => {
-                if (!entry.active && !(await selectProject(entry.path))) return;
-                setCollapsed(entry.path, !collapsedProject);
-              })();
+              if (!entry.active) void selectProject(entry.path);
             }}
           >
-            <IconChevronDown
-              size={13}
-              className={`sidebar-disclosure-icon ${collapsedProject ? "collapsed" : ""}`}
-            />
-            {entry.meta.pinned ? (
-              <IconStar
-                size={13}
-                fill="currentColor"
-                className="sidebar-project-pin"
-                aria-hidden
-              />
-            ) : (
-              <IconFolder size={16} aria-hidden />
-            )}
             <span>{entry.name}</span>
-            {showRunBadge ? <ProjectRunBadge summary={runSummary} /> : null}
-            {showRunCount ? <ProjectRunCount summary={runSummary} /> : null}
-            {entry.active ? <span className="sidebar-project-active-dot" aria-label={t("project.active", { defaultValue: "Active" })} /> : null}
+            {runIsLive ? <span className="project-running-dot" role="img" aria-label={t("nav.sessionRunning")} /> : null}
           </TooltipButton>
           <span id={`${projectId}-path-description`} className="sr-only">
             {entry.displayPath ?? entry.path}
@@ -2695,7 +2655,7 @@ export function Sidebar({
                 if (event.button === 2) event.preventDefault();
               }}
             >
-              <span className="sidebar-list-label">{t("nav.projects")}</span>
+              <ProjectsSectionLabel folded={projectsFolded} onToggle={toggleProjectsFolded} />
               {showNewProject ? (
                 <TooltipButton
                   type="button"
@@ -2711,6 +2671,7 @@ export function Sidebar({
             </div>
 
             <div
+              hidden={projectsFolded}
               className={`sidebar-session-groups px-0.5 ${projectsDropActive ? "is-drop-target" : ""}`}
               onScroll={() => {
                 if (sessionMenu || projectMenu || sectionMenu || sortOpen) closeMenus(false);

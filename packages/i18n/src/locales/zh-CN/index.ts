@@ -356,6 +356,13 @@ deleteRunningSessionBlocked: "请先停止运行中的会话，再删除它。",
     sessionMissing: "该会话已不存在",
   },
   chat: {
+    sessionUsageTitle: "会话用量",
+    environmentTitle: "环境",
+    moreModels: "更多模型",
+    pinModel: "固定模型",
+    unpinModel: "取消固定模型",
+    pinLimit: "最多可固定 4 个模型",
+    modelSettings: "模型设置",
     contextCard: {
       title: "会话上下文", branch: "分支", changes: "当前会话更改", all: "全部 {{count}} 项", preview: "预览",
       openGroup: "打开“{{group}}”", detached: "分离的 HEAD", actionFailed: "无法执行此插件操作。", empty: "此会话暂无上下文。",

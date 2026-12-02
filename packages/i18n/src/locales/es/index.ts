@@ -354,6 +354,13 @@ export const es = {
     sessionMissing: "Esa sesión ya no existe",
   },
   "chat": {
+    sessionUsageTitle: "Uso de la sesión",
+    environmentTitle: "Entorno",
+    moreModels: "Más modelos",
+    pinModel: "Fijar modelo",
+    unpinModel: "Desfijar modelo",
+    pinLimit: "Se pueden fijar hasta 4 modelos",
+    modelSettings: "Ajustes del modelo",
     "contextCard": {
       "title": "Contexto de la sesión", "branch": "Rama", "changes": "Cambios de la sesión actual",
       "all": "Ver todo ({{count}})", "preview": "Vista previa", "openGroup": "Abrir {{group}}",

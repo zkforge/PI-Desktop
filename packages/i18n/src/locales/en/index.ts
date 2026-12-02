@@ -361,6 +361,13 @@ deleteRunningSessionBlocked: "Stop the running session before deleting it.",
     sessionMissing: "That session no longer exists",
   },
   chat: {
+    sessionUsageTitle: "Session usage",
+    environmentTitle: "Environment",
+    moreModels: "More models",
+    pinModel: "Pin model",
+    unpinModel: "Unpin model",
+    pinLimit: "Up to 4 models can be pinned",
+    modelSettings: "Model settings",
     contextCard: {
       title: "Session context", branch: "Branch", changes: "Current session changes", all: "All {{count}}",
       preview: "Preview", openGroup: "Open {{group}}", detached: "Detached HEAD",

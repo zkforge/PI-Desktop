@@ -10,7 +10,7 @@
     .work-panel-new-tab, .work-panel-maximize,
     .composer-toolbar .icon-btn, .composer-model-thinking-chip, .mode-chip,
     .composer-toolbar .send-btn, .composer-toolbar .stop-btn, .composer-plan-revision, .project-underline,
-    .ct-title-trigger, .ct-project-trigger, .message-actions .copy-btn,
+    .overview-tab, .composer-plus-item, .composer-model-pin, .project-folder-toggle, .sidebar-projects-toggle, .message-actions .copy-btn,
     .code-copy-btn, .tool-row-header, .tool-activity-header, .turn-changes-row,
     .jump-latest-btn, .settings-toggle, .settings-menu-select-trigger
   ) {
@@ -25,7 +25,7 @@
     .work-panel-new-tab, .work-panel-maximize,
     .composer-toolbar .icon-btn, .composer-model-thinking-chip, .mode-chip,
     .composer-toolbar .send-btn, .composer-toolbar .stop-btn, .composer-plan-revision, .project-underline,
-    .ct-title-trigger, .ct-project-trigger, .message-actions .copy-btn,
+    .overview-tab, .composer-plus-item, .composer-model-pin, .project-folder-toggle, .sidebar-projects-toggle, .message-actions .copy-btn,
     .code-copy-btn, .tool-row-header, .tool-activity-header, .turn-changes-row,
     .jump-latest-btn, .settings-toggle, .settings-menu-select-trigger
   ):active:not(:disabled) {
@@ -67,7 +67,7 @@
     .work-panel-new-tab, .work-panel-maximize,
     .composer-toolbar .icon-btn, .composer-model-thinking-chip, .mode-chip,
     .composer-toolbar .send-btn, .composer-toolbar .stop-btn, .composer-plan-revision, .project-underline,
-    .ct-title-trigger, .ct-project-trigger, .message-actions .copy-btn,
+    .overview-tab, .composer-plus-item, .composer-model-pin, .project-folder-toggle, .sidebar-projects-toggle, .message-actions .copy-btn,
     .code-copy-btn, .tool-row-header, .tool-activity-header, .turn-changes-row,
     .jump-latest-btn, .settings-toggle, .settings-menu-select-trigger
   ) {

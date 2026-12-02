@@ -363,6 +363,13 @@ export const tr = {
     sessionMissing: "Bu oturum artık mevcut değil",
   },
   chat: {
+    sessionUsageTitle: "Oturum kullanımı",
+    environmentTitle: "Ortam",
+    moreModels: "Daha fazla model",
+    pinModel: "Modeli sabitle",
+    unpinModel: "Modeli kaldır",
+    pinLimit: "En fazla 4 model sabitlenebilir",
+    modelSettings: "Model ayarları",
     contextCard: {
       title: "Oturum bağlamı", branch: "Dal", changes: "Bu oturumdaki değişiklikler", all: "Tümü ({{count}})",
       preview: "Önizleme", openGroup: "{{group}} grubunu aç", detached: "Ayrık HEAD",

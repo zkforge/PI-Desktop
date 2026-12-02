@@ -26,13 +26,13 @@ The built-in renderer uses the CCD-derived palette, Geist typography, height-bas
 corners and restrained elevation recorded in [ADR 0347](../../adr/0347-ccd-visual-foundation.md).
 Semantic token names and the Appearance font override stay stable. The foundation
 includes the window shell, sidebar, composer, conversation header and transcript.
-Right-panel layout remains separate work.
+The work panel contains the session overview and files destinations.
 
 ### Conversation header and transcript
 
-The header is a borderless 46px canvas band. A quiet project chip precedes the
-14px title and 16px chevron; its menu enters the existing inline rename editor.
-Existing header actions use bare 28px seats, 16px glyphs and 2px gaps.
+The header is a borderless 46px canvas band containing only right-aligned
+actions: bare 28px seats, 16px glyphs and 2px gaps. Project and session titles
+are omitted; session renaming remains in the sidebar overflow menu.
 No conversation tabs, feedback or share actions are added.
 
 The transcript shares the 770px composer envelope with a 16px text inset.
@@ -53,14 +53,37 @@ Reply actions retain their visibility rules with 24px seats, 16px glyphs and
 artwork occupies a 24px `turn-working-mark` seat. Table controls occupy no layout row: bare 24px
 buttons sit 4px inside the top-right corner and reveal on hover or focus-within.
 Quotes have no vertical padding, 12px left padding, 10px block margins and no
-outer child margins. The project chip does not shrink (160px maximum); the
-session title shrinks first. Reply actions, timestamp and quiet 12px tabular
+outer child margins. Reply actions, timestamp and quiet 12px tabular
 metadata share one 24px row. Metadata has no pill paint or border; middle dots
 separate items and the usage composition graphic is a muted 2px line. Changed-file summaries use
 8px bordered cards and 40px rows with code glyphs, diff-token counts and a
 trailing chevron. The existing Review action remains; no Undo is added.
 Jump-to-latest uses a 22px seat and micro shadow. Scroll fades occupy 24px at
 each reading edge, retaining the measured composer reserve and scroll anchoring.
+
+### Session controls and work panel
+
+Projects have a collapsible section heading. Folder glyphs own project
+folding; project names retain workspace selection. Project and session names
+share a text inset. Selected sessions use an opaque active fill with 8px
+corners; running sessions and projects use a quiet 1.6s breathing dot (static
+under reduced motion). Completion, failure and permission markers remain at
+the session row's trailing edge; selected rows have no leading bar.
+
+Composer menus use elevated surfaces, 13px corners, 6px padding and the menu
+shadow. Options use 14px/20px labels, optional 13px/18px descriptions, 8px
+corners, opaque hover fill and blue checks. Mode and permission options expose
+1-based digit shortcuts while open. Model menus expose up to four pinned rows,
+a reasoning side menu and a searchable full-list side menu with pin controls.
+Existing Fast mode uses a final switch section for eligible conversation models.
+
+The composer ring is display-only: 16px diameter, 2px stroke, border-token
+track and blue used-capacity arc clockwise from twelve o'clock. Its accessible
+name and native title state used capacity. Context details, session usage and
+environment live in stacked quiet overview cards, with 13px headings,
+14px/20px rows and hairline separators. The work-panel strip permanently offers
+only Overview and Files; programmatically opened views retain transient tabs.
+Selected tabs use the selection-blue glyph and a soft tint of that token.
 
 ## 2. Non-goals
 
@@ -841,8 +864,8 @@ The composer renders only controls connected to the active pi session:
   Agent.
 - The right toolbar exposes one combined model × reasoning trigger, using the
   current display name and effort as plain text. `off` omits effort. The menu
-  contains searchable models, the existing provider rail, and a reasoning
-  slider footer when multiple levels are available. Installed plugins retain
+  contains up to four pinned models, with searchable provider sections and
+  reasoning levels in side menus. Installed plugins retain
   their text actions; prompt enhancement is not built in.
 - While the active session is running, the draft and runtime controls stay
   editable as next-turn choices; only Send is disabled. Host configuration

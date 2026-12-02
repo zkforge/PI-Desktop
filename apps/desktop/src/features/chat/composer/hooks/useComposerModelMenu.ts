@@ -397,6 +397,7 @@ export function useComposerModelMenu({
   };
 
   return {
+    allModelGroups: modelGroups,
     open,
     setOpen,
     sections,

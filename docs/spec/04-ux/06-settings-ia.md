@@ -193,17 +193,9 @@ D684.
   - native select triggers and their opened option lists use the active theme's
     readable foreground/background pairing on macOS, Windows, and Linux; the
     shared native-select contract applies to every app surface
-- **Sidebar** card: one master switch for project running activity
-  (`AppSettings.sidebarRunningIndicators`) plus independently gated
-  **Count badge** and **Activity rail** switches
-  (`sidebarRunningBadge`, `sidebarRunningRail`). When unset, the master and
-  Count badge resolve on while Activity rail resolves off; explicit saved
-  values remain authoritative. The two gated switches render as indented
-  sub-rows of the master, so the dependency is visible without a sentence
-  explaining it. They are disabled while the master switch is off and keep
-  their stored value, so re-enabling the master restores the previous choice
-  instead of resetting it. The affordances themselves are described in
-  [01-ui-ia.md §3.2](01-ui-ia.md#32-sidebar-project-groups).
+- **Sidebar** card retains session-time controls. Project running activity uses
+  one quiet dot; obsolete badge/rail controls are removed. Saved running-indicator
+  fields remain readable for compatibility and require no migration.
 - **Sidebar modules** card: one switch per hideable sidebar module, in sidebar
   order — **New task**, **Scheduled**, **Plugin marketplace**, **Pinned
   sessions**, **Sessions** (nested: **Sort button**, **New session button**),
@@ -1233,3 +1225,16 @@ the current window width:
 | Card radius | ~14px elevated stroke |
 | Toggle | **32×20** thumb 16, neutral accent on (not green) |
 | Open-target pill | leading VS Code glyph |
+
+## Composer model preferences
+
+Pinned composer models reuse the renderer-local recent-model storage boundary
+and validation, under `pi.desktop.pinnedModels`. The value is an ordered array
+of `{ providerId, modelId }`, capped at four entries. An absent or empty array
+uses the first four models in the enabled providers' current default order.
+Unavailable references are skipped; a fifth pin is disabled rather than
+replacing an existing one. Unpinning the last entry restores the default list.
+Recent-model ordering remains independent and unchanged. This preference adds
+no shared AppSettings field, IPC message, Host persistence or migration.
+The sidebar's project-section fold uses `pi.desktop.projectsFolded`, default
+expanded, alongside the renderer-local sidebar preferences.

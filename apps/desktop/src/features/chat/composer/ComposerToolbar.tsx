@@ -1,3 +1,4 @@
+import { toggleSessionFastMode } from "../../../lib/fast-mode-command";
 import type { Dispatch, SetStateAction, ReactNode } from "react";
 import type { TFunction } from "i18next";
 import {
@@ -202,6 +203,7 @@ export function ComposerToolbar({
           modelLabel={modelLabel}
           thinkingLabel={thinkingLabel}
           fastMode={modelFastMode}
+          onToggleFastMode={toggleSessionFastMode}
           thinkingLevel={thinkingLevel}
           selectedProviderId={providerId}
           selectedModelId={modelId}

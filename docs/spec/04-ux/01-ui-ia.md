@@ -231,40 +231,21 @@ destination, chat as the home surface, tools and permissions inline.
   session rows, so opening a conversation in one host project never moves that
   group above another. Because the section heading already names the host
   class, a row inside it does not repeat a per-row `Remote` chip.
-- **Header**: project name, current-workspace dot, disclosure, new-task action,
-  and an overflow menu. Workspace context is not navigation selection: project
-  headers have no persistent selected background, including when no conversation
-  is selected. Only the current conversation on the chat page receives selected
-  row paint. Project and conversation rows share full-row hover feedback; the
-  project title itself stays transparent. The directory title is one full-row disclosure target;
-  collapse/expand affects only child visibility, and adjacent groups form one
-  dense tree rather than detached cards. Hovering or focusing the project title
-  reveals the full project path. Pressing the title and moving 8px reorders
-  the group.
-- **Running activity**: a project group whose sessions have live work marks
-  that fact on its *header*, because a collapsed group folds its body to a
-  zero-height `inert` region and would otherwise hide every row-level status
-  dot exactly when the answer is most useful. Two independent affordances
-  share one amber `--ds-warning` vocabulary (a pending permission keeps the
-  purple `--ds-purple` used by the conversation row):
-  - a **count badge** after the project name, showing running and
-    permission-waiting counts as separate capsules so the two figures are
-    never read as one number;
-  - an **activity rail**: a 2px track down the group's left edge with a
-    travelling pulse, spanning the opened conversation list and shrinking to
-    the header while the group is collapsed. It also carries the counts while
-    the badge is switched off; with both affordances on the badge owns the
-    figures and the rail stays a pure track, so one count is never printed
-    twice for the same group.
-  Remote host groups carry the same pair. Settings → Appearance → Sidebar owns
-  one master switch (`AppSettings.sidebarRunningIndicators`) gating two
-  sub-switches (`sidebarRunningBadge`, `sidebarRunningRail`). When unset, the
-  master and Count badge resolve on while Activity rail resolves off; explicit
-  saved values remain authoritative. The master gates both affordances, and
-  turning it off leaves the saved sub-switch choices intact. No settings
-  migration is required.
-  Motion is decoration only: `prefers-reduced-motion` keeps both static
-  shapes legible with the animation removed.
+- **Header**: a 16px open/closed folder, project name, optional quiet activity
+  dot, new-task action and overflow menu. The Projects section label folds the
+  whole section and retains that choice locally. Local project names select
+  the workspace; the folder alone folds its sessions. Remote project rows keep
+  their existing whole-row fold behavior. Project names and child session titles
+  share a text inset, without an extra disclosure gutter. Only the current
+  conversation gets opaque active fill with 8px corners; headers remain bare.
+  Project path tooltips and title-drag reordering remain available.
+- **Running activity**: at most one warning-coloured breathing dot follows the
+  project name when it contains live work. Session rows reserve a dot seat
+  before their titles; non-running rows have no leading glyph. Completion,
+  failure and permission states retain trailing session markers. Active rows
+  have no vertical bar. Reduced motion makes the 1.6s breathing dots static.
+  The old count-badge and rail settings controls are removed; saved fields
+  remain compatible without migration.
 - **Project actions**: open folder reveals the primary project directory; Edit
   project changes the host-owned logical group name and adjusts eligible
   non-primary roots (keeping renderer metadata in sync); pin/unpin changes

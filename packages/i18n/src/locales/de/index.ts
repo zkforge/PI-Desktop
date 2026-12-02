@@ -354,6 +354,13 @@ export const de = {
     sessionMissing: "Diese Sitzung existiert nicht mehr",
   },
   "chat": {
+    sessionUsageTitle: "Sitzungsnutzung",
+    environmentTitle: "Umgebung",
+    moreModels: "Weitere Modelle",
+    pinModel: "Modell anheften",
+    unpinModel: "Modell lösen",
+    pinLimit: "Bis zu 4 Modelle können angeheftet werden",
+    modelSettings: "Modelleinstellungen",
     "contextCard": {
       "title": "Sitzungskontext", "branch": "Branch", "changes": "Änderungen dieser Sitzung",
       "all": "Alle {{count}}", "preview": "Vorschau", "openGroup": "{{group}} öffnen",

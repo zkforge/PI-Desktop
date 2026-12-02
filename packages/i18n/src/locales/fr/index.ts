@@ -354,6 +354,13 @@ export const fr = {
     sessionMissing: "Cette session n'existe plus",
   },
   "chat": {
+    sessionUsageTitle: "Utilisation de la session",
+    environmentTitle: "Environnement",
+    moreModels: "Plus de modèles",
+    pinModel: "Épingler le modèle",
+    unpinModel: "Désépingler le modèle",
+    pinLimit: "Vous pouvez épingler jusqu’à 4 modèles",
+    modelSettings: "Paramètres du modèle",
     "contextCard": {
       "title": "Contexte de la session", "branch": "Branche", "changes": "Modifications de cette session",
       "all": "Tout voir ({{count}})", "preview": "Aperçu", "openGroup": "Ouvrir {{group}}",
