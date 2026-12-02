@@ -8,7 +8,8 @@ import {
   useHasSidebarPluginEntries,
 } from "../features/plugin-pages/SidebarPluginEntries";
 import { useAppStore } from "../stores/app-store";
-import { IconClock, IconNewSession, IconPlug, IconSettings } from "./icons";
+import { IconSettings } from "./icons";
+import { SidebarNavIcon } from "./sidebar/NavIcon";
 import { cx, TooltipButton } from "./ui";
 
 /**
@@ -59,7 +60,7 @@ export function SidebarPrimaryNav({
             onNewTask();
           }}
         >
-          <IconNewSession size={15} aria-hidden />
+          <SidebarNavIcon kind="new" />
           <span className="sidebar-primary-label">{t("nav.newTask")}</span>
         </button>
       )}
@@ -74,7 +75,7 @@ export function SidebarPrimaryNav({
             setPage("scheduled");
           }}
         >
-          <IconClock size={15} aria-hidden />
+          <SidebarNavIcon kind="scheduled" />
           <span className="sidebar-primary-label">{t("scheduled.title")}</span>
         </button>
       )}
@@ -95,7 +96,7 @@ export function SidebarPrimaryNav({
             openPluginMarket();
           }}
         >
-          <IconPlug size={15} aria-hidden />
+          <SidebarNavIcon kind="plugins" />
           <span className="sidebar-primary-label">{t("nav.pluginMarket")}</span>
         </button>
       )}

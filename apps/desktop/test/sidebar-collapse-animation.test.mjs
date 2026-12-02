@@ -71,9 +71,8 @@ test("the collapse keyframes cannot reflow the sidebar's content", () => {
   // re-runs the ellipsis on every session row, which reads as flicker.
   const contentBlock =
     globalStyles.match(/\.sidebar-header,\n\.sidebar-body\s*\{[\s\S]*?\}/)?.[0] ?? "";
-  // The dock draws no edge stroke (D297), so the pin is the full dock width and
-  // a no-op at rest.
-  assert.match(contentBlock, /min-width:\s*var\(--ds-sidebar-width\)/);
+  // Pin the content inside the 1px sidebar seam, including during collapse.
+  assert.match(contentBlock, /min-width:\s*calc\(var\(--ds-sidebar-width\) - 1px\)/);
   // `overflow: hidden` on the dock is what turns the pinned content into a wipe.
   const sidebarBlock = globalStyles.match(/\.sidebar\s*\{[\s\S]*?\}/)?.[0] ?? "";
   assert.match(sidebarBlock, /overflow:\s*hidden/);

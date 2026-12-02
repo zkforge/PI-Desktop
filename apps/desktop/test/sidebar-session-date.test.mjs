@@ -36,13 +36,13 @@ test("invalid timestamps do not render a misleading date", () => {
   assert.equal(formatSessionLastReplyDate("not-a-date"), "");
 });
 
-test("project session rows show the date until hover or focus reveals actions", () => {
+test("project session rows show the date until hover, focus, or current selection reveals actions", () => {
   assert.match(sidebarSource, /sidebarSessionTime === true/);
   assert.match(sidebarSource, /className=\{cx\([\s\S]*?"thread-item-meta"[\s\S]*?sessionMenu === session\.id/);
   assert.match(sidebarSource, /className="thread-item-last-reply"/);
   assert.match(
     sidebarStyles,
-    /\.thread-item:hover \.thread-item-last-reply,[\s\S]*?\.thread-item:focus-within \.thread-item-last-reply\s*\{\s*opacity:\s*0;\s*visibility:\s*hidden;/,
+    /\.thread-item:hover \.thread-item-last-reply,[\s\S]*?\.thread-item:focus-within \.thread-item-last-reply,\s*\.thread-item.active \.thread-item-last-reply\s*\{\s*opacity:\s*0;\s*visibility:\s*hidden;/,
   );
   assert.match(
     sidebarStyles,

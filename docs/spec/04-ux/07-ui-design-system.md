@@ -25,8 +25,8 @@ is not provided by this style repair. See
 The built-in renderer uses the CCD-derived palette, Geist typography, height-based
 corners and restrained elevation recorded in [ADR 0347](../../adr/0347-ccd-visual-foundation.md).
 Semantic token names and the Appearance font override stay stable. The foundation
-applies to the existing shell geometry. The sidebar, composer, conversation header,
-transcript and right panel can adopt new layout metrics in later iterations.
+now includes the window shell and sidebar geometry below. Composer, conversation
+header, transcript and right-panel layout changes remain separate work.
 
 ## 2. Non-goals
 
@@ -408,18 +408,28 @@ intentionally hidden rails. The Markdown table preview keeps its visible
 overflow affordance. Preload-owned plugin panels and external Browser pages
 keep their own scrollbar behavior.
 
-The expanded sidebar is user-resizable from 240px to 520px (default 275px).
+The expanded sidebar is user-resizable from 240px to 520px (default 264px).
 Dragging the right-edge handle below 160px collapses the column. Collapse/open
 preserves the preferred expanded width.
 
-The profile menu is `280px` wide, opens `8px` above the footer, and uses the
-standard opaque menu plate, hairline border and menu shadow. Its
-first block repeats the local identity with the same glyph and two-line text,
-followed by a divider and compact Settings / Logs / Theme rows.
+The sidebar uses a single 1px `--ds-border-subtle` seam against the canvas,
+10px body insets, 26px navigation rows with 1px gaps, and 28px session/project
+rows. Row corners use `--radius-sm` (8px). Inactive rows use `--ds-text-nav`;
+selected rows use primary ink and `--ds-bg-active`. New task takes that fill
+while ChatSurface renders its empty-session marker, including empty project
+and temporary sessions. Group labels use normal-weight muted 12px text.
+
+Each session has one trailing vertical overflow button, 20px with 6px corners.
+It appears on hover, focus, open menu, and the current session; its selected-row
+hover uses `--ds-bg-hover-strong`. Dates yield to it, and temporary scope text
+yields on row interaction. Status seats remain 16px; project folder glyphs are
+16px. Existing pinned stars, collaboration controls, drag/drop and menu actions
+remain available. The footer has a 1px hairline and bare 28px Settings/version
+controls with 13px text; version numerals are tabular. No account menu is added.
 
 Toolbar rows are 46px. macOS places traffic lights at `{x:16,y:16}` and keeps
-the expanded sidebar's Collapse sidebar icon button right-aligned
-in that same row. The macOS row omits the sidebar logo/title, reserves `88px`
+the expanded sidebar's 28px bare Collapse button (16px glyph) immediately
+after the traffic lights in that same row. The macOS row omits the sidebar logo/title, reserves `88px`
 on the left for native chrome in windowed mode, and reclaims that padding in
 fullscreen. That reserve is the shared `--ds-window-lead-inset` token — the
 cluster's `76px` right edge (the same `@pi-desktop/shared` geometry the main
@@ -548,7 +558,7 @@ and give plain tool blocks a fill in light only.
 
 | Context | Treatment |
 |---|---|
-| Row / section separators | Spacing (4–6px gap between tile rows, 12–24px between sections); never a rule |
+| Row / section separators | Spacing within lists; the sidebar/canvas seam and sidebar footer use a single 1px hairline |
 | Card / panel outlines | `--ds-tile` fill, no ring, in both themes |
 | Selection (theme, language, level) | Deeper tint or raised pill plus the existing check mark; no selected border |
 | Floating layers (menus, popovers, dialogs, tooltips, toasts, hover cards) | `0 0 0 0.5px border-default` + shadow on the container; no rules inside |
@@ -561,6 +571,7 @@ and give plain tool blocks a fill in light only.
 
 - **Primary:** Lucide (SVG, MIT license, 24×24 default grid)
 - **Alternative:** Heroicons v2 (outline variant)
+- **Sidebar navigation:** MIT stroke artwork adapted from zkforge/dsh-claude-desktop-theme, plus a matching apps grid; license beside the component.
 - Never mix both in the same surface — pick one per implementation file
 - **Never use emoji as icons** — emoji are text content, not UI affordances
 
@@ -590,7 +601,14 @@ and give plain tool blocks a fill in light only.
 | Existing enter/exit and status feedback | `--motion-duration-normal`, `--motion-duration-slow` | 200ms / 300ms with the existing easing tokens |
 | User-supplied boot video reveal | `--motion-startup-reveal` | 1000ms, matched to `STARTUP_ANIMATION_REVEAL_MS` |
 
-Shared controls keep their size and position through hover and press.
+The centralized `styles/motion.css` layer is enabled by default for sidebar
+navigation and icon actions, header icon actions, composer trigger chips, and
+settings switches/selects: background-color, color and scale transition over
+100ms ease-out; an enabled pressed control scales to .97. Menus/popovers enter
+with a 155ms cubic-bezier(.2,.75,.25,1) fade and 4px upward travel. Navigation
+icons use the MIT theme's disc fade, clock-hand rotation and case tilt (on the
+marketplace grid). The complete layer is disabled under the OS reduced-motion
+preference; PI has no separate persisted reduced-motion setting.
 Menu rows use the same fill for pointer hover and keyboard navigation.
 
 ### 8.3 Startup splash (boot feedback)
@@ -929,7 +947,7 @@ These metrics describe the existing shell layout.
 |---|---|---|
 | Titlebar row height | 46px | Codex toolbar rhythm (D034); traffic lights {x:16,y:16} |
 | Sidebar width (collapsed) | 48px | Icon-only rail |
-| Sidebar width (expanded) | 240–520px (default 275px) | Right-edge handle; drag below 160px collapses (ADR 0141 / ADR 0290) |
+| Sidebar width (expanded) | 240–520px (default 264px) | Right-edge handle; drag below 160px collapses (ADR 0141 / ADR 0290) |
 | Main pane minimum readable width | 450px | The MainChat hard floor; the sidebar yields before it is breached (ADR 0238) |
 | Work panel width (closed) | 0px | Hidden by default |
 | Work panel width (open) | `≥244px` (new-profile default 360px), capped by `client width - 450px - expanded sidebar` with no fixed pixel cap | the panel is an in-flow column whose width is taken from the existing client area; the renderer owns its divider (ADR 0033 / ADR 0151 / ADR 0238); saved widths remain unchanged |
@@ -1308,7 +1326,7 @@ adjacent form inputs; dense surfaces may override that metric locally.
 13. Stream updates do not retrigger destination/shell enter motion or a
     backdrop-filter repaint behind the composer
 14. Expanded sidebar session titles, project/group titles, and empty-state copy
-    use the 13px compact token without changing the 28–32px row pitch
+    use the 13px compact token with 28px session/project rows and 26px navigation rows
 
 Stage Manager (macOS only): host re-asserts min bounds while collapsed (permanent watchdog). The watchdog and temporary recovery pin are macOS-only; Windows/Linux bounds recovery stays at the normal window layer so switching to another app never leaves PI-Desktop above it (D447).
 

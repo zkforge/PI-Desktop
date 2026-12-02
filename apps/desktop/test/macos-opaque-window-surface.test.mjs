@@ -143,7 +143,7 @@ test("the sidebar uses an opaque palette fill and preserves the optional theme i
   assert.doesNotMatch(sidebar, /gradient|backdrop-filter|border-right/);
   assert.doesNotMatch(stylesSource, /(?:background-color|background-image):[^;]*var\(--ds-sidebar-glass-/);
   const baseSidebarBlock = stylesSource.match(/\n\.sidebar\s*\{[^}]*\}/)?.[0] ?? "";
-  assert.doesNotMatch(baseSidebarBlock, /border-right/);
+  assert.match(baseSidebarBlock, /border-right: 1px solid var\(--ds-border-subtle\)/);
 
   const macAncestorBlock =
     stylesSource.match(

@@ -105,9 +105,8 @@
   gap: 8px;
   min-height: 40px;
   margin-top: auto;
-  /* No side padding: .sidebar-body's 8px already sets the content grid, so the
-     chip's own padding lands its text on the 16px nav inset and the trailing
-     icon's hover fill ends flush with the nav rows above. */
+  /* The body owns the shared 10px content inset. */
+  border-top: 1px solid var(--ds-border-subtle);
   padding: 7px 0 2px;
   background: transparent;
 }
@@ -124,9 +123,10 @@
   align-items: center;
   gap: 6px;
   border-radius: var(--radius-sm);
-  padding: 5px 8px;
+  height: 28px;
+  padding: 0 10px;
   color: var(--ds-text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-normal);
   line-height: var(--leading-none);
@@ -157,16 +157,16 @@
   background: var(--ds-accent);
 }
 
-/* Footer Settings entry: a labelled row on the sidebar's 32px control line. */
+/* Footer Settings entry: a labelled row on the sidebar's 28px control line. */
 .footer-settings {
   display: inline-flex;
   min-width: 0;
-  height: 32px;
+  height: 28px;
   flex: 0 1 auto;
   align-items: center;
   gap: 8px;
-  border-radius: var(--radius-md);
-  padding: 0 10px 0 8px;
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
   color: var(--ds-text-secondary);
   font-size: var(--text-md);
   line-height: var(--leading-none);
@@ -195,11 +195,12 @@
 .sidebar-primary-item {
   display: flex;
   min-width: 0;
-  height: 32px;
+  height: 26px;
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-sm);
-  padding: 0 8px;
+  padding: 0 10px;
+  font-weight: var(--font-weight-normal);
   color: var(--ds-text-nav);
   font-size: var(--text-md);
   line-height: var(--leading-none);
@@ -219,7 +220,7 @@
 
 .sidebar-primary-item > svg {
   flex: 0 0 auto;
-  color: var(--ds-text-muted);
+  color: currentColor;
 }
 
 .sidebar-primary-item:hover > svg,

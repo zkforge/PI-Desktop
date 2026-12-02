@@ -193,6 +193,10 @@ test("the work-panel header controls take the shared seat, not one of their own"
     const own = rulesSelecting(selector);
     assert.ok(own.length > 0, `${selector} takes no rule at all`);
     for (const rule of own) {
+      // The shared motion layer (styles/motion.css) only adds press feedback;
+      // it states no geometry or paint, so it is not a second geometry rule.
+      const properties = [...ruleBody(rule).matchAll(/([\w-]+)\s*:/g)].map((m) => m[1]);
+      if (properties.every((property) => property === "transition" || property === "scale")) continue;
       assert.match(
         rule,
         /\.conversation-topbar \.ct-icon-btn/,

@@ -19,7 +19,7 @@ sidebar instead of leaving a cramped strip.
 
 The renderer-owned handle returns on the expanded sidebar's right edge: pointer
 motion previews a width anchored at press, clamped to `240px..520px` with the
-`275px` default, release persists it, ArrowLeft/ArrowRight step, Home and End
+`264px` default (CCD shell geometry; existing saved widths stay unchanged), release persists it, ArrowLeft/ArrowRight step, Home and End
 jump to the live bounds, and Escape, lost capture, or unmount restore the
 press-time width. A pointer width below `160px` collapses the sidebar as a user
 action without recording an automatic-yield or persisting the in-progress width,

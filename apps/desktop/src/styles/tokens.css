@@ -138,7 +138,7 @@
   --ds-sidebar-glass-sheen-top: transparent;
   --ds-sidebar-glass-sheen-bottom: transparent;
 
-  --ds-sidebar-width: clamp(240px, 275px, min(520px, calc(100vw - 320px)));
+  --ds-sidebar-width: clamp(240px, 264px, min(520px, calc(100vw - 320px)));
   /* Settings rail border-box width, including its 1px right border. The
    * settings drag band starts after the rail so the rail keeps a single
    * surface tone from the window top edge down. */

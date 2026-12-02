@@ -28,7 +28,7 @@
   flex: 1;
   align-items: center;
   gap: 5px;
-  padding: 5px 6px 5px 20px;
+  padding: 5px 6px 5px 34px;
   text-align: left;
   color: inherit;
 }
@@ -76,7 +76,8 @@
 }
 
 .thread-item:hover .thread-item-last-reply,
-.thread-item:focus-within .thread-item-last-reply {
+.thread-item:focus-within .thread-item-last-reply,
+.thread-item.active .thread-item-last-reply {
   opacity: 0;
   visibility: hidden;
 }
@@ -196,7 +197,7 @@
   background: transparent;
   color: inherit;
   font-size: var(--text-md); /* project/group labels one step quieter than sessions */
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-normal);
   line-height: var(--leading-compact);
   text-align: left;
   user-select: none;
@@ -220,8 +221,8 @@
 
 .sidebar-session-group-add {
   display: inline-flex;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
@@ -251,8 +252,8 @@
 .sidebar-collaboration-count,
 .sidebar-collaboration-toggle {
   display: inline-flex;
-  min-width: 24px;
-  height: 24px;
+  min-width: 20px;
+  height: 20px;
   align-items: center;
   justify-content: center;
   gap: 3px;
@@ -347,7 +348,7 @@
   display: flex;
   width: 100%;
   align-items: center;
-  padding: 4px 6px 4px 20px;
+  padding: 4px 6px 4px 34px;
   border-radius: var(--radius-sm);
   color: var(--ds-text-muted);
   font-size: var(--text-xs-plus);
@@ -367,7 +368,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   /* 2px below the section label, matching every label-to-content pair. */
-  padding: 2px 2px 0;
+  padding: 2px 0 0;
 }
 
 .sidebar-standalone-sessions,
@@ -404,7 +405,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   /* 2px below the section label, matching every label-to-content pair. */
-  padding: 2px 2px 0;
+  padding: 2px 0 0;
 }
 
 .sidebar-pinned-sessions .thread-item-title {

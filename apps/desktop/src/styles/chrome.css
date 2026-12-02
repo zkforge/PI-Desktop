@@ -381,6 +381,7 @@
   flex-direction: column;
   overflow: hidden;
   position: relative;
+  border-right: 1px solid var(--ds-border-subtle);
 }
 
 .sidebar.is-entering {
@@ -500,11 +501,11 @@
  * rather than motion. Hold the content at the dock's full width and let
  * `overflow: hidden` wipe it — one content layout instead of one per frame.
  * `min-width` (not `width`) so a wider dock still stretches its children. The
- * dock draws no edge stroke (D297), so the pin is the full dock width.
+ * sidebar's 1px seam is outside the pinned content width.
  */
 .sidebar-header,
 .sidebar-body {
-  min-width: var(--ds-sidebar-width);
+  min-width: calc(var(--ds-sidebar-width) - 1px);
 }
 
 .sidebar-rail {
@@ -1387,6 +1388,10 @@
   display: none;
 }
 
+:root[data-platform="darwin"] .sidebar-header-actions {
+  margin-left: 0;
+}
+
 .sidebar-header-actions {
   display: flex;
   flex: 0 0 auto;
@@ -1400,7 +1405,7 @@
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  padding: 0 8px 6px;
+  padding: 0 10px 6px;
   overflow: hidden auto;
 }
 

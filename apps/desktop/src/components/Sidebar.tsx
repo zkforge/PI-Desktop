@@ -1,3 +1,4 @@
+import { SidebarMoreIcon as IconMore } from "./sidebar/NavIcon";
 import { RemoteProjectGroups } from "./remote/RemoteProjectGroups";
 import { groupRemoteProjectSessions } from "../lib/remote-project-catalog";
 import { compareProjectGroups } from "../lib/project-order";
@@ -123,7 +124,6 @@ import {
   IconCircleAlert,
   IconNewSession,
   IconFolder,
-  IconMore,
   IconNewProject,
   IconPin,
   IconPencil,
@@ -2377,7 +2377,7 @@ export function Sidebar({
                 aria-hidden
               />
             ) : (
-              <IconFolder size={13} aria-hidden />
+              <IconFolder size={16} aria-hidden />
             )}
             <span>{entry.name}</span>
             {showRunBadge ? <ProjectRunBadge summary={runSummary} /> : null}
@@ -2559,7 +2559,7 @@ export function Sidebar({
             data-nav="toggle-sidebar"
             onClick={onToggleSidebar}
           >
-            <IconSidebar size={15} />
+            <IconSidebar size={16} />
           </TooltipButton>
         </div>
       </div>

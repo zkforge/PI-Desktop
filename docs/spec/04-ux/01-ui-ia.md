@@ -16,7 +16,7 @@ destination, chat as the home surface, tools and permissions inline.
 +----------------------------------------------------------------------+
 | Platform titlebar: macOS traffic lights / Windows/Linux actions     |
 +------------------+--------------------------------+------------------+
-| Sidebar (275px) | Main pane (active destination) | Work panel       |
+| Sidebar (264px) | Main pane (active destination) | Work panel       |
 |            [⇤]   |  chat home / transcript        |  (optional,      |
 |  + New task      |  or Extensions page            |   resizable      |
 |  ◷ Scheduled     |                                |   ≥244px, dynamic|
@@ -49,7 +49,7 @@ destination, chat as the home surface, tools and permissions inline.
   command, and sortable views. Projects not retained in the sidebar remain
   discoverable through Settings → Project archive.
   Collapsible to an icon rail (Cmd/Ctrl+B). Its expanded column is user-resizable
-  from 240px to 520px (default 275px); dragging below 160px collapses it.
+  from 240px to 520px (default 264px); dragging below 160px collapses it.
 - **Product identity**: runtime shell copy uses `PI-Desktop`; the home hero and
   sidebar reuse the derived `src/assets/brand/logo-*.png` marks, while composer prompt
   rows have no leading brand icon and session-creation controls use a dedicated
@@ -57,8 +57,8 @@ destination, chat as the home surface, tools and permissions inline.
   Windows/Linux, the expanded sidebar begins with a keyboard-accessible Home
   brand and Collapse sidebar at the right; activating the
   brand returns the main pane to chat. The macOS expanded sidebar omits the
-  logo/title brand and places only Collapse sidebar at the right of
-  the traffic-light row. `Codex` remains only an external import source or a
+  logo/title brand and places only Collapse sidebar immediately after
+  the traffic lights. `Codex` remains only an external import source or a
   design-reference term.
 - **Main pane**: exactly one destination at a time; destinations replace the
   pane (they are pages, not modals). Once Settings or Extensions is selected,
@@ -69,8 +69,8 @@ destination, chat as the home surface, tools and permissions inline.
   with `min(available pane, preferred)` instead of tightening to a 640px ceiling.
 - **Titlebar**: platform-native desktop chrome (D118). macOS uses
   `hiddenInset` traffic lights and the system application menu. The expanded
-  sidebar keeps Collapse sidebar in the same 46px row, aligned to
-  the right outside the traffic-light safety area; no logo/title is rendered
+  sidebar keeps Collapse sidebar in the same 46px row, immediately
+  after the traffic-light safety area; no logo/title is rendered
   there, including in fullscreen. When the work panel is open, native window
   controls stay viewport-fixed at the window's right edge and the panel header
   reserves that band plus the work-panel toggle. The panel header is a

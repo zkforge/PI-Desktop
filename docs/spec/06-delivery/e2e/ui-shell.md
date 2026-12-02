@@ -672,7 +672,7 @@
   remains visible; activate it with a pointer, then with keyboard focus and
   Enter/Space.
 - **Expected**: macOS uses one 46px row with native lights at left, a usable
-  drag region, and an accessible Collapse button at right; the Logo/Home brand
+  drag region, and an accessible 28px Collapse button with a 16px glyph immediately after the lights; the Logo/Home brand
   is absent in both windowed and fullscreen modes. Global search stays on the
   conversation topbar, shortcuts, and application menu, not the sidebar header.
   Windows/Linux render the canonical 20px logo beside the 15px shell name; the
@@ -781,7 +781,7 @@
   hidden control. The hover-revealed control still opens its menu on the first
   click, and keyboard focus reveals and keeps it operable. On window blur the
   row (and the project title tile) drops its hover paint and hides its revealed
-  action; moving the pointer back over the row re-arms it.
+  action unless it is current, keyboard-focused, or its menu is open; moving the pointer back over the row re-arms it.
 - **Specs linked**: `04-ux/09-interaction-patterns.md §9.1c`
 - **Acceptance**: Quality
 - **Milestone**: M5
@@ -1371,15 +1371,23 @@
   hard-coded white (`gray-0`) text on light surfaces.
 
 ## US-UI-15 Foundation density and elevation
-- Sidebar rows use a compact ~28–32px pitch with the 12–14px hierarchy from
-  US-UI-69 and 8px horizontal padding and 8px row radius.
+- Sidebar navigation rows are 26px with 1px gaps; session/project rows are 28px
+  with 1px gaps. Body and navigation inline padding are 10px, row corners 8px.
+- New task is selected on the empty page and loses its fill on a conversation.
+- One 20px vertical overflow action per session appears on hover, focus, open
+  menu, and the current row; selected-row hover uses hover-strong.
+- The canvas boundary and footer have single 1px hairlines; no glass or shadow.
+- Interface controls press to .97 over 100ms; menus fade from 4px below over
+  155ms. OS reduced motion disables this layer and nav icon micro-animations.
+- Automated component path: `apps/desktop/test/sidebar-height.test.mjs` checks
+  geometry, empty selection, action visibility, collapse/reopen and reduced motion.
 - Floating composer uses a 13px corner, a 1px outline and the palette-specific composer shadow.
 - Empty hero title is 20px / 25px, weight 400.
 - Window restores ≥1000×700 (target 1200×800) if Stage Manager collapses it.
 
 ## US-UI-16 Sidebar footer utility layout
 - On the light/dark home shell, the sidebar footer is a transparent utility
-  band with no separator. A labelled Settings entry sits on the left and the
+  band with a 1px hairline and 28px bare controls. A labelled Settings entry sits on the left and the
   build/version chip is right-aligned; nothing else is in the footer.
 - Clicking Settings opens the Settings dialog over the current page.
 - Clicking the build/version chip checks for updates when current, or opens
@@ -2926,7 +2934,7 @@ PowerShell-launched fixture; activation must not restore the native outline.
      Collapse and re-expand the sidebar as a separate check; the preferred
      expanded width must return.
   7. Drag the handle wide, double-click it, and confirm the width returns to the
-     default 275px. Repeat after a minimum-width drag and on a squeezed window
+     default 264px. Repeat after a minimum-width drag and on a squeezed window
      where the live cap is the binding bound.
 - **Expected**: The handle is discoverable on direct hover/focus without a
   full-height white/accent rail when the sidebar body is hovered, has no native

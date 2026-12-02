@@ -47,7 +47,7 @@ let sidebarRevision = 0;
 let latestSidebar: SidebarPreferences | undefined;
 export const SIDEBAR_WIDTH_KEY = "pi.desktop.sidebarWidth";
 export const SIDEBAR_WIDTH_MIN = 240;
-export const SIDEBAR_WIDTH_DEFAULT = 275;
+export const SIDEBAR_WIDTH_DEFAULT = 264;
 export const SIDEBAR_WIDTH_MAX = 520;
 
 export function clampSidebarWidth(value: number, max = SIDEBAR_WIDTH_MAX): number {

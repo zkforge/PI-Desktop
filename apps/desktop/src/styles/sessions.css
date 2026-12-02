@@ -320,14 +320,14 @@
 */
 .thread-item-status {
   display: inline-flex;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   color: var(--ds-text-muted);
   position: absolute;
-  left: 3px;
+  left: 10px;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
@@ -469,8 +469,8 @@
 
 .thread-item-more {
   display: inline-flex;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-2xs);
@@ -485,7 +485,7 @@
 .thread-item:focus-within .thread-item-more,
 .sidebar-session-group-header:hover .thread-item-more,
 .sidebar-session-group-header:focus-within .thread-item-more,
-.thread-item.active .thread-item-more:hover,
+.thread-item.active .thread-item-more,
 .thread-item-more[aria-expanded="true"] {
   opacity: 1;
   pointer-events: auto;
@@ -743,9 +743,9 @@
 .sidebar-list-label {
   color: var(--ds-text-muted);
   font-size: var(--text-sm); /* section labels less micro */
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
 }
 
 /* CJK has no case and wide tracking splits glyphs unnaturally. */
@@ -1165,7 +1165,7 @@
 
 /* A blurred window keeps :hover latched on the row or header under the cursor,
  * so the hover reveals collapse back to their resting, pointer-inert state. */
-.sidebar[data-window-blur="true"] .thread-item:hover .thread-item-more:not([aria-expanded="true"]),
+.sidebar[data-window-blur="true"] .thread-item:hover:not(.active):not(:focus-within) .thread-item-more:not([aria-expanded="true"]),
 .sidebar[data-window-blur="true"] .sidebar-session-group-header:hover .thread-item-more:not([aria-expanded="true"]),
 .sidebar[data-window-blur="true"] .sidebar-session-group-header:hover .sidebar-session-group-add {
   opacity: 0;

@@ -2,7 +2,8 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { TooltipButton } from "../../components/ui";
-import { IconNewSession, IconSidebar } from "../../components/icons";
+import { IconSidebar } from "../../components/icons";
+import { SidebarNavIcon } from "../../components/sidebar/NavIcon";
 
 export class ErrorBoundary extends Component<
   { children: ReactNode },
@@ -57,7 +58,7 @@ export function CollapsedTitlebarActions({
         data-nav="toggle-sidebar"
         onClick={onToggleSidebar}
       >
-        <IconSidebar size={15} />
+        <IconSidebar size={16} />
       </TooltipButton>
       <TooltipButton
         className="title-nav-btn"
@@ -66,7 +67,7 @@ export function CollapsedTitlebarActions({
         data-nav="new-task"
         onClick={onNewTask}
       >
-        <IconNewSession size={15} />
+        <SidebarNavIcon kind="new" />
       </TooltipButton>
     </div>
   );

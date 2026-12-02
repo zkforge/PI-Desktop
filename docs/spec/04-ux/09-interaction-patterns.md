@@ -1483,7 +1483,7 @@ Work-panel and application-window resizing are implemented in MVP:
   Native pointer clicks must operate the controls and dragging empty header
   space must move the window; DOM/CDP clicks alone do not establish native hit testing.
 
-The expanded sidebar is user-resizable from 240px to 520px (default 275px) via
+The expanded sidebar is user-resizable from 240px to 520px (default 264px) via
 the right-edge handle. Pointer motion below 160px collapses the sidebar and
 keeps the preferred expanded width. Keyboard Arrow/Home/End resize without collapsing.
 Double-clicking the handle restores the 275px default inside the live budget.
