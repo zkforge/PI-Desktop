@@ -25,8 +25,42 @@ is not provided by this style repair. See
 The built-in renderer uses the CCD-derived palette, Geist typography, height-based
 corners and restrained elevation recorded in [ADR 0347](../../adr/0347-ccd-visual-foundation.md).
 Semantic token names and the Appearance font override stay stable. The foundation
-now includes the window shell and sidebar geometry below. Composer, conversation
-header, transcript and right-panel layout changes remain separate work.
+includes the window shell, sidebar, composer, conversation header and transcript.
+Right-panel layout remains separate work.
+
+### Conversation header and transcript
+
+The header is a borderless 46px canvas band. A quiet project chip precedes the
+14px title and 16px chevron; its menu enters the existing inline rename editor.
+Existing header actions use bare 28px seats, 16px glyphs and 2px gaps.
+No conversation tabs, feedback or share actions are added.
+
+The transcript shares the 770px composer envelope with a 16px text inset.
+User bubbles use opaque track fill, 12px corners, 10px/14px padding and an 80%
+width cap. Assistant prose uses 14px/20px with 10px paragraph gaps and
+19/16/15px semibold headings (8px above, 6px below). Inline code uses 0.95em,
+4px corners and the inline-code fill, border and ink tokens. Links keep soft
+solid underlines. Quotes use a 4px border rail and secondary ink; tables use
+6px bordered cards and the table-head separator token.
+
+Fenced code uses a 6px bordered card, 13px monospace and 6px/16px padding.
+The transcript hides the language band and pins a bare 24px copy control to
+the top right, revealed by hover or focus; other Markdown surfaces retain their
+own chrome. Process disclosures use quiet 14px/20px rows and trailing rotating
+triangles. Existing summaries, states and disclosure ownership remain intact.
+Reply actions retain their visibility rules with 24px seats, 16px glyphs and
+2px gaps; the timestamp follows in muted 12px tabular numerals. Existing running
+artwork occupies a 24px `turn-working-mark` seat. Table controls occupy no layout row: bare 24px
+buttons sit 4px inside the top-right corner and reveal on hover or focus-within.
+Quotes have no vertical padding, 12px left padding, 10px block margins and no
+outer child margins. The project chip does not shrink (160px maximum); the
+session title shrinks first. Reply actions, timestamp and quiet 12px tabular
+metadata share one 24px row. Metadata has no pill paint or border; middle dots
+separate items and the usage composition graphic is a muted 2px line. Changed-file summaries use
+8px bordered cards and 40px rows with code glyphs, diff-token counts and a
+trailing chevron. The existing Review action remains; no Undo is added.
+Jump-to-latest uses a 22px seat and micro shadow. Scroll fades occupy 24px at
+each reading edge, retaining the measured composer reserve and scroll anchoring.
 
 ## 2. Non-goals
 

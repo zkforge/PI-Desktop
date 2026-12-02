@@ -449,35 +449,22 @@
   color: var(--ds-info);
 }
 
-.run-activity-indicator[data-phase="waiting-model"]
-  .working-indicator-mark > span,
-.run-activity-indicator[data-phase="starting"]
-  .working-indicator-mark > span,
-.run-activity-indicator[data-phase="preparing"]
-  .working-indicator-mark > span,
-.run-activity-indicator[data-phase="compacting"]
-  .working-indicator-mark > span {
-  background: var(--ds-info);
-}
-
 .run-activity-indicator[data-phase="retrying"],
 .run-activity-indicator[data-phase="recovering"] {
   color: var(--ds-warning);
 }
 
-.run-activity-indicator[data-phase="retrying"] .working-indicator-mark > span,
-.run-activity-indicator[data-phase="recovering"]
-  .working-indicator-mark > span {
-  background: var(--ds-warning);
+.run-activity-indicator[data-phase="retrying"] .working-indicator-mark,
+.run-activity-indicator[data-phase="recovering"] .working-indicator-mark {
+  color: var(--ds-warning);
 }
 
 .run-activity-indicator[data-phase="waiting-subagents"] {
   color: var(--ds-purple);
 }
 
-.run-activity-indicator[data-phase="waiting-subagents"]
-  .working-indicator-mark > span {
-  background: var(--ds-purple);
+.run-activity-indicator[data-phase="waiting-subagents"] .working-indicator-mark {
+  color: var(--ds-purple);
 }
 
 .run-activity-indicator {
@@ -605,31 +592,22 @@
   }
 }
 
+/* The coral pixel asterisk breathes while a turn runs; phases recolour it. */
 .working-indicator-mark {
   display: inline-flex;
-  width: 18px;
-  height: 8px;
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  color: var(--companion-coral);
 }
 
-.working-indicator-mark > span {
-  width: 4px;
-  height: 4px;
-  flex: 0 0 auto;
-  border-radius: var(--radius-round);
-  background: var(--ds-text-secondary);
-  opacity: 0.35;
-  animation: working-indicator-dot 1s var(--motion-ease-standard) infinite;
-}
-
-.working-indicator-mark > span:nth-child(2) {
-  animation-delay: 120ms;
-}
-
-.working-indicator-mark > span:nth-child(3) {
-  animation-delay: 240ms;
+.working-indicator-mark > svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  animation: working-indicator-breathe 1.6s var(--motion-ease-standard) infinite;
 }
 
 .working-indicator-label {
@@ -656,20 +634,19 @@
     both;
 }
 
-.planning-state-indicator .working-indicator-mark > span {
-  background: var(--ds-purple);
+.planning-state-indicator .working-indicator-mark {
+  color: var(--ds-purple);
 }
 
-@keyframes working-indicator-dot {
+@keyframes working-indicator-breathe {
   0%,
-  60%,
   100% {
-    opacity: 0.35;
-    transform: scale(0.8);
+    opacity: 0.7;
+    transform: rotate(0deg) scale(0.85);
   }
-  30% {
+  50% {
     opacity: 1;
-    transform: scale(1);
+    transform: rotate(45deg) scale(1);
   }
 }
 
@@ -773,7 +750,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .working-indicator-mark > span,
+  .working-indicator-mark > svg,
   .planning-state-indicator {
     animation: none;
   }
@@ -3781,7 +3758,7 @@
 }
 
 /*
- * The top-level fold is a hairline row, not a hover chip. Status, duration,
+ * The top-level fold is a quiet borderless row. Status, duration,
  * tool count and the caret form one left-aligned run, so the disclosure
  * indicator trails the metadata instead of being pushed to the far edge of the
  * band. Hover only strengthens the ink; no background fill is involved.
@@ -3789,7 +3766,7 @@
 .turn-process > .tool-activity-header {
   margin: 0;
   border-radius: 0;
-  border-bottom: 1px solid var(--ds-border-subtle);
+  border-bottom: 0;
   padding: 4px 0 8px;
 }
 

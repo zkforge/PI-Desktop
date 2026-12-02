@@ -669,7 +669,7 @@
   .backend-banner.warn .backend-dot {
     animation: none;
   }
-  .working-indicator-mark > span,
+  .working-indicator-mark > svg,
   .activity-marker {
     animation: none;
     opacity: 0.7;

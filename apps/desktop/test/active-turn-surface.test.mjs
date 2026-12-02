@@ -20,7 +20,7 @@ test("active turns show immediate and phase-specific feedback without a progress
   assert.match(transcript, /function WorkingIndicator\(/);
   assert.match(transcript, /data-testid="working-indicator"/);
   assert.match(transcript, /role="status"/);
-  assert.match(transcript, /className="working-indicator-mark" aria-hidden="true"/);
+  assert.match(transcript, /<WorkingMark \/>/);
   assert.match(transcript, /className="working-indicator-label"/);
   assert.match(transcript, /function RunActivityIndicator\(/);
   assert.match(transcript, /data-testid="run-activity-indicator"/);
@@ -53,7 +53,7 @@ test("active turns show immediate and phase-specific feedback without a progress
   );
   const planningBlock =
     transcript.match(/function PlanningIndicator\([\s\S]*?\n\}/)?.[0] ?? "";
-  assert.match(planningBlock, /working-indicator-mark/);
+  assert.match(planningBlock, /<WorkingMark \/>/);
   assert.doesNotMatch(planningBlock, /IconListChecks|IconTarget/);
   assert.match(messagesStyles, /\.planning-state-indicator\s*\{/);
   assert.match(
@@ -62,7 +62,7 @@ test("active turns show immediate and phase-specific feedback without a progress
   );
   assert.match(
     messagesStyles,
-    /\.planning-state-indicator \.working-indicator-mark > span\s*\{[\s\S]*?background:\s*var\(--ds-purple\)/,
+    /\.planning-state-indicator \.working-indicator-mark\s*\{[\s\S]*?color:\s*var\(--ds-purple\)/,
   );
   assert.doesNotMatch(transcript, /AgentProgressTimeline|agent-progress/);
   assert.match(transcript, /<PermissionCard/);
@@ -133,7 +133,7 @@ test("active turns show immediate and phase-specific feedback without a progress
   assert.match(popoverRule, /visibility 0s linear calc\(var\(--motion-duration-fast\) \+ 240ms\);/);
   assert.doesNotMatch(retryRevealRule, /pointer-events: none;/);
   assert.match(messagesStyles, /\.run-activity-indicator\[data-phase="waiting-subagents"\]/);
-  assert.match(messagesStyles, /\.working-indicator-mark > span\s*\{[\s\S]*?animation:\s*working-indicator-dot\s+1s/);
+  assert.match(messagesStyles, /\.working-indicator-mark > svg\s*\{[\s\S]*?animation:\s*working-indicator-breathe\s+1\.6s/);
   assert.doesNotMatch(proseStyles, /\.working-indicator\s*\{|\.shimmer-text\s*\{/);
   assert.doesNotMatch(messagesStyles, /\.shimmer-text\s*\{|animation:\s*shimmer\b/);
   // The live marker is a real flex sibling of the label, so the header's

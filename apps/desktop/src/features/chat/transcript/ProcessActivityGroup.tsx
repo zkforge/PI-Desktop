@@ -7,7 +7,7 @@ import {
   activityOpsText,
 } from "../../../lib/activity-group-label";
 import { cachedActivitySummary } from "../../../lib/transcript-activity-summary";
-import { IconChevronRight, IconSparkles } from "../../../components/icons";
+import { IconSparkles } from "../../../components/icons";
 import { DisclosureCollapseRail } from "./shared";
 import { DisclosureScope, type useAutomaticDisclosure } from "./disclosure";
 
@@ -67,7 +67,7 @@ export function ProcessActivityGroup({
             </>
           ) : null}
           {active ? <span className="tool-activity-count">{t("chat.running")}</span> : null}
-          <span className="tool-activity-caret" aria-hidden><IconChevronRight size={12} /></span>
+          <span className="tool-activity-caret" aria-hidden>▸</span>
         </button>
       ) : null}
       <div

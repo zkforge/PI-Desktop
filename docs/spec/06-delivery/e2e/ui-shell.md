@@ -3,6 +3,15 @@
 > Part of the [E2E test plan](../04-e2e-test-plan.md). Visual shell scenarios (US-UI), sidebar, settings, task dock, and work panel.
 > Scenario template, gates, and traceability live in the plan.
 
+## Conversation header presentation
+
+The conversation header is a borderless 46px canvas band. Verify the quiet
+project chip, truncating title with chevron, 28px action seats and tooltips.
+The title menu enters the existing rename editor; remote/scheduled titles stay
+read-only. No view tabs or additional header actions are present. Keyboard
+focus and the native drag region remain usable. Automated coverage:
+`topbar-title-inline-rename.test.mjs` and `transcript-ccd-user-path.test.mjs`.
+
 ## E2E-SESSION-CONTEXT — Inspect the active conversation from one card
 
 - Enter an isolated local conversation. Hold one source: no partial card, then

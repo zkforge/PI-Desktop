@@ -1,9 +1,9 @@
 import { memo, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { UiMessage } from "@pi-desktop/shared";
-import { IconChevronDown, IconChevronRight } from "../../../components/icons";
+import { IconCode, IconChevronDown, IconChevronRight } from "../../../components/icons";
 import { Button, cx } from "../../../components/ui";
-import { ReviewFileIcon } from "../../../components/ReviewFileIcon";
+
 import { reviewFilePathLabel } from "../../../lib/review-history";
 import { requestReviewFocus } from "../../../lib/review-focus-request";
 import {
@@ -113,9 +113,10 @@ export const TurnChangesCard = memo(function TurnChangesCard({
                   title={label}
                   onClick={() => openReview(file.snapshotIds, true)}
                 >
-                  <ReviewFileIcon path={file.path} />
+                  <IconCode size={16} aria-hidden />
                   <span className="turn-changes-path" data-outside-path={reviewFilePathLabel(file.path) !== file.path || undefined}>{reviewFilePathLabel(file.path)}</span>
                   <Counts additions={file.additions} deletions={file.deletions} />
+                  <IconChevronRight size={16} aria-hidden />
                 </button>
               </li>
             );

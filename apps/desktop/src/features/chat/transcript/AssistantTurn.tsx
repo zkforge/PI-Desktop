@@ -295,6 +295,7 @@ export const AssistantTurn = memo(function AssistantTurn({
         {/* Mounted with the reply slots, so a streaming turn never grows it;
             plugin entry extras stay beneath it. */}
         {slotReply ? <TurnChangesCard tools={tools} /> : null}
+        {(!isActive && metaMessage) || (complete && actionMessage) ? (<div className="reply-footer">
         {!isActive && metaMessage ? (
           <MessageMeta
             modelId={modelId}
@@ -329,6 +330,7 @@ export const AssistantTurn = memo(function AssistantTurn({
             <ActionSlotSide slot="assistantAction" side="right" message={slotReply} />
           </div>
         ) : null}
+        </div>) : null}
         {slotReply ? <EntryExtraStack message={slotReply} /> : null}
       </div>
     </div>

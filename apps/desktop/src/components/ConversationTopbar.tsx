@@ -27,6 +27,7 @@ import {
   IconSearch,
 } from "./icons";
 import { TooltipButton } from "./ui";
+import { ConversationTitleMenu } from "./ConversationTitleMenu";
 import { ConversationProjectMenu } from "./ConversationProjectMenu";
 import { SessionContextToggle } from "../features/chat/context/SessionContextCard";
 
@@ -303,14 +304,7 @@ export function ConversationTopbar({
           ) : (
             <h1 className="ct-title">
               {canRename ? (
-                <button
-                  type="button"
-                  className="ct-title-trigger"
-                  aria-label={t("session.renameAction", { title: fullTaskTitle })}
-                  onClick={beginRename}
-                >
-                  {fullTaskTitle}
-                </button>
+                <ConversationTitleMenu key={activeSessionId} title={fullTaskTitle} onRename={beginRename} />
               ) : (
                 fullTaskTitle
               )}

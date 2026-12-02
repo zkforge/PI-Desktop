@@ -19,11 +19,11 @@ const shikiSource = await readFile(
 
 test("chat prose keeps a refined hierarchy and quieter chrome", () => {
   assert.match(stylesSource, /\.prose-chat\s*\{/);
-  assert.match(stylesSource, /\.prose-chat h1\s*\{[\s\S]*?font-size:\s*var\(--text-xl\)/);
-  assert.match(stylesSource, /\.prose-chat h2\s*\{[\s\S]*?font-size:\s*var\(--text-lg-plus\)/);
-  // D297: a blockquote is a soft tile, not a rail; no prose block draws a stroke.
+  assert.match(stylesSource, /\.thread-content \.prose-chat h1\s*\{[^}]*font-size:\s*var\(--transcript-heading-size\)/);
+  assert.match(stylesSource, /\.thread-content \.prose-chat h2\s*\{[^}]*font-size:\s*var\(--text-lg\)/);
+  // Transcript quotes use a rail; panel Markdown keeps its existing tile.
   assert.match(stylesSource, /\.prose-chat blockquote\s*\{[^}]*background:\s*var\(--ds-tile\)/);
-  assert.doesNotMatch(stylesSource, /\.prose-chat blockquote\s*\{[^}]*border-left/);
+  assert.match(stylesSource, /\.thread-content \.prose-chat blockquote\s*\{[^}]*border-left: 4px solid var\(--ds-border-default\)/);
   assert.match(stylesSource, /\.prose-chat hr\s*\{[^}]*height:\s*0/);
   assert.match(stylesSource, /\.prose-chat code\s*\{/);
   // The table shell and header have separate outline roles.

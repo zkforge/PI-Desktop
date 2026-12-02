@@ -12,7 +12,6 @@ import {
   turnProcessTiming,
 } from "../../../lib/turn-process";
 import {
-  IconChevronRight,
   IconCircleAlert,
   IconSparkles,
 } from "../../../components/icons";
@@ -170,7 +169,7 @@ export function TurnProcess({
             <span className="tool-activity-count">{t("chat.processTools", { count: toolCount })}</span>
           </>
         ) : null}
-        <span className="tool-activity-caret" aria-hidden><IconChevronRight size={12} /></span>
+        <span className="tool-activity-caret" aria-hidden>▸</span>
       </button>
       <div
         ref={disclosure.bodyRef}

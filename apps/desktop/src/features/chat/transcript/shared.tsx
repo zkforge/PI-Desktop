@@ -763,7 +763,7 @@ export const ThinkingRow = memo(function ThinkingRow({
           />
         </span>
         <span className="tool-row-caret" aria-hidden>
-          <IconChevronRight size={12} />
+          ▸
         </span>
       </button>
       {open ? (

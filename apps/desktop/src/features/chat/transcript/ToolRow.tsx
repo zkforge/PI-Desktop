@@ -54,7 +54,6 @@ import {
   IconArrowDown,
   IconBot,
   IconCheck,
-  IconChevronRight,
   IconCircleAlert,
   IconStop,
 } from "../../../components/icons";
@@ -321,7 +320,7 @@ function HostToolRow({
         : run === "denied" || (!run && status === "denied")
           ? "is-denied"
           : "is-done";
-  const caret = hasDetails ? <IconChevronRight size={12} /> : null;
+  const caret = hasDetails ? "▸" : null;
 
   return (
     <div

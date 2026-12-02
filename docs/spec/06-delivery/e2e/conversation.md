@@ -1,5 +1,23 @@
 # E2E Scenarios: Conversation and Sessions
 
+## E2E-CCD-TRANSCRIPT — Conversation presentation and preserved controls
+
+- **Steps**: Open a local conversation, activate its title and select Rename.
+  Expand and collapse a process row. Read prose, a one-line fence and a changed
+  file summary in both themes; focus Copy and inspect running progress.
+- **Expected**: No tab strip; the existing editor opens. Disclosure triangles
+  trail the text and `aria-expanded` follows the visible body. Code has no
+  language band and its copy control is pinned top-right. Table controls also
+  overlay the card at a 4px inset, reveal on keyboard focus, and occupy no
+  separate row. A one-line quote is 20px high with no vertical padding.
+  The project chip stays readable while the title shrinks; reply metadata and
+  actions share a 24px row without filled pills. Diff counts follow
+  the added/removed tokens. Original running artwork occupies a 24px seat.
+  Prose, bubble, table, file-row and scroll-edge geometry follow the design system.
+- **Coverage**: `apps/desktop/test/transcript-ccd-user-path.test.mjs` exercises
+  the production React components in isolated host Chromium. Transcript and
+  theme-surfaces Electron suites cover integration.
+
 ## E2E-SUBAGENT-styles
 
 Start two delegates in a local session with the default **Topology** style.
@@ -4679,7 +4697,7 @@ command, a delegate, and an explicit Stop. Accepted input is delivered once.
   live, omits the duration when none was recorded, and never repeats the current
   command. Confirm the top-level header shows exactly status, recorded duration
   and direct tool/search count; its caret sits immediately after the tool count;
-  a hairline underlines the row; hovering changes only the text colour with no
+  the row has no border; hovering changes only the text colour with no
   background fill; and a failed turn does not add an issue count. Review the
   nested path, including independent group/item toggles, a
   singleton segment, literal-final-item leaf selection, failure/denial/recovery,
@@ -4721,7 +4739,7 @@ command, a delegate, and an explicit Stop. Accepted input is delivered once.
   compaction and recovery while those stages are live, omits a duration the
   transcript did not record, and never repeats the current command. It carries
   only status, duration and direct tool/search count, with the caret immediately
-  after the tool count, a hairline under the row, text-colour-only hover, and no
+  after the tool count, a borderless row, text-colour-only hover, and no
   issue count. Nested group headers and run rows share the turn header's left
   edge. When `Show thinking` is off, no completed reasoning row renders, and only
   the live whole-run TextShimmer `Thinking` indicator remains while reasoning
@@ -4757,7 +4775,7 @@ command, a delegate, and an explicit Stop. Accepted input is delivered once.
   the renderer's mode wiring, Thinking defaults and TextShimmer,
   `apps/desktop/test/turn-process-header.test.mjs` covers the top-level header's
   status/duration/tool-count composition and the absence of issue counts,
-  `apps/desktop/test/turn-process-header-style.test.mjs` covers its hairline and
+  `apps/desktop/test/turn-process-header-style.test.mjs` covers its borderless row and
   text-only hover,
   `apps/desktop/test/transcript-display-mode-settings.test.mjs` covers the
   Settings row and search indexing, and

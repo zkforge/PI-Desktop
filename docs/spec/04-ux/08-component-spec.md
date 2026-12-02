@@ -328,12 +328,13 @@ task title, and window actions only. The crumb resolves from the active
 session's project — a remote session's workspace label, a local session's
 project path and naming preference — and is omitted for a temporary chat with
 no project. Before the first prompt there is no session yet, so the active
-workspace names the draft. The title follows the crumb after a `/` separator.
+workspace names the draft. The title follows the quiet project chip without a separator.
 Its full text remains in the native tooltip as `Project · Task title`. The
 Composer owns the Agent/Plan/Goal control and the combined model × reasoning
 selection (§11).
 
-The local task title is a rename trigger. Activating it swaps the heading for a
+The local task title and 16px chevron open a menu containing the existing rename
+action. Selecting that action swaps the heading for a
 boxless inline editor seeded with the stored title; Enter or blur commits the
 trimmed value through the existing session-rename path, Escape cancels, and an
 in-flight IME composition owns both keys. Empty and unchanged drafts are
@@ -346,7 +347,7 @@ titles are host-owned. The editor closes if the active session changes.
   the old 44px)
 - Background: bg-primary for the conversation bar and every route-owned
   frameless drag band
-- Border: border-subtle bottom on every route-owned titlebar surface
+- Border: none; the conversation band is continuous with the canvas
 - The 46px frameless band uses `-webkit-app-region: drag` with `no-drag` on
   interactive controls. macOS reserves the left 88px for traffic lights when
   the sidebar is collapsed. Windows/Linux reserve the right 120px for native
@@ -416,7 +417,7 @@ titles are host-owned. The editor closes if the active session changes.
 | Element | Default | Running | Error | No workspace |
 |---|---|---|---|---|
 | Project crumb | folder glyph + session project name, quiet text scale | same | same | omitted for a temporary chat |
-| Task title | session title (or untitled); local tasks are an inline rename trigger with ellipsis only on overflow; remote/scheduled titles are plain text | same | same | same |
+| Task title | session title (or untitled); local tasks open the rename menu with ellipsis only on overflow; remote/scheduled titles are plain text | same | same | same |
 | Task title editor | boxless input, focused and selected, capped at the shared title limit | same | toast on failed save; the previous title remains | same |
 | New task / Search | icon buttons | same | same | same |
 | Composer stop control | hidden | visible only when the running composer draft is empty | hidden | hidden |
@@ -425,7 +426,8 @@ titles are host-owned. The editor closes if the active session changes.
 
 - Every control is keyboard-reachable with Tab
 - The title rename trigger is a real button whose accessible name is
-  `Rename task {{title}}`; the inline editor is labelled with the task-name
+  `Rename task {{title}}`, `aria-haspopup="menu"` and `aria-expanded`; the menu
+  enters the existing inline editor, which is labelled with the task-name
   label. Enter commits, Escape cancels, blur commits, and IME composition
   suppresses both keys.
 - Composer stop control has `aria-label="Stop generating"`
@@ -1054,7 +1056,7 @@ name themselves; a live reasoning step reads `Thinking`, and momentary stages re
 as plain running. Elapsed time is omitted when the transcript recorded no timing
 rather than shown as zero. Issue counts are not repeated at this level: a failed
 turn is already named by its status. The header is a full-width row separated by
-a 1px hairline; status, duration, tool count and the disclosure caret form one
+no border; status, duration, tool count and the trailing disclosure triangle form one
 left-aligned run, so the caret trails the metadata. Hovering strengthens the text
 colour only and never paints a background. The disclosure and its group headers
 share one left edge; a nested activity group keeps the released v0.20.1 hierarchy
@@ -1096,6 +1098,9 @@ turns `Show thinking` on. Permission, question, plan/goal approval and other
 pending action cards remain reachable outside a hidden process. See
 [ADR turn-process-and-thinking-display](../../adr/turn-process-and-thinking-display.md).
 
+The header and transcript geometry, typography, code controls and running seat
+follow [the design system](07-ui-design-system.md#conversation-header-and-transcript).
+
 ### 4.4 States
 
 | State | Behavior |
@@ -1108,7 +1113,7 @@ pending action cards remain reachable outside a hidden process. See
 | Turn start (send / retry / regenerate) | Re-pins and positions the latest content before paint, even if the user had scrolled up; the later persisted user-message event does not flash the transcript at its top, and the composer collapse / indicator layout clamps during the send never release follow mode |
 | Idle (after stream) | Auto-scroll unlocked; user can scroll freely. A completed turn the user was following ends with its prompt at the top of the viewport and jump-to-latest shown, unless the prompt was already in view (D676) |
 | Message-scoped review snapshot | Each successful workspace Write/Edit renders as one tool-level review row (`ReviewChangeCard`) carrying that message's added/modified/deleted status and explicit addition/deletion totals. The row itself is the file header — Git-style status letter (`A`/`M`/`D`), path, addition/deletion counts, disclosure caret — with no separate generic tool row above it, so the file header appears exactly once. It keeps the tool-row rhythm with no card border, status rail, icon plate, or status pill; hover fill is the only row chrome, and a rolled-back change is struck through. Its hunks sit in the diff body directly beneath that header behind the row's expandable disclosure: every review row (inline and in the Review tab) is collapsed by default, and the user expands it on demand. The diff body's action row keeps hash-guarded rollback and adds Copy for the hunks. The card remains after a Git commit, never becomes a bottom/global entry, and does not leak into another session's transcript. |
-| Per-turn changed files | A completed reply (same mount condition as the reply plugin slots, so never while streaming and never after a failed turn) whose turn recorded at least one workspace review change shows one read-only `TurnChangesCard` below its answer and above `entryExtra` blocks (D674). It is built only from that turn's message-owned review records: one row per path in first-touched order, counts summed across edits, status `D` when the turn ends by deleting the file, else `A` if any edit created it, else `M`; a file whose every edit was rolled back stays listed, struck through, with the state in its accessible name. The card starts collapsed: its full-width header remains visible with a disclosure chevron, `Changes this turn`, the file count, and the summed `+`/`−`. Clicking the header or activating it with Enter/Space toggles the file list and its Review link without opening Review; `aria-expanded` and `aria-controls` expose the state, and hidden details are not keyboard-focusable. Each turn retains its own explicit choice through the existing session-scoped transcript disclosure mechanism and uses the shared scroll anchor. When expanded, up to four files use relaxed 25px rows; more switch to dense 21px rows and add the directory count; rows past 12 fold into `+N more` plus a link that opens Review. The card is one `--ds-tile` surface with no border or rules. Clicking a row opens the originating session's Review tab, scrolls to that file's first recorded change, and expands its changes there — the card has no diff body or rollback of its own. A turn without workspace writes renders nothing. |
+| Per-turn changed files | A completed reply (same mount condition as the reply plugin slots, so never while streaming and never after a failed turn) whose turn recorded at least one workspace review change shows one read-only `TurnChangesCard` below its answer and above `entryExtra` blocks (D674). It is built only from that turn's message-owned review records: one row per path in first-touched order, counts summed across edits, status `D` when the turn ends by deleting the file, else `A` if any edit created it, else `M`; a file whose every edit was rolled back stays listed, struck through, with the state in its accessible name. The card starts collapsed: its full-width header remains visible with a disclosure chevron, `Changes this turn`, the file count, and the summed `+`/`−`. Clicking the header or activating it with Enter/Space toggles the file list and its Review link without opening Review; `aria-expanded` and `aria-controls` expose the state, and hidden details are not keyboard-focusable. Each turn retains its own explicit choice through the existing session-scoped transcript disclosure mechanism and uses the shared scroll anchor. When expanded, files use 40px rows with 16px code glyphs and trailing chevrons; more than four files add the directory count; rows past 12 fold into `+N more` plus a link that opens Review. The card has an 8px radius and a 1px token border; row hover uses the shared hover fill. Clicking a row opens the originating session's Review tab, scrolls to that file's first recorded change, and expands its changes there — the card has no diff body or rollback of its own. A turn without workspace writes renders nothing. |
 
 Focusing a file from the per-turn summary scrolls within the Review list.
 The window chrome and conversation viewport stay in place.

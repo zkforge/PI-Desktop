@@ -4,8 +4,9 @@
   provider/model groups, and the composer plus menu.
 */
 
-/* Keep the dark composer's elevated surface theme hook. */
-:root[data-theme="dark"] .composer-shell {
+/* Keep the dark composer's elevated surface theme hook. The painted surface
+   is the input card (the shell is a transparent column since the CCD layout). */
+:root[data-theme="dark"] .composer-input-wrap {
   background: var(--ds-bg-elevated-primary);
 }
 

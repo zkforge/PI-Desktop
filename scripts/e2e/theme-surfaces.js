@@ -96,7 +96,7 @@ const surfaces = {
   search: [".settings-search", "--ds-settings-field-bg"],
   active: [".settings-nav-item.active", "--ds-settings-nav-active"],
   knob: [".settings-toggle-thumb", "--ds-switch-knob-on"],
-  composer: [".composer-shell", "--ds-bg-elevated-primary"],
+  composer: [".composer-shell > .composer-input-wrap", "--ds-bg-elevated-primary"],
   pluginSearch: [".plugins-search", "--ds-field-inset-bg"],
   capabilitySearch: [".agent-capability-search-wrap", "--ds-field-inset-bg"],
   scrim: [".overlay", "--ds-scrim"],
@@ -263,7 +263,7 @@ globalThis.themeDockMaskProbe = async (theme, custom) => {
     await settle();
     const style = getComputedStyle(scroller);
     const image = style.maskImage !== "none" ? style.maskImage : style.webkitMaskImage;
-    // Stop positions are authored as `calc(100% - <height>px - 16px)`; read how
+    // Stop positions are authored as `calc(100% - <height>px - 24px)`; read how
     // far each one sits above the scrollport's bottom edge.
     const offsets = [...image.matchAll(/calc\(100%((?:\s*[+-]\s*[\d.]+px)+)\)/g)].map((match) =>
       -[...match[1].matchAll(/([+-])\s*([\d.]+)px/g)].reduce(
@@ -273,7 +273,8 @@ globalThis.themeDockMaskProbe = async (theme, custom) => {
     );
     masks.push({ height, image, offsets });
     if (offsets.length !== 2) failures.push(`transcript mask is not a two-stop fade at ${height}px: ${image}`);
-    else if (String(offsets) !== String([height + 16, height - 2]))
+    // CCD transcript edge: a 24px fade that ends at the composer's top edge.
+    else if (String(offsets) !== String([height + 24, height]))
       failures.push(`transcript mask ignores --composer-dock-height at ${height}px: ${offsets}`);
   }
   if (previous) root.style.setProperty("--composer-dock-height", previous);

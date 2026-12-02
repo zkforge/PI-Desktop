@@ -65,7 +65,7 @@ test("an editable session renders the title as a real rename trigger", async () 
 
     assert.match(
       html,
-      /<h1 class="ct-title"><button type="button" class="ct-title-trigger" aria-label="Rename task Draft reference check">Draft reference check<\/button><\/h1>/,
+      /class="[^"]*ct-title-trigger"[^>]*aria-label="Rename task Draft reference check"[^>]*aria-haspopup="menu"[^>]*><span>Draft reference check<\/span><svg/,
     );
     assert.ok(!html.includes("ct-title-input"), "the editor only appears after a click");
     assert.ok(html.includes('title="Project · Draft reference check"'));
@@ -106,7 +106,7 @@ test("inline rename wires the edit lifecycle through the store", async () => {
   const source = await read("../src/components/ConversationTopbar.tsx");
 
   // Entry: a labelled button replaces the h1 with a focused, selected editor.
-  assert.match(source, /aria-label=\{t\("session\.renameAction", \{ title: fullTaskTitle \}\)\}/);
+  assert.match(source, /<ConversationTitleMenu key=\{activeSessionId\} title=\{fullTaskTitle\} onRename=\{beginRename\}/);
   assert.match(source, /aria-label=\{t\("session\.renameLabel"\)\}/);
   assert.match(
     source,
@@ -131,7 +131,7 @@ test("inline rename wires the edit lifecycle through the store", async () => {
 
   // The editor only exists for an editable session and cannot outlive it.
   assert.match(source, /activeSession && !isRemoteSession\(activeSession\) && !activeSession\.scheduledRun/);
-  assert.match(source, /canRename \? \([\s\S]*?className="ct-title-trigger"/);
+  assert.match(source, /canRename \? \([\s\S]*?<ConversationTitleMenu/);
   assert.match(source, /useEffect\(\(\) => \{\s*setEditingId\(null\);\s*\}, \[activeSessionId\]\)/);
   assert.match(source, /title=\{editing \? undefined : breadcrumbTitle\}/);
 
