@@ -1,8 +1,9 @@
 import { useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SessionSummary } from "@pi-desktop/shared";
-import { IconDiff, IconListChecks, IconPlug } from "../../../components/icons";
-import { Panel, TooltipButton } from "../../../components/ui";
+import { IconDiff, IconListChecks, IconPlug, IconFolder, IconMonitor, IconBranch, IconLayers } from "../../../components/icons";
+import { OverviewCard } from "../../../components/workpanel/overview/OverviewCard";
+import { TooltipButton } from "../../../components/ui";
 import { useTranscriptView } from "../../../hooks/use-transcript-view";
 import { reviewFilePathLabel } from "../../../lib/review-history";
 import { requestReviewFocus } from "../../../lib/review-focus-request";
@@ -72,7 +73,7 @@ export function SessionContextCard({ session }: { session: SessionSummary }) {
       useAppStore.getState().showToast(t("chat.contextCard.actionFailed"), { variant: "error" });
     } finally { if (current()) repaintActions(); }
   };
-  if (!ready) return null;
+
 
   const changes: Group | undefined = files?.files.length ? {
     id: "changes", title: t("chat.contextCard.changes"), icon: <IconDiff size={14} />,
@@ -101,18 +102,24 @@ export function SessionContextCard({ session }: { session: SessionSummary }) {
 
   const branch = git?.branch || (git?.head ? t("chat.contextCard.detached") : undefined);
   const empty = !changes && !delegates.length && !contributedGroups.length;
-  return <><section aria-label={t("chat.environmentTitle")}><Panel className="overview-card session-context-card">
-    <h2>{t("chat.environmentTitle")}</h2>
-    <p className="overview-environment-path">{session.projectPath}</p>
-    {session.worktree && <p>{t("worktree.badge.title", { branch: session.worktree.branch })}</p>}
-    {branch && <p>{t("chat.contextCard.branch")}: {branch}</p>}
+  const projectName = session.projectPath?.split(/[\\/]/).filter(Boolean).at(-1) ?? session.projectPath;
+  return <><OverviewCard id="environment" title={t("chat.environmentTitle")} className="session-context-card">
+    <div className="overview-environment-rows">
+      {[
+        ...(session.projectPath ? [{ icon: IconMonitor, value: projectName }, { icon: IconFolder, value: session.projectPath }] : []),
+        ...(branch ? [{ icon: IconBranch, value: branch }] : []),
+        { icon: IconLayers, value: session.worktree ? t("worktree.badge.title", { branch: session.worktree.branch }) : t("chat.overviewMainWorktree") },
+      ].map(({ icon: Icon, value }, index) => <div className="overview-environment-row" key={index} title={value}>
+        <Icon size={16} aria-hidden /><span>{value}</span>
+      </div>)}
+    </div>
     {changes && <ContextGroup group={changes} />}
     {delegates.length > 0 && <DelegateGroup delegates={delegates} visible={visible}
       onOpen={item => showPanel(() => useAppStore.getState().openSubagentTab(item.id, item.agent || undefined))} />}
     {contributedGroups.map(group => <ContextGroup key={group.id} group={group} />)}
     {failed && <ContextReadError onRetry={retry} />}
-    {empty && !branch && !failed && <p role="status" className="session-context-note">{t("chat.contextCard.empty")}</p>}
-  </Panel></section>
+    {ready && empty && !branch && !failed && <p role="status" className="session-context-note">{t("chat.contextCard.empty")}</p>}
+  </OverviewCard>
     {list !== null && <ContextGroupDialog group={contributedGroups.find(group => group.id === list)}
       sessionTitle={session.title} onClose={() => setList(null)} />}
   </>;

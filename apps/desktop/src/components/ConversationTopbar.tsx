@@ -1,9 +1,3 @@
-import {
-  KEYBOARD_SHORTCUTS,
-  keybindingDisplayParts,
-  resolveKeybinding,
-  type ShortcutPlatform,
-} from "@pi-desktop/shared";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../stores/app-store";
 import {
@@ -13,8 +7,6 @@ import {
 import {
   IconChevronLeft,
   IconSidebar,
-  IconNewSession,
-  IconSearch,
 } from "./icons";
 import { TooltipButton } from "./ui";
 import { SessionContextToggle } from "../features/chat/context/SessionContextCard";
@@ -22,56 +14,17 @@ import { SessionContextToggle } from "../features/chat/context/SessionContextCar
 export function ConversationTopbar({
   sidebarCollapsed,
   onToggleSidebar,
-  onNewTask,
-  onOpenSearch,
 }: {
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
-  onNewTask: () => void;
-  onOpenSearch: () => void;
 }) {
   const { t } = useTranslation();
   const activeSessionId = useAppStore((s) => s.activeSessionId);
   const sessions = useAppStore((s) => s.sessions);
-  const keybindings = useAppStore((s) => s.settings?.keybindings);
   const navStack = useAppStore((s) => s.navStack);
   const navIndex = useAppStore((s) => s.navIndex);
   const navBack = useAppStore((s) => s.navBack);
   const setPage = useAppStore((s) => s.setPage);
-  const platform = (
-    typeof window === "undefined" ? "darwin" : window.piDesktop?.platform ?? "darwin"
-  ) as ShortcutPlatform;
-  const newTaskShortcut = KEYBOARD_SHORTCUTS.find(
-    (shortcut) => shortcut.id === "newTask",
-  );
-  const searchShortcut = KEYBOARD_SHORTCUTS.find(
-    (shortcut) => shortcut.id === "openSearch",
-  );
-  const newTaskBinding = newTaskShortcut
-    ? resolveKeybinding(newTaskShortcut, keybindings, platform)
-    : null;
-  const searchBinding = searchShortcut
-    ? resolveKeybinding(searchShortcut, keybindings, platform)
-    : null;
-  const newTaskShortcutLabel = keybindingDisplayParts(newTaskBinding, platform).join(
-    platform === "darwin" ? "" : "+",
-  );
-  const searchShortcutLabel = keybindingDisplayParts(searchBinding, platform).join(
-    platform === "darwin" ? "" : "+",
-  );
-  const newTaskTooltip = newTaskShortcutLabel
-    ? t("nav.actionWithShortcut", {
-        action: t("nav.newTask"),
-        shortcut: newTaskShortcutLabel,
-      })
-    : t("nav.newTask");
-  const searchTooltip = searchShortcutLabel
-    ? t("nav.actionWithShortcut", {
-        action: t("nav.search"),
-        shortcut: searchShortcutLabel,
-      })
-    : t("nav.search");
-
   const activeSession = sessions.find((session) => session.id === activeSessionId);
 
   /*
@@ -127,24 +80,6 @@ export function ConversationTopbar({
           </button>
         ) : null}
 
-          <TooltipButton
-            type="button"
-            className="ct-icon-btn"
-            tooltip={newTaskTooltip}
-            ariaLabel={t("nav.newTask")}
-            onClick={onNewTask}
-          >
-            <IconNewSession size={15} />
-          </TooltipButton>
-          <TooltipButton
-            type="button"
-            className="ct-icon-btn"
-            tooltip={searchTooltip}
-            ariaLabel={t("nav.search")}
-            onClick={onOpenSearch}
-          >
-            <IconSearch size={15} />
-          </TooltipButton>
           <SessionContextToggle />
         </div>
       </div>

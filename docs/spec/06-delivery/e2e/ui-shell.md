@@ -9,7 +9,8 @@ The conversation header is a borderless 46px band with right-side actions only.
 Verify no project chip, session title or title menu remains. Rename a local
 session from its sidebar overflow menu, then switch sessions and reopen it.
 Check collapsed-sidebar and scheduled-return actions, 28px seats, tooltips,
-keyboard focus and the native drag region. Existing title-editor assertions
+keyboard focus and the native drag region. New task and Search are absent
+from this header; verify sidebar New task and configured shortcuts still work. Existing title-editor assertions
 must be replaced by sidebar-rename coverage before final validation.
 
 Projects: click the section label to fold/unfold, restart and verify retention.
@@ -1957,6 +1958,15 @@ and failure remain trailing session markers. Reduced motion makes dots static.
 - Open Overview from the header and check Context and Session usage retain
   used/window values, provider/tool aggregates, costs, timing and compaction.
   Resize and scroll: the cards remain ordinary right-panel content.
+- Check elevated outlined cards with 12px radius/inset/gaps, 16px padding,
+  14px text, a 4px blue occupancy track and 10px legend squares in both themes.
+  Provider buckets must not double-count reasoning or tool estimates. Expand
+  the tools disclosure to inspect real per-tool counts; after compaction check
+  the checkpoint estimate replaces the old request buckets.
+- Collapse each card by pointer and keyboard; restart and verify each choice
+  persists independently. Empty sessions retain the three styled cards.
+  Environment rows show stroke icons, single-line ellipses and full tooltips;
+  existing changes, delegate and plugin actions remain usable.
 - Hover the action row and click Retry; the nearest preceding user prompt is
   re-sent.
 

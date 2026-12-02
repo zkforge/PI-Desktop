@@ -546,6 +546,8 @@ export const ko = {
     revisionPrev: "이전 버전",
     revisionNext: "다음 버전",
     revisionPager: "{{current}} / {{total}}",
+    overviewFreeSpace: "여유 공간",
+    overviewMainWorktree: "기본 작업 트리",
     usageContextLabel: "컨텍스트",
     usageContextLeft: "토큰 {{count}}개 남음",
     usageContextSpent: "토큰 {{count}}개 사용됨",

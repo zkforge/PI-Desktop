@@ -1,4 +1,5 @@
-import { Panel } from "../../ui";
+import { OverviewCard } from "./OverviewCard";
+import { IconChevronRight } from "../../icons";
 import { useTranslation } from "react-i18next";
 import {
   formatCompactTokenCount,
@@ -12,7 +13,6 @@ import {
   calculateCacheRate,
   composerContextUsage,
   calculateTokenRate,
-  contextOccupancyTokens,
   contextUsageView,
   resolveContextUsageDisplay,
 } from "../../../lib/context-usage";
@@ -82,16 +82,11 @@ export function ContextUsageCards({
     contextWindow,
     compactedContextTokens,
   });
-  // The display preference flips the leading figure only; capacity colors
-  // still follow remaining space so the warning state keeps one meaning.
+  // The display preference flips the summary; the track always shows occupancy.
   const usageDisplay = useAppStore((state) =>
     resolveContextUsageDisplay(state.settings?.contextUsageDisplay),
   );
   const display = contextUsageView(context, usageDisplay);
-  // Occupancy, turn total, and provider cache/input/output are the last
-  // model request. Summing every tool-loop call inflates cache read past
-  // the window (OpenCode last-message accounting).
-  const turnTotal = contextOccupancyTokens(usage);
   const throughput = calculateTokenRate(
     responseOutputTokens ?? turnUsage.outputTokens,
     responseDurationMs,
@@ -128,78 +123,37 @@ export function ContextUsageCards({
     0,
   );
   return <>
-    <section aria-label={t("chat.usageContextLabel")}><Panel className="overview-card"><h2>{t("chat.usageContextLabel")}</h2>
-      <div className="context-inspector-heading">
-        <strong className="context-inspector-heading-value">
-          {display.display === "used"
-            ? t("chat.usageContextSpent", {
-                count: formatCompactTokenCount(display.tokens),
-              })
-            : t("chat.usageContextLeft", {
-                count: formatCompactTokenCount(display.tokens),
-              })}
-        </strong>
-        <strong className="context-inspector-heading-percent">
-          {display.percent}%
-        </strong>
+    <OverviewCard id="context" title={t("chat.usageContextLabel")}>
+      <div className="overview-context-summary">
+        <strong>{t(display.display === "used" ? "chat.usageContextAriaUsed" : "chat.usageContextAriaRemaining")} {display.percent}%</strong>
+        <span>{contextWindowEstimated || compactedContextTokens !== undefined ? "≈ " : ""}{formatCompactTokenCount(context.usedTokens)} / {formatCompactTokenCount(contextWindow)}</span>
       </div>
-      <div className="context-inspector-window">
-        <span>{t("chat.usageContextWindow")}</span>
-        <strong>
-          {t("chat.usageContextTokens", {
-            used: formatCompactTokenCount(context.usedTokens),
-            window: `${contextWindowEstimated ? "≈ " : ""}${formatCompactTokenCount(contextWindow)}`,
-          })}
-        </strong>
-        <span className="context-inspector-window-percent">
-          {context.usedPercent}%
-        </span>
+      <div className="overview-progress" role="progressbar" aria-label={t("chat.usageContextLabel")}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={context.usedPercent}>
+        <span style={{ width: `${context.usedRatio * 100}%` }} />
       </div>
-      <div className="context-inspector-summary">
-        <div className="context-inspector-summary-row">
-          <strong>{t("chat.usageProviderUsage")}</strong>
-          <span className="context-inspector-summary-values">
-            <span>
-              {t("chat.usageInput")} {formatCompactTokenCount(usage.inputTokens)}
-            </span>
-            <span>
-              {t("chat.usageOutput")} {formatCompactTokenCount(usage.outputTokens)}
-            </span>
-            {usage.cacheReadTokens !== undefined ? (
-              <span>
-                {t("chat.usageCacheRead")} {formatCompactTokenCount(usage.cacheReadTokens)}
-              </span>
-            ) : null}
-            {cacheRate !== undefined ? (
-              <span>
-                {t("chat.usageCacheRate")} {cacheRate}%
-              </span>
-            ) : null}
-            {usage.cacheWriteTokens !== undefined ? (
-              <span>
-                {t("chat.usageCacheWrite")} {formatCompactTokenCount(usage.cacheWriteTokens)}
-              </span>
-            ) : null}
-            {usage.reasoningTokens !== undefined ? (
-              <span>
-                {t("chat.usageReasoning")} {formatCompactTokenCount(usage.reasoningTokens)}
-              </span>
-            ) : null}
-          </span>
-        </div>
-        <div className="context-inspector-summary-row">
-          <strong>{t("chat.usageTools")}</strong>
-          <span className="context-inspector-summary-values">
-            {toolRows.length > 0
-              ? t("chat.usageToolsSummary", {
-                  count: toolRows.length,
-                  calls: tools.length,
-                  tokens: formatCompactTokenCount(toolTotal),
-                })
-              : t("chat.usageNoTools")}
-          </span>
-        </div>
+      <div className="overview-legend">
+        {(compactedContextTokens !== undefined
+          ? [{ label: t("chat.usageCompaction", { times: compaction?.generation ?? 1 }), tokens: context.usedTokens, color: "accent" }]
+          : [
+              { label: t("chat.usageInput"), tokens: usage.inputTokens, color: "accent" },
+              { label: t("chat.usageOutput"), tokens: usage.outputTokens, color: "output" },
+              { label: t("chat.usageCacheRead"), tokens: usage.cacheReadTokens, color: "cache" },
+              { label: t("chat.usageCacheWrite"), tokens: usage.cacheWriteTokens, color: "write" },
+            ]).concat([{ label: t("chat.overviewFreeSpace"), tokens: context.remainingTokens, color: "free" }])
+          .filter(row => row.tokens !== undefined).map(row => <div className="overview-legend-row" key={row.label}>
+            <span className={`overview-swatch ${row.color}`} aria-hidden />
+            <span>{row.label}</span><span>{formatCompactTokenCount(row.tokens ?? 0)}</span>
+            <strong>{((row.tokens ?? 0) / contextWindow * 100).toFixed(1)}%</strong>
+          </div>)}
       </div>
+      {toolRows.length > 0 ? <details className="overview-tools">
+        <summary><IconChevronRight size={14} aria-hidden /><span>{t("chat.usageTools")}</span><span>{toolRows.length}</span></summary>
+        <p>{t("chat.usageToolsSummary", { count: toolRows.length, calls: tools.length, tokens: formatCompactTokenCount(toolTotal) })}</p>
+        {toolRows.map((row, index) => <div className="overview-row" key={row.toolName ?? index}>
+          <span>{row.toolName ?? t("chat.usageTools")}</span><span>≈ {formatCompactTokenCount(row.totalTokens)}</span>
+        </div>)}
+      </details> : <p>{t("chat.usageNoTools")}</p>}
       {compaction ? (
         <div className="context-inspector-compaction">
           <span>
@@ -208,13 +162,16 @@ export function ContextUsageCards({
           <strong title={compaction.summarized && !compaction.fallback && compaction.summary?.trim() ? compaction.summary : undefined}>~{formatCompactTokenCount(compaction.summaryTokens)}</strong>
         </div>
       ) : null}
-    </Panel></section>
-    <section aria-label={t("chat.sessionUsageTitle")}><Panel className="overview-card"><h2>{t("chat.sessionUsageTitle")}</h2>
+    </OverviewCard>
+    <OverviewCard id="usage" title={t("chat.sessionUsageTitle")}>
+      {[
+        [t("chat.usageInput"), formatCompactTokenCount(usage.inputTokens)],
+        [t("chat.usageOutput"), formatCompactTokenCount(usage.outputTokens)],
+        // Cache read/write already sit in the Context legend; this card keeps the rate.
+        ...(cacheRate !== undefined ? [[t("chat.usageCacheRate"), `${cacheRate}%`]] : []),
+        ...(usage.reasoningTokens ? [[t("chat.usageReasoning"), formatCompactTokenCount(usage.reasoningTokens)]] : []),
+      ].map(([label, value]) => <div className="overview-row" key={label}><span>{label}</span><span>{value}</span></div>)}
       <div className="context-inspector-kpis">
-        <div>
-          <span>{t("chat.usageTurnTotal")}</span>
-          <strong>{formatCompactTokenCount(turnTotal)}</strong>
-        </div>
         <div>
           <span>{t("chat.usageThroughputLabel")}</span>
           <strong>
@@ -279,6 +236,6 @@ export function ContextUsageCards({
         </div>
       ) : null}
 
-    </Panel></section>
+    </OverviewCard>
   </>;
 }

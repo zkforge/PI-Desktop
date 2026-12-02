@@ -853,7 +853,25 @@ reading surface of the workstation.
 
 The Session context action opens the work panel's Overview destination. No
 session-context card overlays the transcript. Overview contains Context,
-Session usage and Environment cards backed by existing session data. Reads
+Session usage and Environment cards backed by existing session data.
+Each is an independently collapsible elevated card on the canvas, with a 1px
+semantic border, 12px radius, 16px padding, and 12px inset/gaps. Headers use
+14px semibold ink and a rotating chevron; renderer-local preferences use
+`pi.desktop.overview.<context|usage|environment>.collapsed`. Empty sessions keep
+all three cards with existing empty copy. Label/value rows use 14px/20px text,
+secondary labels, primary right-aligned tabular values, and 11px row gaps.
+Context shows the selected used/remaining percentage, used/window counts, and
+a 4px blue occupancy track. Legend counts are the latest request's input,
+output, cache reads/writes and free capacity; after compaction the checkpoint
+estimate replaces request buckets. Percentages use the context window as their
+denominator. Reasoning remains part of output, never an additional bucket.
+Tool estimates are a separate disclosure of the existing visual-turn aggregate,
+not another additive occupancy category. Session usage retains provider figures,
+throughput, costs and timing without spacer rows. Environment has 16px stroke
+icons and single-line values with full-value tooltips, followed by existing
+changes, delegates and plugin groups. The conversation header omits New task
+and Search; sidebar and keyboard entry points remain available.
+ Reads
 remain lazy while the overview is mounted and eligible; session changes discard
 old ownership. Stale plugin grants cannot dispatch actions. Environment retains
 project/worktree paths, branch, changes, delegates and plugin contributions.

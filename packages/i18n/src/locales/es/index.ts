@@ -536,6 +536,8 @@ export const es = {
     "revisionPrev": "Versión anterior",
     "revisionNext": "Siguiente versión",
     "revisionPager": "{{current}} / {{total}}",
+    "overviewFreeSpace": "Espacio libre",
+    "overviewMainWorktree": "Árbol de trabajo principal",
     "usageContextLabel": "Contexto",
     "usageContextLeft": "Quedan {{count}} tokens",
     "usageContextSpent": "{{count}} tokens usados",

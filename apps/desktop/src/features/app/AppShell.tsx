@@ -199,8 +199,6 @@ export function AppShell() {
                 <ConversationTopbar
                   sidebarCollapsed={sidebarCollapsed}
                   onToggleSidebar={toggleSidebar}
-                  onNewTask={() => void runMenuCommand("newTask")}
-                  onOpenSearch={() => setSearchOpen(true)}
                 />
               ) : (
                 <div

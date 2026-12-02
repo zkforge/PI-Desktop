@@ -537,6 +537,8 @@ export const de = {
     "revisionPrev": "Vorherige Version",
     "revisionNext": "Nächste Version",
     "revisionPager": "{{current}} / {{total}}",
+    "overviewFreeSpace": "Freier Speicher",
+    "overviewMainWorktree": "Hauptarbeitsbaum",
     "usageContextLabel": "Kontext",
     "usageContextLeft": "{{count}} Token übrig",
     "usageContextSpent": "{{count}} Token verwendet",

@@ -547,6 +547,8 @@ export const tr = {
     revisionPrev: "Önceki sürüm",
     revisionNext: "Sonraki sürüm",
     revisionPager: "{{current}} / {{total}}",
+    overviewFreeSpace: "Boş alan",
+    overviewMainWorktree: "Ana çalışma ağacı",
     usageContextLabel: "Bağlam",
     usageContextLeft: "{{count}} token kaldı",
     usageContextSpent: "{{count}} token kullanıldı",

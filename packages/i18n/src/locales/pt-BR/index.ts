@@ -538,6 +538,8 @@ export const ptBR = {
     revisionPrev: "Versão anterior",
     revisionNext: "Próxima versão",
     revisionPager: "{{current}} / {{total}}",
+    overviewFreeSpace: "Espaço livre",
+    overviewMainWorktree: "Árvore de trabalho principal",
     usageContextLabel: "Contexto",
     usageContextLeft: "{{count}} tokens restantes",
     usageContextSpent: "{{count}} tokens usados",

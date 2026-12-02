@@ -52,12 +52,43 @@
 .overview-tab { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; color: var(--ds-text-muted); background: transparent; }
 .overview-tab:hover { background: var(--ds-bg-hover); }
 .overview-tab[aria-selected="true"], .work-panel-tab.active { color: var(--ds-selection-accent); background: color-mix(in srgb, var(--ds-selection-accent) 12%, var(--ds-bg-primary)); }
-.session-overview { overflow: auto; width: 100%; padding: 12px; }
-.overview-card.panel-card { padding: 12px 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--ds-border-default); background: transparent; box-shadow: none; font-size: 14px; line-height: 20px; }
-.overview-card h2 { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ds-text-secondary); }
-.overview-card p { margin: 4px 0; }
-.overview-environment-path { overflow-wrap: anywhere; color: var(--ds-text-secondary); }
-.overview-card .context-inspector-summary-values { flex-wrap: wrap; }
+/* Overview cards sit on the same canvas as the conversation. */
+.session-overview { overflow: auto; width: 100%; padding: 12px; display: flex; flex-direction: column; gap: 12px; background: var(--ds-bg-primary); }
+.session-overview > section { flex: none; min-width: 0; }
+.session-overview .overview-card.panel-card { padding: 16px; border: 1px solid var(--ds-border-default); border-radius: 12px; background: var(--ds-bg-elevated-opaque); box-shadow: none; font-size: 14px; line-height: 20px; color: var(--ds-text-primary); }
+.overview-card h2 { margin: 0; font-size: 14px; line-height: 20px; }
+.overview-card-toggle.btn { width: 100%; justify-content: flex-start; gap: 6px; min-height: 20px; padding: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ds-text-primary); background: transparent; }
+.overview-card-toggle svg { color: var(--ds-text-secondary); }
+.overview-card-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.overview-card-body:not([hidden]) { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.overview-card p { margin: 0; color: var(--ds-text-secondary); }
+.overview-context-summary { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.overview-context-summary > span { color: var(--ds-text-secondary); text-align: right; }
+.overview-progress { margin: 6px 0 8px; height: 4px; border-radius: 4px; background: var(--ds-border-subtle); overflow: hidden; }
+.overview-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--ds-selection-accent); }
+.overview-legend { display: flex; flex-direction: column; gap: 2px; }
+.overview-legend-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; color: var(--ds-text-secondary); font-variant-numeric: tabular-nums; }
+.overview-legend-row > strong { min-width: 44px; text-align: right; color: var(--ds-text-primary); font-weight: 600; }
+.overview-swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--ds-selection-accent); }
+.overview-swatch.output { background: var(--ds-warning); }
+.overview-swatch.cache { background: var(--ds-text-secondary); }
+.overview-swatch.write { background: var(--ds-success); }
+.overview-swatch.free { background: var(--ds-border-subtle); }
+.overview-tools summary { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--ds-text-secondary); list-style: none; }
+.overview-tools summary::-webkit-details-marker { display: none; }
+.overview-tools summary > span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+.overview-tools[open] summary svg { transform: rotate(90deg); }
+.overview-tools, .overview-card-body > p { margin-top: 8px; }
+.overview-tools > :not(summary) { margin-top: 2px; }
+.overview-row, .overview-card .context-inspector-kpis > div, .overview-card .context-inspector-summary-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0; font-size: 14px; line-height: 20px; }
+.overview-row > :first-child, .overview-card .context-inspector-kpis span, .overview-card .context-inspector-summary-row > strong { color: var(--ds-text-secondary); font-size: 14px; line-height: 20px; font-weight: 400; white-space: normal; }
+.overview-row > :last-child, .overview-card .context-inspector-kpis strong, .overview-card .context-inspector-summary-values { color: var(--ds-text-primary); font-size: 14px; line-height: 20px; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+.overview-card :is(.context-inspector-kpis, .context-inspector-summary) { display: flex; flex-direction: column; margin: 0; gap: 2px; }
+.overview-card .context-inspector-compaction { margin: 0; font-size: 14px; }
+.overview-environment-rows { display: flex; flex-direction: column; gap: 6px; }
+.overview-environment-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.overview-environment-row svg { flex: none; color: var(--ds-text-secondary); }
+.overview-environment-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes session-dot-breathe { 0%, 100% { opacity: .45; scale: .85; } 50% { opacity: 1; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .sidebar .thread-item-status.running::before, .project-running-dot { animation: none; } }
 
@@ -68,7 +99,6 @@
 .sidebar .thread-item-status.permission { background: var(--ds-purple); }
 .sidebar .thread-item-status.permission::before { content: none; }
 .overview-card :is(.context-inspector-summary-row, .context-inspector-window, .context-inspector-kpis) { font-size: 14px; line-height: 20px; }
-.overview-card strong { font-weight: 400; }
 .overview-card .session-context-disclose.btn { font-size: 13px; font-weight: 500; }
 .composer-pinned-note { display: inline-block; margin-left: 6px; padding: 0 4px; border-radius: var(--radius-xs); background: var(--ds-bg-hover); color: var(--ds-text-muted); font-size: 11px; }
 .sidebar .project-group { padding-left: 0; }

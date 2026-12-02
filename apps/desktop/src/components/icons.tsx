@@ -43,6 +43,7 @@ import {
   GripVertical,
   Globe2,
   GitFork,
+  Layers,
   GitPullRequestArrow,
   Image,
   Info,
@@ -170,6 +171,7 @@ export const IconNewProject = icon(FolderPlus);
 export const IconGripVertical = icon(GripVertical);
 export const IconFileText = icon(FileText);
 export const IconGlobe = icon(Globe2);
+export const IconLayers = icon(Layers);
 export const IconBranch = icon(GitFork);
 export const IconTerminal = icon(Terminal);
 export const IconPencil = icon(PencilLine);

@@ -537,6 +537,8 @@ export const fr = {
     "revisionPrev": "Version précédente",
     "revisionNext": "Version suivante",
     "revisionPager": "{{current}} / {{total}}",
+    "overviewFreeSpace": "Espace libre",
+    "overviewMainWorktree": "Arbre de travail principal",
     "usageContextLabel": "Contexte",
     "usageContextLeft": "{{count}} jetons restants",
     "usageContextSpent": "{{count}} jetons utilisés",
