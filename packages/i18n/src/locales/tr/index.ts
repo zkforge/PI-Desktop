@@ -426,6 +426,8 @@ export const tr = {
       error: "Bu görsel yüklenemedi",
       retry: "Tekrar dene",
       position: "{{current}} / {{total}}",
+      open: "Görseli görüntüle",
+      openInBrowser: "Tarayıcıda aç",
     },
     emptyTitle: "Neyi birlikte oluşturalım?",
     emptyTitleInProject: "{{project}} içinde ne oluşturalım?",
