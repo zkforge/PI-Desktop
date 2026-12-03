@@ -389,6 +389,15 @@ export function registerSessionIpc({
         : result;
     },
   );
+  handle(IPC.invoke.sessionContextSources, async (input?: { sessionId?: unknown }) => {
+    const sessionId = typeof input?.sessionId === "string" ? input.sessionId.trim() : "";
+    if (!sessionId || sessionId.length > 256) {
+      throw Object.assign(new Error("Invalid sessionId"), { errorCode: ErrorCodes.INVALID_ARGUMENT });
+    }
+    // No runtime is created and no files are opened by this read-only inspector.
+    if (!sidecar || sessionId.startsWith("native-pi:") || sessionId.startsWith("remote:")) return { snapshot: null };
+    return sidecar.call("agent.contextSources", { sessionId });
+  });
   handle(IPC.invoke.sessionCollaboration, async (input?: { sessionId?: unknown }) => {
     if (!host) throw new Error("host unavailable");
     const sessionId = typeof input?.sessionId === "string" ? input.sessionId.trim() : "";

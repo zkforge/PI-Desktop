@@ -32,7 +32,7 @@ test("boot path renders a branded startup splash instead of plain status text", 
 });
 
 test("startup splash motion respects reduced-motion and uses design tokens", () => {
-  assert.match(css, /--motion-duration-fast:\s*150ms/);
+  assert.match(css, /--motion-duration-fast:\s*100ms/);
   assert.match(css, /--motion-duration-normal:\s*200ms/);
   assert.match(css, /--motion-duration-slow:\s*300ms/);
   assert.match(css, /--motion-ease-out:\s*cubic-bezier/);
@@ -42,12 +42,13 @@ test("startup splash motion respects reduced-motion and uses design tokens", () 
     css,
     /prefers-reduced-motion:\s*reduce[\s\S]*\.startup-splash-bar[\s\S]*animation:\s*none/,
   );
-  assert.match(css, /@keyframes overlay-in/);
-  assert.match(css, /@keyframes surface-in/);
-  assert.match(
-    css,
-    /\.overlay\s*\{[\s\S]*animation:\s*overlay-in var\(--motion-duration-normal\)/,
-  );
+  assert.match(css, /--motion-interaction:\s*var\(--motion-duration-fast\) ease/);
+  assert.match(css, /^\.overlay\s*\{[^}]*background:\s*var\(--ds-scrim\)/m);
+  for (const selector of [/^\.overlay\s*\{([^}]*)\}/m, /^\.dialog\s*\{([^}]*)\}/m]) {
+    const surface = css.match(selector)?.[1];
+    assert.ok(surface);
+    assert.doesNotMatch(surface, /animation:|backdrop-filter:/);
+  }
 });
 
 test("crash and empty-home title copy is catalog-backed in English and Chinese", () => {

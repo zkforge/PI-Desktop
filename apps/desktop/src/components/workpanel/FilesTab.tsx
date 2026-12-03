@@ -7,12 +7,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useTranslation } from "react-i18next";
-import type { FsEntry, FsReadResult } from "@pi-desktop/shared";
+import type { FsEntry, FsReadResult, FsIndexResult } from "@pi-desktop/shared";
 import { useAppStore } from "../../stores/app-store";
 import { api } from "../../lib/api";
 import { Markdown } from "../Markdown";
 import { fileDirOf } from "../../lib/chat-links";
-import { Button, cx } from "../ui";
+import { Button, Input, cx } from "../ui";
 import { TooltipButton } from "../ui";
 import {
   ensureLang,
@@ -163,6 +163,10 @@ export function FilesTab() {
   const scopeRef = useRef({ root, sessionId });
   scopeRef.current = { root, sessionId };
 
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState<FsIndexResult | null>(null);
+  const [searchError, setSearchError] = useState(false);
+  const [treeVisible, setTreeVisible] = useState(true);
   const [dirs, setDirs] = useState<Record<string, DirState>>({});
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
@@ -177,10 +181,12 @@ export function FilesTab() {
   // an actual root change: an unconditional [root] effect also runs on the
   // StrictMode remount, wiping the selection a chat file request just made
   // (first click landed on the tree instead of the file).
-  const prevRoot = useRef(root);
+  const prevRoot = useRef({ root, sessionId });
   useEffect(() => {
-    if (prevRoot.current === root) return;
-    prevRoot.current = root;
+    if (prevRoot.current.root === root && prevRoot.current.sessionId === sessionId) return;
+    prevRoot.current = { root, sessionId };
+    setQuery("");
+    setTreeVisible(true);
     setDirs({});
     setExpanded(new Set());
     setSelected(null);
@@ -188,7 +194,20 @@ export function FilesTab() {
     setSelectedLine(undefined);
     setFile(null);
     setFileError(false);
-  }, [root]);
+  }, [root, sessionId]);
+
+  useEffect(() => {
+    setSearch(null);
+    setSearchError(false);
+    if (!query.trim() || !root) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void api.fsSearch(sessionId, query.trim()).then(result => {
+        if (!cancelled) setSearch(result);
+      }).catch(() => { if (!cancelled) setSearchError(true); });
+    }, 150);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [query, root, sessionId]);
 
   const loadDir = useCallback(
     async (rel: string) => {
@@ -229,6 +248,7 @@ export function FilesTab() {
     async (rel: string, mimeType?: string, position?: { line?: number; column?: number }) => {
       const request = ++fileGeneration.current;
       setSelected(rel);
+      setTreeVisible(true);
       setSelectedMimeType(mimeType);
       setSelectedLine(position?.line);
       setFile(null);
@@ -325,8 +345,10 @@ export function FilesTab() {
         const open = expanded.has(childRel);
         return (
           <div key={childRel}>
-            <button
+            <Button
+              variant="ghost"
               type="button"
+              aria-expanded={open}
               className="file-tree-row"
               style={{ paddingLeft: 12 + depth * 14 }}
               onClick={() => toggleDir(childRel)}
@@ -336,29 +358,29 @@ export function FilesTab() {
               </span>
               <IconFolder size={14} />
               <span className="file-tree-name">{entry.name}</span>
-            </button>
+            </Button>
             {open && renderDir(childRel, depth + 1)}
           </div>
         );
       }
       return (
-        <button
+        <Button
+          variant="ghost"
           key={childRel}
           type="button"
           className={cx("file-tree-row", selected === childRel && "active")}
           style={{ paddingLeft: 12 + depth * 14 + 16 }}
           onClick={() => void openFile(childRel)}
-          title={childRel}
+          aria-label={childRel}
         >
           <IconFileText size={14} />
           <span className="file-tree-name">{entry.name}</span>
-        </button>
+        </Button>
       );
     });
   };
 
-  if (selected !== null) {
-    return (
+  const viewer = selected !== null ? (
       <div className="file-viewer">
         <div className="file-viewer-header">
           <TooltipButton
@@ -368,6 +390,7 @@ export function FilesTab() {
             ariaLabel={t("panel.files.back")}
             onClick={() => {
               setSelected(null);
+              setTreeVisible(true);
               setSelectedMimeType(undefined);
               setSelectedLine(undefined);
               setFile(null);
@@ -425,10 +448,9 @@ export function FilesTab() {
           )}
         </div>
       </div>
-    );
-  }
+    ) : null;
 
-  if (!root) {
+  if (!root && !selected) {
     return (
       <WorkTabEmpty
         icon={IconFolder}
@@ -438,5 +460,38 @@ export function FilesTab() {
     );
   }
 
-  return <div className="file-tree">{renderDir("", 0)}</div>;
+  return <div className="files-browser">
+    <div className="files-browser-toolbar">
+      <TooltipButton className="icon-btn files-tree-toggle" tooltip={t(treeVisible ? "panel.files.hideTree" : "panel.files.showTree")}
+        aria-expanded={treeVisible} onClick={() => setTreeVisible(value => !value)} disabled={!selected || !root}>
+        <IconFolder size={16} />
+      </TooltipButton>
+      <Input value={query} onChange={event => { setQuery(event.target.value); setTreeVisible(true); setSelected(null); }} disabled={!root}
+        placeholder={t("panel.files.filter")} aria-label={t("panel.files.filter")} />
+    </div>
+    <div className={cx("files-browser-content", selected && "has-preview", (!treeVisible || !root) && "tree-hidden")}>
+      <div className="file-tree">
+        {!query.trim() ? renderDir("", 0) : searchError ? <div className="file-tree-note">{t("panel.files.error")}</div>
+          : !search ? <div className="file-tree-note">{t("panel.files.loading")}</div>
+          : <>
+            {search.entries.length === 0 && <div className="file-tree-note">{t("panel.files.noMatches")}</div>}
+            {search.entries.map(entry => <Button variant="ghost" key={entry.path}
+              className={cx("file-tree-row", selected === entry.path && "active")}
+              onClick={() => {
+                if (entry.kind === "file") { void openFile(entry.path); return; }
+                const parts = entry.path.split("/");
+                const ancestors = parts.map((_, index) => parts.slice(0, index + 1).join("/"));
+                setExpanded(previous => new Set([...previous, ...ancestors]));
+                for (const path of ancestors) void loadDir(path);
+                setQuery("");
+              }}>
+              {entry.kind === "dir" ? <IconFolder size={16} /> : <IconFileText size={16} />}
+              <span className="file-tree-name">{entry.path}</span>
+            </Button>)}
+            {search.truncated && <div className="file-tree-note">{t("panel.files.refineSearch")}</div>}
+          </>}
+      </div>
+      {viewer}
+    </div>
+  </div>;
 }

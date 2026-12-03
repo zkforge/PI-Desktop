@@ -20,7 +20,7 @@ test("high-traffic chrome uses shared motion tokens on hover fills", () => {
     // transition inside that rule's own body — a shared list is as valid as a
     // standalone block.
     const re = new RegExp(
-      `${selector.replace(/\./g, "\\.")}[^{}]*\\{[^}]*transition:[^;]*var\\(--motion-duration-fast\\)`,
+      `${selector.replace(/\./g, "\\.")}[^{}]*\\{[^}]*transition:[^;]*var\\(--motion-interaction\\)`,
     );
     assert.match(styles, re, `${selector} should transition with motion tokens`);
   }
@@ -34,7 +34,7 @@ test("empty-home stack gap stays within the 24px workstation ceiling", () => {
   assert.doesNotMatch(block, /gap:\s*2[5-9]px|gap:\s*[3-9]\dpx/);
 });
 
-test("scrollbars are transparent at rest and reveal on hover, focus, or scrolling", () => {
+test("scrollbars reveal the palette thumb during scrolling", () => {
   assert.match(
     styles,
     /::-webkit-scrollbar\s*\{[\s\S]*?width:\s*6px;[\s\S]*?height:\s*6px;/,
@@ -44,15 +44,15 @@ test("scrollbars are transparent at rest and reveal on hover, focus, or scrollin
     styles,
     /\n::-webkit-scrollbar-thumb\s*\{\s*background:\s*transparent;/,
   );
-  // Revealed by the owning scroller's hover/focus state or scroll-reveal mark.
+  // Reveal the idle thumb through the scroll-reveal mark.
   assert.match(
     styles,
-    /:hover::-webkit-scrollbar-thumb,\s*\n:focus-within::-webkit-scrollbar-thumb,\s*\n\[data-scrolling\]::-webkit-scrollbar-thumb\s*\{[^}]*color-mix\([^;]*16%/,
+    /\[data-scrolling\]::-webkit-scrollbar-thumb\s*\{[^}]*background:\s*var\(--ds-scrollbar-thumb\)/,
   );
   // Strengthens under the pointer and while dragged.
   assert.match(
     styles,
-    /::-webkit-scrollbar-thumb:hover,\s*::-webkit-scrollbar-thumb:active\s*\{[^}]*color-mix\([^;]*28%/,
+    /::-webkit-scrollbar-thumb:hover,\s*::-webkit-scrollbar-thumb:active\s*\{[^}]*background:\s*var\(--ds-scrollbar-thumb-hover\)/,
   );
 });
 
@@ -71,5 +71,5 @@ test("the renderer entry installs the scroll-reveal mark", async () => {
 test("all renderer scrollbars share the compact reveal contract", () => {
   assert.doesNotMatch(styles, /\.sidebar-session-groups[^{}]*::-webkit-scrollbar/);
   assert.doesNotMatch(styles, /--sidebar-scrollbar-thumb-hover/);
-  assert.match(styles, /:focus-within::-webkit-scrollbar-thumb/);
+  assert.doesNotMatch(styles, /(?:^|\n)(?::hover|:focus-within)::-webkit-scrollbar-thumb/);
 });

@@ -2,8 +2,8 @@
  * Reveal-while-scrolling for the custom scrollbars in styles/base.css.
  *
  * The ::-webkit-scrollbar pseudo-elements have no "is scrolling" state, so
- * base.css paints the thumb transparent at rest and reveals it on `:hover` or
- * `[data-scrolling]`. This module owns the second half: it listens for
+ * base.css paints the thumb transparent at rest and reveals it on
+ * `[data-scrolling]`. This module listens for
  * `scroll` in the capture phase (scroll does not bubble), marks the element
  * that scrolled with `data-scrolling`, and clears the mark once the element
  * has been quiet for `holdMs`. A document-level scroll is attributed to the
@@ -14,7 +14,7 @@
 export const SCROLLING_ATTRIBUTE = "data-scrolling";
 
 /** Quiet time after the last scroll event before the thumb hides again. */
-export const SCROLLBAR_REVEAL_HOLD_MS = 300;
+export const SCROLLBAR_REVEAL_HOLD_MS = 800;
 
 interface MarkableElement {
   setAttribute(name: string, value: string): void;

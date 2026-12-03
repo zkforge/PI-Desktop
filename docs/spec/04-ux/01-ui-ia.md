@@ -16,7 +16,7 @@ destination, chat as the home surface, tools and permissions inline.
 +----------------------------------------------------------------------+
 | Platform titlebar: macOS traffic lights / Windows/Linux actions     |
 +------------------+--------------------------------+------------------+
-| Sidebar (275px) | Main pane (active destination) | Work panel       |
+| Sidebar (264px) | Main pane (active destination) | Work panel       |
 |            [⇤]   |  chat home / transcript        |  (optional,      |
 |  + New task      |  or Extensions page            |   resizable      |
 |  ◷ Scheduled     |                                |   ≥244px, dynamic|
@@ -49,16 +49,15 @@ destination, chat as the home surface, tools and permissions inline.
   command, and sortable views. Projects not retained in the sidebar remain
   discoverable through Settings → Project archive.
   Collapsible to an icon rail (Cmd/Ctrl+B). Its expanded column is user-resizable
-  from 240px to 520px (default 275px); dragging below 160px collapses it.
-- **Product identity**: runtime shell copy uses `PI-Desktop`; the home hero and
-  sidebar reuse the derived `src/assets/brand/logo-*.png` marks, while composer prompt
+  from 240px to 520px (default 264px); dragging below 160px collapses it.
+- **Product identity**: runtime shell copy uses `PI-Desktop`; the sidebar reuses the derived `src/assets/brand/logo-*.png` marks, while composer prompt
   rows have no leading brand icon and session-creation controls use a dedicated
   message-plus icon. On
   Windows/Linux, the expanded sidebar begins with a keyboard-accessible Home
   brand and Collapse sidebar at the right; activating the
   brand returns the main pane to chat. The macOS expanded sidebar omits the
-  logo/title brand and places only Collapse sidebar at the right of
-  the traffic-light row. `Codex` remains only an external import source or a
+  logo/title brand and places only Collapse sidebar immediately after
+  the traffic lights. `Codex` remains only an external import source or a
   design-reference term.
 - **Main pane**: exactly one destination at a time; destinations replace the
   pane (they are pages, not modals). Once Settings or Extensions is selected,
@@ -69,8 +68,8 @@ destination, chat as the home surface, tools and permissions inline.
   with `min(available pane, preferred)` instead of tightening to a 640px ceiling.
 - **Titlebar**: platform-native desktop chrome (D118). macOS uses
   `hiddenInset` traffic lights and the system application menu. The expanded
-  sidebar keeps Collapse sidebar in the same 46px row, aligned to
-  the right outside the traffic-light safety area; no logo/title is rendered
+  sidebar keeps Collapse sidebar in the same 46px row, immediately
+  after the traffic-light safety area; no logo/title is rendered
   there, including in fullscreen. When the work panel is open, native window
   controls stay viewport-fixed at the window's right edge and the panel header
   reserves that band plus the work-panel toggle. The panel header is a
@@ -166,7 +165,7 @@ destination, chat as the home surface, tools and permissions inline.
   the former context-panel overlay; workspace/model/status info lives in the
   composer chips and Settings instead.
 - **Composer**: workspace-agnostic floating pill anchored to the conversation
-  destination — centered empty-home content above a bottom-reserved composer
+  destination — top-aligned empty-home greeting above a bottom-reserved composer
   (D111/D204/D206), bottom-docked in a transcript, with no project / Local / branch
   rail (D095).
   Its left-of-input operating-mode chip is the sole active-session control for
@@ -183,7 +182,7 @@ destination, chat as the home surface, tools and permissions inline.
 
 ### 3.1 Chat home (default)
 - Empty state: a restrained hero title ("What can I help you build?" — an open
-  project turns its name into a dotted-underline
+  project is named in the greeting, with a status-row project
   switcher that lists the sidebar's open projects, can search them, can
   clone a git repository from a syntactically public remote (ADR 0247 / D416), and can open another local folder or a remote project on a connected host), an optional first-run
   checklist, and a bottom-reserved composer. Task entry starts directly in the composer; no
@@ -234,40 +233,21 @@ destination, chat as the home surface, tools and permissions inline.
   session rows, so opening a conversation in one host project never moves that
   group above another. Because the section heading already names the host
   class, a row inside it does not repeat a per-row `Remote` chip.
-- **Header**: project name, current-workspace dot, disclosure, new-task action,
-  and an overflow menu. Workspace context is not navigation selection: project
-  headers have no persistent selected background, including when no conversation
-  is selected. Only the current conversation on the chat page receives selected
-  row paint. Project and conversation rows share full-row hover feedback; the
-  project title itself stays transparent. The directory title is one full-row disclosure target;
-  collapse/expand affects only child visibility, and adjacent groups form one
-  dense tree rather than detached cards. Hovering or focusing the project title
-  reveals the full project path. Pressing the title and moving 8px reorders
-  the group.
-- **Running activity**: a project group whose sessions have live work marks
-  that fact on its *header*, because a collapsed group folds its body to a
-  zero-height `inert` region and would otherwise hide every row-level status
-  dot exactly when the answer is most useful. Two independent affordances
-  share one amber `--ds-warning` vocabulary (a pending permission keeps the
-  purple `--ds-purple` used by the conversation row):
-  - a **count badge** after the project name, showing running and
-    permission-waiting counts as separate capsules so the two figures are
-    never read as one number;
-  - an **activity rail**: a 2px track down the group's left edge with a
-    travelling pulse, spanning the opened conversation list and shrinking to
-    the header while the group is collapsed. It also carries the counts while
-    the badge is switched off; with both affordances on the badge owns the
-    figures and the rail stays a pure track, so one count is never printed
-    twice for the same group.
-  Remote host groups carry the same pair. Settings → Appearance → Sidebar owns
-  one master switch (`AppSettings.sidebarRunningIndicators`) gating two
-  sub-switches (`sidebarRunningBadge`, `sidebarRunningRail`). When unset, the
-  master and Count badge resolve on while Activity rail resolves off; explicit
-  saved values remain authoritative. The master gates both affordances, and
-  turning it off leaves the saved sub-switch choices intact. No settings
-  migration is required.
-  Motion is decoration only: `prefers-reduced-motion` keeps both static
-  shapes legible with the animation removed.
+- **Header**: a 16px open/closed folder, project name, optional quiet activity
+  dot, new-task action and overflow menu. The Projects section label folds the
+  whole section and retains that choice locally. Local project names select
+  the workspace; the folder alone folds its sessions. Remote project rows keep
+  their existing whole-row fold behavior. Project names and child session titles
+  share a text inset, without an extra disclosure gutter. Only the current
+  conversation gets opaque active fill with 8px corners; headers remain bare.
+  Project path tooltips and title-drag reordering remain available.
+- **Running activity**: at most one warning-coloured breathing dot follows the
+  project name when it contains live work. Session rows reserve a dot seat
+  before their titles; non-running rows have no leading glyph. Completion,
+  failure and permission states retain trailing session markers. Active rows
+  have no vertical bar. Reduced motion makes the 1.6s breathing dots static.
+  The old count-badge and rail settings controls are removed; saved fields
+  remain compatible without migration.
 - **Project actions**: open folder reveals the primary project directory; Edit
   project changes the host-owned logical group name and adjusts eligible
   non-primary roots (keeping renderer metadata in sync); pin/unpin changes
@@ -491,7 +471,7 @@ shared capability contract:
 | Startup guide / announcement | first launch (once) or Settings → About / first launch of a release with an enabled announcement (once) | [05-onboarding](05-onboarding.md) §3–§5 |
 | Notification inbox | none (entry removed, issue #2431) | All/Unread views, task failure rows only (successful completions are hidden, D295), mark-all-read and clear actions (D130/D117) |
 | Toasts | events (plugin toast, backend restored, copy) | top-center of the live main-content safe area; viewport fallback; 4s default, 8s for errors |
-| Project switcher | empty-home underlined project name | sidebar open projects + search + clone git project + open project |
+| Project switcher | empty-home status-row project chip | sidebar open projects + search + clone git project + open project |
 
 ## 5. Navigation model
 
@@ -509,12 +489,12 @@ shared capability contract:
   `chat`. Selecting a temporary thread clears the visible active workspace
   before loading it.
 - Empty home has four explicit session states: a project-bound session shows
-  the project-underlined welcome; clicking the name opens a searchable
+  a project-named welcome; its status-row project chip opens a searchable
   switcher of the sidebar's open projects instead of the folder picker. An
   open project with no session yet names the hero the same way, because that
   empty home already belongs to it and a task started there lands in the
   project. A temporary session shows dedicated temporary-chat copy whose scope
-  word ("temporarily" / 临时) is underlined like a project name and opens the
+  word ("temporarily" / 临时) appears in the greeting and its status chip opens the
   same switcher; with no project and no session the generic welcome title
   stands. The switcher
   lists "Temporary chat" first, so the next task can leave or join a project from
@@ -549,7 +529,7 @@ shared capability contract:
 
 - No provider configured → blocking guidance toward Settings before first run
   (`MODEL_NOT_CONFIGURED`).
-- No workspace → home hero without project underline. The Composer never
+- No workspace → home greeting without project chip. The Composer never
   renders a workspace rail.
 - Background project session → the originating project row retains its
   running/error indicator. Selected shell state can move independently while

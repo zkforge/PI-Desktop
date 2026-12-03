@@ -1,5 +1,4 @@
-import { RemoteProjectGroups } from "./remote/RemoteProjectGroups";
-import { groupRemoteProjectSessions } from "../lib/remote-project-catalog";
+import { SidebarMoreIcon as IconMore } from "./sidebar/NavIcon";
 import { compareProjectGroups } from "../lib/project-order";
 import { isRemoteSession, sessionAllows } from "../lib/remote-session-safety";
 import {
@@ -16,7 +15,9 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
 } from "react";
-import { TooltipButton, cx } from "./ui";
+import { Button, TooltipButton, cx } from "./ui";
+import { SidebarSessionList } from "./SidebarSessionList";
+import { groupProjectSessionFamilies } from "../lib/sidebar-project-groups";
 
 import { portalToBody } from "../lib/portal-visibility";
 import {
@@ -27,10 +28,9 @@ import {
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { formatSessionLastReplyDate } from "../lib/sidebar-session-date";
-import { SessionHoverCard } from "../features/sessions/SessionHoverCard";
-import { useSessionHoverCard } from "../features/sessions/useSessionHoverCard";
 import { SidebarCollaborationList, visibleCollaborationSessionOrder, type CollaborationRowParts } from "../features/sessions/SidebarCollaborationList";
-import { useSidebarFamilyPages } from "../features/sessions/useSidebarFamilyPages";
+import { useSidebarCollaborations } from "../features/sessions/useSidebarCollaborations";
+import { projectSessionCollaborationSidebarRows } from "../lib/session-collaboration-sidebar";
 import { isDefaultSessionTitle, useAppStore } from "../stores/app-store";
 import {
   getGlobalPinnedSessions,
@@ -44,7 +44,6 @@ import {
 import {
   nextRecentSessionsLimit,
   RECENT_SESSIONS_INITIAL_COUNT,
-  selectRecentSessions,
 } from "../lib/sidebar-recent-sessions";
 import { listableSessions } from "../lib/session-origin";
 import {
@@ -63,14 +62,8 @@ import {
 } from "../lib/sidebar-session-status";
 import {
   projectRunSummaryIsLive,
-  resolveSidebarRunningAffordances,
   summarizeProjectRuns,
 } from "../lib/sidebar-project-runs";
-import {
-  ProjectRunBadge,
-  ProjectRunCount,
-  ProjectRunRail,
-} from "./ProjectRunIndicator";
 import { formatSessionLink, sidebarModuleVisible } from "@pi-desktop/shared";
 import type { SessionSummary } from "@pi-desktop/shared";
 import type {
@@ -80,6 +73,8 @@ import type {
 } from "../lib/sidebar-preferences";
 import {
   clampSidebarWidth,
+  loadSidebarGrouping,
+  saveSidebarGrouping,
   SIDEBAR_WIDTH_MAX,
   SIDEBAR_WIDTH_MIN,
 } from "../lib/sidebar-preferences";
@@ -115,20 +110,14 @@ import { SessionRenameDialog } from "./SessionRenameDialog";
 import {
   IconArchive,
   IconArchiveRestore,
-  IconArrowUpDown,
   IconBranch,
-  IconCheck,
-  IconChevronDown,
   IconCopy,
-  IconCircleAlert,
   IconNewSession,
   IconFolder,
-  IconMore,
   IconNewProject,
   IconPin,
   IconPencil,
   IconSidebar,
-  IconStar,
   IconTrash,
   IconX,
 } from "./icons";
@@ -221,6 +210,7 @@ function compareOptionalDate(
 export function Sidebar({
   onToggleSidebar,
   onNewTask,
+  onSearch,
   sidebarToggleShortcut,
   sidebarWidth,
   widthMax = SIDEBAR_WIDTH_MAX,
@@ -232,6 +222,7 @@ export function Sidebar({
 }: {
   onToggleSidebar: () => void;
   onNewTask: () => void;
+  onSearch: () => void;
   sidebarToggleShortcut: string;
   sidebarWidth: number;
   widthMax?: number;
@@ -244,6 +235,7 @@ export function Sidebar({
   const { t, i18n } = useTranslation();
   const sessions = useAppStore((s) => s.sessions);
   const activeSessionId = useAppStore((s) => s.activeSessionId);
+  const activeHasUserMessage = useAppStore((s) => s.messages.some((message) => message.role === "user"));
   const selectingSessionId = useAppStore((s) => s.selectingSessionId);
   const workspace = useAppStore((s) => s.workspace);
   const openProjects = useAppStore((s) => s.openProjects);
@@ -257,29 +249,23 @@ export function Sidebar({
   const runningSessions = useAppStore((s) => s.runningSessions);
   const sessionOutcomes = useAppStore((s) => s.sessionOutcomes);
   const pendingPermissions = useAppStore((s) => s.pendingPermissions);
+  const pendingAsks = useAppStore((s) => s.pendingAsks);
+  const pendingPlans = useAppStore((s) => s.pendingPlans);
   const setPage = useAppStore((s) => s.setPage);
   const page = useAppStore((s) => s.page);
   const settings = useAppStore((s) => s.settings);
-  // Project headers must answer "is anything running under here?" while the
-  // group is collapsed, so both affordances are resolved once per render
-  // rather than re-derived per row.
-  const runningAffordances = resolveSidebarRunningAffordances(settings);
   // Per-module visibility from Settings → Appearance → Sidebar modules.
   const moduleVisible = (id: Parameters<typeof sidebarModuleVisible>[1]) =>
     sidebarModuleVisible(settings?.sidebarModules, id);
   const showPinnedSection = moduleVisible("pinnedSessions");
-  const showSessionsSection = moduleVisible("sessions");
   const showSessionSort = moduleVisible("sessionSort");
   const showNewSession = moduleVisible("newSession");
-  const showProjectsSection = moduleVisible("projects");
-  const showNewProject = moduleVisible("newProject");
   const showProjectNewTask = moduleVisible("projectNewTask");
   const prefetchSession = useAppStore((s) => s.prefetchSession);
   const selectSession = useAppStore((s) => s.selectSession);
   const newSession = useAppStore((s) => s.newSession);
   const forkSessionAction = useAppStore((s) => s.forkSession);
   const openProject = useAppStore((s) => s.openProject);
-  const refreshProject = useAppStore((s) => s.refreshProject);
   const clearProject = useAppStore((s) => s.clearProject);
   const activateProject = useAppStore((s) => s.activateProject);
   const renameProject = useAppStore((s) => s.renameProject);
@@ -317,15 +303,9 @@ export function Sidebar({
     anchorTop: number;
     anchorBottom: number;
   } | null>(null);
-  const {
-    card: sessionHoverCard,
-    show: revealSessionHoverCard,
-    hide: hideSessionHoverCard,
-    scheduleHide: scheduleSessionHoverCardHide,
-    keepVisible: keepSessionHoverCardVisible,
-    registerDismissGuard: registerSessionHoverCardDismissGuard,
-  } = useSessionHoverCard();
   const [expandedProjectSessions, setExpandedProjectSessions] = useState<Record<string, boolean>>({});
+  const [collapsedStatusGroups, setCollapsedStatusGroups] = useState<Record<string, boolean>>({});
+  const [sessionGrouping, setSessionGrouping] = useState(loadSidebarGrouping);
   const [recentSessionsLimit, setRecentSessionsLimit] = useState(RECENT_SESSIONS_INITIAL_COUNT);
   const [draggingSessionId, setDraggingSessionId] = useState<string | null>(null);
   const [dropProjectKey, setDropProjectKey] = useState<string | null>(null);
@@ -561,10 +541,10 @@ export function Sidebar({
       setSortOpen(false);
       setProjectMenu(null);
       setSectionMenu(null);
-      hideSessionHoverCard();
+
       setSessionMenu(sessionId);
     },
-    [hideSessionHoverCard],
+    [],
   );
 
   const openProjectRowMenu = useCallback(
@@ -665,13 +645,13 @@ export function Sidebar({
     // point (issue #1291). The session stays in the store so the chat surface
     // can still resolve its title, source, and capabilities when it is opened
     // from there.
-    const candidates = listableSessions(sessions)
+    // Keep unsent drafts out of every sidebar section. Live submission signals
+    // show the first turn immediately, before the host refreshes messageCount.
+    return listableSessions(sessions)
+      .filter((session) => session.messageCount > 0 || runningSessions[session.id]
+        || (session.id === activeSessionId && activeHasUserMessage))
       .filter((session) => showArchived || !sessionArchived(session, sessionMeta[session.id]));
-    // Empty sessions are durable sidebar rows now. Their message count, not
-    // their title, controls New Task reuse, so a manual rename never changes
-    // the empty-slot behavior.
-    return candidates;
-  }, [sessions, showArchived, sessionMeta]);
+  }, [sessions, showArchived, sessionMeta, runningSessions, activeSessionId, activeHasUserMessage]);
 
   const compareSessions = useCallback((a: SessionSummary, b: SessionSummary) => {
     const aMeta = sessionMeta[a.id] ?? {};
@@ -805,7 +785,7 @@ export function Sidebar({
   ]);
 
   // Look up project entries by normalized path so session rows can fetch the
-  // workspace name (and any other project metadata) for the hover card.
+  // workspace name (and any other project metadata) for session labels.
   const projectEntriesByPath = useMemo(() => {
     const map = new Map<string, ProjectEntry>();
     for (const entry of projectEntries) map.set(entry.key, entry);
@@ -978,63 +958,41 @@ export function Sidebar({
     [projectEntries, reorderProjectEntries],
   );
 
-  const showSessionHoverCard = useCallback((
-    session: SessionSummary,
-    target: HTMLElement,
-    temporary: boolean,
-  ) => {
-    const projectPath = session.projectPath ?? "";
-    const normalizedProjectPath = normalizeProjectPath(projectPath);
-    const entry = projectEntriesByPath.get(normalizedProjectPath ?? "");
-    revealSessionHoverCard({
-      session: { ...session, title: taskTitle(session.title) },
-      target,
-      temporary,
-      space: isRemoteSession(session)
-        ? `${session.remoteWorkspaceLabel ?? t("remote:workspace")} · ${session.remoteHostLabel ?? t("remote:remote")}`
-        : temporary ? t("nav.hoverCardTemporarySpace") : entry?.name ?? projectName(projectPath),
-      branch: entry?.branch,
-    });
-  }, [projectEntriesByPath, revealSessionHoverCard, t, taskTitle]);
-
   const temporarySessions = useMemo(
     () => filtered
       .filter((session) => !normalizeProjectPath(session.projectPath) && !(isRemoteSession(session) && session.remoteProjectId))
       .sort(compareSessions),
     [filtered, compareSessions],
   );
-  // Recent sessions: temporary chats plus every session shown under a retained
-  // project, so a project's newest work stays visible while it is folded.
-  const recentSessions = useMemo(
-    () => selectRecentSessions(
-      [...temporarySessions, ...projectEntries.flatMap((entry) => entry.sessions)],
-      pinnedSessionIds,
-    ),
-    [temporarySessions, projectEntries, pinnedSessionIds],
-  );
-  const { collaboration, visibleRecentSessions, recentNextPageCount, projectPages } = useSidebarFamilyPages(
-    recentSessions, projectEntries, pinnedSessionIds, projectCollapsed, expandedProjectSessions,
-    recentSessionsLimit, showSessionsSection, showProjectsSection,
-  );
-  const remoteProjectGroups = useMemo(() => groupRemoteProjectSessions(
-    filtered.filter((session) => isRemoteSession(session) && !pinnedSessionIds.has(session.id)), compareSessions,
-    displayProjectSort,
-  ), [filtered, pinnedSessionIds, compareSessions, displayProjectSort]);
-  // Flat ordered list of every visible session id — used for Shift+click range
-  // selection. Follows render order; a project session also listed under
-  // Recent keeps its first (Recent) position.
-  const flatSessionOrder = useMemo(() => {
-    const ids = new Set<string>();
-    for (const s of pinnedSessions) ids.add(s.id);
-    for (const { session } of visibleRecentSessions) ids.add(session.id);
-    for (const entry of projectEntries) {
-      for (const s of entry.sessions) {
-        if (!pinnedSessionIds.has(s.id)) ids.add(s.id);
-      }
+  // All project scopes share one status-organized list, including closed projects.
+  const recentSessions = useMemo(() => [...filtered].sort(compareSessions), [filtered, compareSessions]);
+  const collaboration = useSidebarCollaborations(recentSessions, null);
+  const statusGroups = useMemo(() => {
+    const families = projectSessionCollaborationSidebarRows(recentSessions, collaboration);
+    const groups: Record<"idle" | "working" | "input", typeof families> = { idle: [], working: [], input: [] };
+    for (const family of families) {
+      const members = [family.session, ...family.children];
+      const needsInput = members.some(session => (pendingPermissions[session.id]?.length ?? 0) > 0
+        || (pendingAsks[session.id]?.length ?? 0) > 0 || pendingPlans[session.id]?.status === "pending"
+        || collaboration.get(session.id)?.status === "waiting_permission");
+      const working = members.some(session => runningSessions[session.id]);
+      groups[needsInput ? "input" : working ? "working" : "idle"].push(family);
     }
-    for (const group of remoteProjectGroups) for (const session of group.sessions) ids.add(session.id);
-    return [...ids];
-  }, [pinnedSessions, visibleRecentSessions, projectEntries, pinnedSessionIds, remoteProjectGroups]);
+    return [
+      { id: "idle", label: "nav.sessionsIdle", families: groups.idle.slice(0, recentSessionsLimit), hidden: Math.max(0, groups.idle.length - recentSessionsLimit) },
+      { id: "working", label: "nav.sessionsWorking", families: groups.working, hidden: 0 },
+      { id: "input", label: "nav.sessionsNeedInput", families: groups.input, hidden: 0 },
+    ];
+  }, [recentSessions, collaboration, pendingPermissions, pendingAsks, pendingPlans, runningSessions, recentSessionsLimit]);
+  const sessionGroups = useMemo(() => sessionGrouping === "project"
+    ? groupProjectSessionFamilies(projectSessionCollaborationSidebarRows(recentSessions, collaboration),
+      new Map(projectEntries.map(entry => [entry.key, entry.name])), projectMeta, displayProjectSort, t("nav.temporarySessions"), recentSessionsLimit)
+    : statusGroups.map(group => ({ ...group, label: t(group.label) })),
+  [sessionGrouping, recentSessions, collaboration, projectEntries, projectMeta, displayProjectSort, t, recentSessionsLimit, statusGroups]);
+  const visibleRecentSessions = sessionGroups.flatMap(group => group.families);
+  // Selection ranges follow the currently rendered grouping and collapsed sections.
+  const flatSessionOrder = sessionGroups.filter(group => !collapsedStatusGroups[group.id]).flatMap(group => group.families.flatMap(family => [family.session.id, ...family.children.map(session => session.id)]));
+
 
   /** Handle multi-select click on a session row. Returns true if the click was consumed by multi-select. */
   const handleMultiSelectClick = (event: React.MouseEvent, sessionId: string): boolean => {
@@ -1126,9 +1084,7 @@ export function Sidebar({
               : "Permission required";
     const label = t(labelKey, { defaultValue: fallback });
     return (
-      <span className={`thread-item-status ${status}`} aria-label={label} title={label}>
-        {status === "completed" ? <IconCheck size={10} aria-hidden /> : null}
-        {status === "failed" ? <IconCircleAlert size={11} aria-hidden /> : null}
+      <span role="img" className={status === "selected" ? "sr-only" : `thread-item-status ${status}`} aria-label={label}>
       </span>
     );
   };
@@ -1192,9 +1148,9 @@ export function Sidebar({
     sessionPrefetchTimerRef.current = undefined;
   };
 
-  const openSessionFromHover = useCallback(async (sessionId: string) => {
+  const openSidebarSession = useCallback(async (sessionId: string) => {
     cancelSessionPrefetch();
-    hideSessionHoverCard();
+
     try {
       // A dead reference must fail visibly instead of selecting an empty chat.
       // The store's session list is the cheapest complete existence signal; an
@@ -1216,7 +1172,7 @@ export function Sidebar({
     } catch (error) {
       reportError(error);
     }
-  }, [focusComposer, hideSessionHoverCard, reportError, selectSession, t]);
+  }, [focusComposer, reportError, selectSession, t]);
 
   useEffect(() => cancelSessionPrefetch, []);
 
@@ -1251,7 +1207,7 @@ export function Sidebar({
   const toggleSessionPin = (session: SessionSummary) => {
     toggleSessionPinned(session.id);
     closeMenus(false);
-    // Pinning moves a row between lists, replacing its previous DOM node.
+    // Pinning reorders the row inside its status group.
     requestAnimationFrame(() => {
       const row = document.querySelector<HTMLElement>(
         `[data-sidebar-session-row="${CSS.escape(session.id)}"] [data-action="session-menu"]`,
@@ -1933,6 +1889,16 @@ export function Sidebar({
       label: t("nav.sortSessions", { defaultValue: "Sort sessions" }),
       items: [
         sidebarMenuGroup({
+          id: "grouping",
+          label: t("nav.groupSessions"),
+          options: (["status", "project"] as const).map(value => ({
+            id: `group-${value}`,
+            label: t(value === "project" ? "nav.groupByProject" : "nav.groupByStatus"),
+            selected: sessionGrouping === value,
+            onSelect: () => { setSessionGrouping(value); saveSidebarGrouping(value); closeMenus(); },
+          })),
+        }),
+        ...(showSessionSort ? [sidebarMenuGroup({
           id: "sort",
           label: t("nav.sortSessions", { defaultValue: "Sort sessions" }),
           options: (["recent", "oldest", "name", "created"] as const).map((value) => ({
@@ -1941,7 +1907,7 @@ export function Sidebar({
             selected: displaySessionSort === value,
             onSelect: () => setSort(value),
           })),
-        }),
+        })] : []),
         sidebarMenuSection({
           id: "view",
           label: t("nav.viewOptions", { defaultValue: "View" }),
@@ -1954,7 +1920,7 @@ export function Sidebar({
         }),
       ],
     }),
-    [displaySessionSort, menuSortLabel, setSort, showArchived, t, toggleShowArchived],
+    [sessionGrouping, closeMenus, showSessionSort, displaySessionSort, menuSortLabel, setSort, showArchived, t, toggleShowArchived],
   );
 
   const beginSessionDrag = useCallback(
@@ -2136,7 +2102,7 @@ export function Sidebar({
           if (!(target instanceof Element) || !event.currentTarget.contains(target) || target.closest("button, [data-action]")) return;
           if (handleMultiSelectClick(event, session.id)) return;
           cancelSessionPrefetch();
-          hideSessionHoverCard();
+
           void (temporary
             ? selectTemporarySession(session.id)
             : selectProjectSession(session));
@@ -2160,53 +2126,45 @@ export function Sidebar({
           );
         }}
       >
-        {status ? renderSessionStatus(status) : null}
         <button
           type="button"
           className="thread-item-main"
           onPointerEnter={() => scheduleSessionPrefetch(session.id)}
           onPointerLeave={cancelSessionPrefetch}
           onFocus={() => void prefetchSession(session.id).catch(() => undefined)}
-          onMouseEnter={(event) =>
-            showSessionHoverCard(session, event.currentTarget, temporary)
-          }
-          onMouseLeave={scheduleSessionHoverCardHide}
-          onFocusCapture={(event) =>
-            showSessionHoverCard(session, event.currentTarget, temporary)
-          }
-          onBlur={scheduleSessionHoverCardHide}
           onClick={(event) => {
             if (handleMultiSelectClick(event, session.id)) return;
             cancelSessionPrefetch();
-            hideSessionHoverCard();
+
             void (temporary
               ? selectTemporarySession(session.id)
               : selectProjectSession(session));
           }}
           aria-current={active ? "page" : undefined}
-          aria-describedby={sessionHoverCard?.session.id === session.id ? `session-hover-${session.id}` : undefined}
+
         >
+          <span className="thread-item-title">{deleting ? t("nav.deletingTask", { title }) : title}</span>
           {sessionPinned(session, meta) ? (
             <IconPin size={11} className="thread-item-pin" aria-hidden />
           ) : null}
-          {session.source === "pi-native" ? (
-            <span className="thread-item-source" title="Native Pi session">Pi</span>
+          {!options?.recent && session.source === "pi-native" ? (
+            <span className="thread-item-source">Pi</span>
           ) : null}
-          {isRemoteSession(session) && !options?.insideRemoteSection ? (
-            <span className="thread-item-source" title={session.remoteHostLabel}>{t("remote:remote")}</span>
+          {!options?.recent && isRemoteSession(session) && !options?.insideRemoteSection ? (
+            <span className="thread-item-source">{t("remote:remote")}</span>
           ) : null}
           <WorktreeBadge worktree={session.worktree} sessionId={session.id} />
-          <span className="thread-item-title">{deleting ? t("nav.deletingTask", { title }) : title}</span>
-          {options?.global ? (
+
+          {options?.global && !options.recent ? (
             <span
               className="thread-item-project"
-              title={options?.recent && normalizedProjectPath ? owningProject : undefined}
             >
               {owningProject}
             </span>
           ) : null}
         </button>
         {counts}
+        {status && status !== "running" ? renderSessionStatus(status) : null}
         <div className={cx("thread-item-meta", sessionMenu === session.id && "is-menu-open")}>
           {lastReplyDate ? (
             <span className="thread-item-last-reply">{lastReplyDate}</span>
@@ -2231,6 +2189,7 @@ export function Sidebar({
               openSessionRowMenu(session.id, event.currentTarget);
             }}
           >
+            {running ? renderSessionStatus("running") : null}
             <IconMore size={14} />
           </TooltipButton>
           {disclosure}
@@ -2252,199 +2211,10 @@ export function Sidebar({
     return (
       <SidebarCollaborationList families={families} index={collaboration}
         activeId={page === "chat" ? selectedSessionId ?? null : null} title={taskTitle}
-        onOpen={openSessionFromHover} renderRow={(session, parts) => renderSessionRow(session, options, parts)} />
+        onOpen={openSidebarSession} renderRow={(session, parts) => renderSessionRow(session, options, parts)} />
     );
   }
 
-  const renderProjectGroup = ({ entry, collapsedProject, visibleSessions, hiddenCount }: (typeof projectPages)[number]) => {
-    const projectId = projectDomId(entry.key);
-    const isMenuOpen = projectMenu === entry.key;
-
-    // The live counts cover every session in the group, including pinned and
-    // folded ones, because the header answers for the whole project.
-    const runSummary = summarizeProjectRuns(
-      entry.sessions,
-      runningSessions,
-      pendingPermissions,
-    );
-    const runIsLive = projectRunSummaryIsLive(runSummary);
-    const showRunBadge = runningAffordances.badge && runIsLive;
-    const showRunRail = runningAffordances.rail && runIsLive;
-    // Counts belong to one affordance only: the rail's figures stand in for
-    // the badge when it is switched off, so both on never prints them twice.
-    const showRunCount = runningAffordances.railCount && runIsLive;
-
-    const renderProjectSessions = (sessions: typeof visibleSessions) => (
-      <>
-        {renderSessionRows(sessions, { showLastReplyDate: settings?.sidebarSessionTime === true })}
-        {hiddenCount > 0 && (
-          <button type="button" className="sidebar-load-more" onClick={() => expandProjectSessions(entry.key)}>
-            {t("nav.loadMoreCount", { count: hiddenCount })}
-          </button>
-        )}
-      </>
-    );
-
-    return (
-      <section
-        key={entry.key}
-        className={`sidebar-session-group project-group ${entry.meta.archived ? "archived" : ""} ${runIsLive ? "has-running-sessions" : ""} ${showRunRail ? "has-run-rail" : ""} ${collapsedProject ? "is-collapsed" : ""} ${dropProjectKey === entry.key ? "is-drop-target" : ""} ${draggingProjectKey === entry.key ? "is-dragging" : ""} ${dropIndicator?.key === entry.key ? (dropIndicator.insertAfter ? "is-drop-after" : "is-drop-before") : ""}`}
-        aria-labelledby={projectId}
-        data-sidebar-project-group={entry.key}
-        data-current-workspace={entry.active ? "true" : undefined}
-        onDragOver={(event) => {
-          onProjectDropTargetOver(event, entry);
-        }}
-        onDragLeave={(event) => {
-          const relatedTarget = event.relatedTarget;
-          if (relatedTarget instanceof Node && event.currentTarget.contains(relatedTarget)) {
-            return;
-          }
-          onProjectDropTargetLeave(entry);
-        }}
-        onDrop={(event) => {
-          onProjectDropTargetDrop(event, entry);
-        }}
-      >
-        {showRunRail ? <ProjectRunRail summary={runSummary} /> : null}
-        <div
-          className="sidebar-session-group-header"
-          onClick={(event) => {
-            // Same one-target rule as a session row: the header's own controls
-            // stay the only spelled-out targets, so the gutter next to a hidden
-            // control still activates and toggles the group.
-            const target = event.target as HTMLElement | null;
-            if (target?.closest("button, [data-action]")) return;
-            void (async () => {
-              if (!entry.active && !(await selectProject(entry.path))) return;
-              setCollapsed(entry.path, !collapsedProject);
-            })();
-          }}
-          onContextMenu={(event) => {
-            if (projectReorderRef.current) {
-              event.preventDefault();
-              event.stopPropagation();
-              return;
-            }
-            event.preventDefault();
-            event.stopPropagation();
-            placeMenuAtPoint(event.clientX, event.clientY);
-            openProjectRowMenu(
-              entry.key,
-              event.currentTarget.querySelector<HTMLButtonElement>(
-                ".project-more",
-              ),
-            );
-          }}
-        >
-          <TooltipButton
-            type="button"
-            id={projectId}
-            className="sidebar-session-group-title project-toggle"
-            tooltip={entry.displayPath ?? entry.path}
-            tooltipDelayMs={500}
-            tooltipClassName="ui-tooltip-path"
-            ariaLabel={entry.name}
-            aria-describedby={`${projectId}-path-description`}
-            aria-expanded={!collapsedProject}
-            aria-controls={`${projectId}-sessions`}
-            aria-keyshortcuts="ArrowUp ArrowDown"
-            aria-grabbed={draggingProjectKey === entry.key}
-            data-action="toggle-project-collapse"
-            onDragStart={(event) => event.preventDefault()}
-            onPointerDown={(event) => beginProjectReorderPress(event, entry.key)}
-            onKeyDown={(event) => moveProjectWithKeyboard(event, entry.key)}
-            onClick={() => {
-              if (suppressProjectTitleClickRef.current) {
-                suppressProjectTitleClickRef.current = false;
-                return;
-              }
-              void (async () => {
-                if (!entry.active && !(await selectProject(entry.path))) return;
-                setCollapsed(entry.path, !collapsedProject);
-              })();
-            }}
-          >
-            <IconChevronDown
-              size={13}
-              className={`sidebar-disclosure-icon ${collapsedProject ? "collapsed" : ""}`}
-            />
-            {entry.meta.pinned ? (
-              <IconStar
-                size={13}
-                fill="currentColor"
-                className="sidebar-project-pin"
-                aria-hidden
-              />
-            ) : (
-              <IconFolder size={13} aria-hidden />
-            )}
-            <span>{entry.name}</span>
-            {showRunBadge ? <ProjectRunBadge summary={runSummary} /> : null}
-            {showRunCount ? <ProjectRunCount summary={runSummary} /> : null}
-            {entry.active ? <span className="sidebar-project-active-dot" aria-label={t("project.active", { defaultValue: "Active" })} /> : null}
-          </TooltipButton>
-          <span id={`${projectId}-path-description`} className="sr-only">
-            {entry.displayPath ?? entry.path}
-            {". "}
-            {t("project.reorder", { name: entry.name, defaultValue: "Reorder {{name}}" })}
-          </span>
-          <div className="sidebar-menu-wrap">
-            <TooltipButton
-              type="button"
-              className="thread-item-more project-more"
-              tooltip={t("project.openActions", { name: entry.name })}
-              ariaLabel={t("project.openActions", { name: entry.name })}
-              aria-haspopup="menu"
-              aria-expanded={isMenuOpen}
-              onClick={(event) => {
-                event.stopPropagation();
-                if (isMenuOpen) {
-                  closeMenus();
-                  return;
-                }
-                placeMenu(event);
-                openProjectRowMenu(entry.key, event.currentTarget);
-              }}
-            >
-              <IconMore size={14} />
-            </TooltipButton>
-          </div>
-          {showProjectNewTask ? (
-            <TooltipButton
-              type="button"
-              className="sidebar-session-group-add"
-              tooltip={entry.active ? t("project.newTask") : t("project.openAndNewTask", { defaultValue: "Open project and create task" })}
-              ariaLabel={entry.active ? t("project.newTask") : t("project.openAndNewTask", { defaultValue: "Open project and create task" })}
-              onClick={() => void createProjectSession(entry.path)}
-            >
-              <IconNewSession size={13} />
-            </TooltipButton>
-          ) : null}
-        </div>
-        <div
-          id={`${projectId}-sessions`}
-          className={`sidebar-session-group-body project ${collapsedProject ? "collapsed" : ""}`}
-          role="region"
-          aria-hidden={collapsedProject}
-          inert={collapsedProject ? true : undefined}
-        >
-          <div className="sidebar-session-group-clip">
-            <div className="sidebar-session-group-list">
-              {entry.sessions.length > 0 ? renderProjectSessions(visibleSessions) : (
-                <div className="sidebar-session-empty">{t("nav.noProjectSessions")}</div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  };
-
-  /**
-   * One panel renders whatever menu is open. The content builders above decide
-   * which rows exist, so this stays placement and nothing else.
-   */
   const renderFloatingMenu = () => {
     if (!menuPosition || typeof document === "undefined") return null;
     const position = { top: menuPosition.top, left: menuPosition.left };
@@ -2559,229 +2329,28 @@ export function Sidebar({
             data-nav="toggle-sidebar"
             onClick={onToggleSidebar}
           >
-            <IconSidebar size={15} />
+            <IconSidebar size={16} />
           </TooltipButton>
         </div>
       </div>
 
       <div className="sidebar-body no-drag" onScroll={() => closeMenus(false)}>
-        <SidebarPrimaryNav onNewTask={onNewTask} onBeforeNavigate={() => closeMenus(false)} />
+        <SidebarPrimaryNav onSearch={onSearch} onNewTask={onNewTask} onBeforeNavigate={() => closeMenus(false)} />
 
-        {pinnedSessions.length > 0 ? (
-          <section
-            className="sidebar-pinned-sessions"
-            aria-labelledby="sidebar-pinned-label"
-            data-sidebar-session-section="pinned"
-          >
-            <div className="sidebar-list-toolbar sidebar-list-toolbar-secondary">
-              <span id="sidebar-pinned-label" className="sidebar-list-label">
-                {t("nav.pinnedSessions")}
-              </span>
-            </div>
-            <div className="sidebar-session-group-body pinned" onScroll={() => closeMenus(false)}>
-              {renderSessionRows(pinnedSessions, { global: true })}
-            </div>
-          </section>
-        ) : null}
-
-        {showSessionsSection ? (
-          <section
-            className={cx("sidebar-standalone-sessions", !showProjectsSection && "is-fill")}
-            aria-labelledby="sidebar-standalone-sessions-label"
-            data-sidebar-session-section="temporary"
-          >
-            <div
-              className="sidebar-list-toolbar sidebar-list-toolbar-secondary"
-              data-sidebar-section="sessions"
-              onContextMenu={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                openSectionMenu("sessions", event.clientX, event.clientY);
-              }}
-              onPointerDown={(event) => {
-                // Keep native drag/text selection from eating the secondary click path.
-                if (event.button === 2) event.preventDefault();
-              }}
-            >
-              <span id="sidebar-standalone-sessions-label" className="sidebar-list-label">
-                {t("nav.recentSessions")}
-              </span>
-              <div className="sidebar-toolbar-actions">
-                {showSessionSort ? (
-                  <div className="sidebar-menu-wrap">
-                    <TooltipButton
-                      type="button"
-                      className={`sidebar-toolbar-button ${sortOpen ? "active" : ""}`}
-                      data-action="session-sort"
-                      ariaLabel={t("nav.sortSessions", { defaultValue: "Sort sessions" })}
-                      tooltip={t("nav.sortSessions", { defaultValue: "Sort sessions" })}
-                      aria-haspopup="menu"
-                      aria-expanded={sortOpen}
-                      onClick={(event) => {
-                        if (sortOpen) {
-                          closeMenus();
-                          return;
-                        }
-                        placeMenu(event);
-                        menuTriggerRef.current = event.currentTarget;
-                        setSessionMenu(null);
-                        setProjectMenu(null);
-                        setSectionMenu(null);
-                        setSortOpen(true);
-                      }}
-                    >
-                      <IconArrowUpDown size={14} />
-                    </TooltipButton>
-                  </div>
-                ) : null}
-                {showNewSession ? (
-                  <TooltipButton
-                    type="button"
-                    className="sidebar-toolbar-button"
-                    data-action="new-standalone-session"
-                    tooltip={t("nav.newTemporarySession")}
-                    ariaLabel={t("nav.newTemporarySession")}
-                    onClick={() => void createSession({ projectPath: null })}
-                  >
-                    <IconNewSession size={14} />
-                  </TooltipButton>
-                ) : null}
-              </div>
-            </div>
-            <div
-              className="sidebar-session-group-body standalone"
-              onScroll={() => {
-                if (sessionMenu || projectMenu || sectionMenu || sortOpen) closeMenus(false);
-              }}
-              onContextMenu={(event) => {
-                if ((event.target as Element).closest?.("[data-sidebar-session-row]")) return;
-                event.preventDefault();
-                event.stopPropagation();
-                openSectionMenu("sessions", event.clientX, event.clientY);
-              }}
-            >
-              {visibleRecentSessions.length > 0 ? (
-                <>
-                  {renderSessionRows(visibleRecentSessions, { global: true, recent: true })}
-                  {recentNextPageCount > 0 ? (
-                    <button
-                      type="button"
-                      className="sidebar-load-more"
-                      data-action="recent-sessions-load-more"
-                      onClick={() => setRecentSessionsLimit(nextRecentSessionsLimit)}
-                    >
-                      {t("nav.loadMoreCount", { count: recentNextPageCount })}
-                    </button>
-                  ) : null}
-                </>
-              ) : (
-                <div className="sidebar-session-empty">{t("nav.noRecentSessions")}</div>
-              )}
-            </div>
-          </section>
-        ) : null}
-
-        {showProjectsSection ? (
-          <>
-            <div
-              className="sidebar-list-toolbar"
-              data-sidebar-section="projects"
-              onContextMenu={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                openSectionMenu("projects", event.clientX, event.clientY);
-              }}
-              onPointerDown={(event) => {
-                if (event.button === 2) event.preventDefault();
-              }}
-            >
-              <span className="sidebar-list-label">{t("nav.projects")}</span>
-              {showNewProject ? (
-                <TooltipButton
-                  type="button"
-                  className="sidebar-toolbar-button"
-                  data-action="new-project"
-                  tooltip={t("nav.newProject")}
-                  ariaLabel={t("nav.newProject")}
-                  onClick={() => void openProjectPicker()}
-                >
-                  <IconNewProject size={14} />
-                </TooltipButton>
-              ) : null}
-            </div>
-
-            <div
-              className={`sidebar-session-groups px-0.5 ${projectsDropActive ? "is-drop-target" : ""}`}
-              onScroll={() => {
-                if (sessionMenu || projectMenu || sectionMenu || sortOpen) closeMenus(false);
-              }}
-              onContextMenu={(event) => {
-                if (
-                  (event.target as Element).closest?.(
-                    "[data-sidebar-session-row], [data-sidebar-project-group]",
-                  )
-                ) {
-                  return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                openSectionMenu("projects", event.clientX, event.clientY);
-              }}
-              onDragEnter={(event) => {
-                if (hasComposerFileDrag(event.dataTransfer)) event.preventDefault();
-              }}
-              onDragOver={onProjectsAreaDragOver}
-              onDragLeave={onProjectsAreaDragLeave}
-              onDrop={onProjectsAreaDrop}
-            >
-              {projectPages.length > 0 ? projectPages.map(renderProjectGroup) : (
-                <section className="sidebar-session-group" aria-labelledby="sidebar-project-group-label">
-                  <div className="sidebar-session-group-header">
-                    <button type="button" id="sidebar-project-group-label" className="sidebar-session-group-title" onClick={() => void openProjectPicker()}>
-                      <IconFolder size={13} />
-                      <span>{t("project.open")}</span>
-                    </button>
-                  </div>
-                </section>
-              )}
-              {remoteProjectGroups.length > 0 ? (
-                <>
-                  {/* Host-owned groups read as their own section, the same way
-                      the retained project list does, instead of trailing it
-                      unlabelled. */}
-                  <div className="sidebar-list-subheader" data-sidebar-section="remote">
-                    <span className="sidebar-list-label">
-                      {t("nav.remoteProjects", { defaultValue: "Remote" })}
-                    </span>
-                  </div>
-                  <RemoteProjectGroups groups={remoteProjectGroups}
-                    renderSessions={(sessions) => sessions.map(session => renderSessionRow(session, {
-                      temporary: false,
-                      showLastReplyDate: settings?.sidebarSessionTime === true,
-                      insideRemoteSection: true,
-                    }))} />
-                </>
-              ) : null}
-            </div>
-          </>
-        ) : null}
+        <SidebarSessionList groups={sessionGroups} collapsed={collapsedStatusGroups} sortOpen={sortOpen}
+          onToggle={id => setCollapsedStatusGroups(current => ({ ...current, [id]: !current[id] }))}
+          onLoadMore={() => setRecentSessionsLimit(nextRecentSessionsLimit)} onScroll={() => closeMenus(false)}
+          renderRows={families => renderSessionRows(families, { global: true, recent: true })}
+          onOpenSort={event => {
+            if (sortOpen) { closeMenus(); return; }
+            placeMenu(event);
+            menuTriggerRef.current = event.currentTarget;
+            setSessionMenu(null); setProjectMenu(null); setSectionMenu(null); setSortOpen(true);
+          }} />
 
         <SidebarFooter />
       </div>
       {renderFloatingMenu()}
-      {sessionHoverCard ? (
-        <SessionHoverCard
-          key={sessionHoverCard.session.id}
-          card={sessionHoverCard}
-          runningSessions={runningSessions}
-          pendingPermissions={pendingPermissions}
-          refreshProject={refreshProject}
-          onOpenSession={openSessionFromHover}
-          keepVisible={keepSessionHoverCardVisible}
-          scheduleHide={scheduleSessionHoverCardHide}
-          registerDismissGuard={registerSessionHoverCardDismissGuard}
-        />
-      ) : null}
       <WorktreeDialogs />
       <WorktreeBehindWatcher />
       {renameFor ? (

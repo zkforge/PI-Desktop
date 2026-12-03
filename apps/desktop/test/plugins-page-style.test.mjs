@@ -37,9 +37,7 @@ test("plugins page styles use design tokens in both themes", () => {
   assert.match(section, /\.plugins-search\s*\{[\s\S]*?--ds-text-primary/);
   assert.match(section, /\.plugins-modal\s*\{[\s\S]*?--ds-bg-elevated-opaque/);
   assert.match(section, /\.plugins-installed-mark\s*\{[\s\S]*?--ds-success/);
-  // The permission-review veil is a token now (issue #341): light's 32% ink sits
-  // in the light token block instead of a literal `:root[data-theme]` override,
-  // and dark reads the same token from the base rule.
+  // The permission veil follows the built-in palette's scrim token.
   assert.match(
     section,
     /\.plugins-modal-backdrop\s*\{[^}]*background:\s*var\(--ds-modal-veil\)/,
@@ -57,16 +55,14 @@ test("plugins page styles use design tokens in both themes", () => {
   assert.match(section, /\.plugins-title-icon\s*\{[\s\S]*?width:\s*24px[\s\S]*?height:\s*24px/);
   assert.match(section, /\.plugins-title-copy \.page-title\s*\{[\s\S]*?font-size:\s*var\(--text-lg\)[\s\S]*?font-weight:\s*var\(--font-weight-medium-plus\)/);
   assert.match(section, /\.plugins-header-actions > \.btn\s*\{[\s\S]*?min-height:\s*30px[\s\S]*?padding:\s*5px 10px/);
-  assert.match(section, /\.plugins-header-menu:focus-visible\s*\{[\s\S]*?box-shadow:/);
+  assert.doesNotMatch(section, /\.plugins-header-menu:focus-visible\s*\{[^}]*box-shadow:/);
+  assert.match(stylesSource, /^:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--ds-focus\);[^}]*outline-offset:\s*2px;/m);
 
-  assert.match(
-    stylesSource,
-    /\.btn-primary\s*\{[\s\S]*?background:\s*var\(--ds-accent\);[\s\S]*?color:\s*var\(--ds-bg-primary\);/,
-  );
-  assert.match(
-    stylesSource,
-    /\.btn-secondary\s*\{[\s\S]*?background:\s*var\(--ds-bg-secondary\);[\s\S]*?color:\s*var\(--ds-text-primary\);[\s\S]*?--ds-border-default/,
-  );
+  const button = stylesSource.match(/\.btn-primary,\s*\.btn-secondary\s*\{([^}]*)\}/)?.[1];
+  assert.ok(button);
+  assert.match(button, /color:\s*var\(--ds-text-primary\)/);
+  assert.doesNotMatch(button, /background:|border:|box-shadow:/);
+  assert.match(stylesSource, /\.btn:hover:not\(:disabled\)\s*\{[^}]*background:\s*var\(--ds-bg-hover\)/);
 });
 
 test("plugins page styles tier permission risk with semantic tokens", () => {

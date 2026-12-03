@@ -1,9 +1,10 @@
+import { navigatePickerRows } from "./menu-keyboard";
 import type { Dispatch, SetStateAction } from "react";
 import type { TFunction } from "i18next";
 import type { GlobalPermissionMode, Mode } from "@pi-desktop/shared";
 import { AnchoredMenu } from "../../../components/settings/AnchoredMenu";
 import { TooltipButton } from "../../../components/ui";
-import { IconCheck, IconChevronDown } from "../../../components/icons";
+import { IconCheck } from "../../../components/icons";
 import { PERMISSION_MODE_I18N_KEYS } from "../../../lib/permission-mode-labels";
 
 /** Controlled permission UI shared by conversations and task drafts. */
@@ -26,9 +27,17 @@ export function ComposerPermissionPicker({t, mode, composerPermissionMode,
           onClose={() => setPermissionOpen(false)}
           menuClassName="composer-permission-menu"
           label={t("chat.permissionMode")}
-          role="menu"
+          onMenuKeyDown={(event) => {
+        navigatePickerRows(event);
+        if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+        const index = /^[1-9]$/.test(event.key) ? Number(event.key) - 1 : -1;
+        const option = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[index];
+        if (option && !option.disabled && option.getAttribute("aria-disabled") !== "true") { event.preventDefault(); option.click(); }
+      }}
+      role="menu"
           align="start"
           side="top"
+      gap={4}
           trigger={(ref) => (
             <TooltipButton
               ref={ref}
@@ -59,11 +68,11 @@ export function ComposerPermissionPicker({t, mode, composerPermissionMode,
               <span className="text-sm">
                 {t(PERMISSION_MODE_I18N_KEYS[composerPermissionMode])}
               </span>
-              <IconChevronDown size={12} />
             </TooltipButton>
           )}
         >
-          {(["ask", "accept-edits", "auto"] as const).map((candidate) => (
+          <div className="composer-picker-heading">{t("settings.mode")}</div>
+          {(["ask", "accept-edits", "auto"] as const).map((candidate, index) => (
             <button
               key={candidate}
               type="button"
@@ -78,8 +87,9 @@ export function ComposerPermissionPicker({t, mode, composerPermissionMode,
             >
               <span className="flex-1 text-left">
                 {t(PERMISSION_MODE_I18N_KEYS[candidate])}
+                <span className="composer-menu-description">{t(`${PERMISSION_MODE_I18N_KEYS[candidate]}Description`)}</span>
               </span>
-              {composerPermissionMode === candidate ? <IconCheck size={13} /> : null}
+              {composerPermissionMode === candidate ? <IconCheck size={16} /> : null}<span className="composer-option-number">{index + 1}</span>
             </button>
           ))}
         </AnchoredMenu>

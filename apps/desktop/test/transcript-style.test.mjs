@@ -9,6 +9,7 @@ import { readTranscriptSource } from "./helpers/transcript-source.mjs";
 import { readSharedTypesSource } from "./helpers/shared-types-source.mjs";
 
 const stylesSource = await loadStyles();
+const ccdStyles = await readFile(new URL("../src/styles/transcript-ccd.css", import.meta.url), "utf8");
 const transcriptSource = await readTranscriptSource();
 const inspectorSource = await readFile(
   new URL("../src/components/ContextUsageInspector.tsx", import.meta.url),
@@ -26,16 +27,9 @@ test("user turns keep a compact right-aligned plate", () => {
   )?.[1];
   assert.ok(userBubbleStyles);
   assert.match(stylesSource, /\.message-row\.user \{\s*justify-content:\s*flex-end;/);
-  assert.match(
-    stylesSource,
-    /\.message-row\.user \.message-col \{[\s\S]*?width:\s*min\(max-content,\s*82%,\s*600px\);[\s\S]*?max-width:\s*min\(82%,\s*600px\);[\s\S]*?align-items:\s*flex-end;/,
-  );
-  // The wrap constraint lives on the column; the bubble is max-content so a
-  // percentage chip cap cannot stretch it to the 82%/600px ceiling.
-  assert.match(
-    userBubbleStyles,
-    /width:\s*max-content;[\s\S]*?max-width:\s*100%;[\s\S]*?background:\s*color-mix\(in oklab,\s*var\(--ds-text-primary\) 8%,\s*transparent\);/,
-  );
+  assert.match(ccdStyles, /\.message-row\.user \.message-col \{[^}]*width: min\(max-content, 80%\);[^}]*max-width: 80%;/);
+  assert.match(userBubbleStyles, /width:\s*max-content;[\s\S]*?max-width:\s*100%;/);
+  assert.match(ccdStyles, /\.message-row\.user \.message-bubble \{[^}]*background: var\(--ds-tile-deep\);/);
   assert.doesNotMatch(userBubbleStyles, /var\(--ds-accent\)/);
 });
 

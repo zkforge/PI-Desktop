@@ -43,6 +43,7 @@ import {
   GripVertical,
   Globe2,
   GitFork,
+  Layers,
   GitPullRequestArrow,
   Image,
   Info,
@@ -101,6 +102,7 @@ import {
   Webhook,
   Wifi,
   Workflow,
+  WandSparkles,
   Wrench,
   X,
   Zap,
@@ -170,6 +172,7 @@ export const IconNewProject = icon(FolderPlus);
 export const IconGripVertical = icon(GripVertical);
 export const IconFileText = icon(FileText);
 export const IconGlobe = icon(Globe2);
+export const IconLayers = icon(Layers);
 export const IconBranch = icon(GitFork);
 export const IconTerminal = icon(Terminal);
 export const IconPencil = icon(PencilLine);
@@ -233,6 +236,7 @@ export const IconUser = icon(UserRound);
 export const IconKey = icon(KeyRound);
 export const IconLogOut = icon(LogOut);
 export const IconSparkles = icon(Sparkles);
+export const IconWand = icon(WandSparkles);
 export const IconListChecks = icon(ListChecks);
 /** Goal mode: an outcome to reach, as opposed to Plan's list of steps. */
 export const IconTarget = icon(Target);

@@ -876,57 +876,22 @@ with only Host API controlled. Running-turn configuration remains queued.
 
 - **Preconditions**: One catalogued reasoning model, one non-reasoning model,
   and one unknown free-form model id.
-- **Steps**: 1) Open the Composer model × reasoning chip. 2) Confirm the root
-  contains the model list plus a segmented reasoning control in the footer
-  with one labeled column per supported level; confirm every level keeps a
-  visible label, each centered in its column. 3) Drag and click the control
-  across multiple supported levels and click a label, confirming the chip
-  updates while the menu stays open and the raised pill sits under the
-  selected label. 4) Open Model, search for a model, and select a
-  model from a provider group; confirm the menu remains open at the root.
-  5) Open Reasoning level and choose a level from the radio list. 6) Repeat
-  with a non-reasoning provider and an unknown free-form model id; exercise
-  Escape, outside click, Up/Down, Enter, Left, and the slider's arrow keys.
-  In both roomy and crowded toolbars, switch `omit`, `low`, `high`, `max`,
-  and `off` without closing the menu: its horizontal position stays stable,
-  and the trigger stays inside its slot, including with a long model name.
-  Moving the anchor and dispatching a viewport resize must reposition the
-  menu without an event-target type error. Automated geometry coverage:
-  `node scripts/e2e-composer-thinking-layout.mjs` (isolated Electron fixture,
-  production React picker and compiled styles; no live providers).
-  Repeat native mouse press/release to open, select the first and subsequent
-  reasoning levels, close, and reopen three times with motion enabled. The
-  menu must retain its opening position on every selection; synthetic DOM
-  `click()` alone does not exercise the trigger's `:active` transition.
-  Hover each dot and its label: the corresponding label highlights. Unfilled
-  dots brighten and enlarge slightly; filled dots and the selected thumb stay unchanged
-  without shifting the menu. Move outside: the preview clears and the selected
-  value remains unchanged. Reduced motion disables hover transitions.
-  Click a non-adjacent level and verify the thumb travels through intermediate
-  positions while the selected value already equals the target. Interrupt
-  travel with another click; the thumb retargets without jumping to the old
-  start, and only the clicked levels are submitted. Check save failure,
-  stale completion, remount, and 3/5/7/8-stop alignment. At each stop, verify
-  the fill covers the first dot's left edge and still ends at the thumb center.
-  Native range dragging
-  follows immediately; arrow keys retain focus and update the selection.
-  With reduced motion enabled, the target is shown without a transition.
-- **Expected**: The chip is in the right toolbar with a Bot icon; any
-  explicitly installed plugin text actions appear after it and before
-  Send/Abort. The host has no built-in prompt-enhancement action. Off omits the
-  level text. The single anchored menu replaces its root
-  with an in-place back row and submenu, never opens tabs or a second popover,
-  and always reopens at the root. Model search filters sticky provider groups;
-  reasoning levels come from `omit` then the selected model binding's enabled
-  levels in canonical order. The root carries a drag slider with one labeled
-  stop per level directly beneath the Reasoning level entry when more than
-  one level is listed (a single-level binding hides the slider). Dragging
-  across several stops persists only the last pending level; tick labels are
-  not tab stops. Slider and tick commits update the chip immediately while
-  the menu stays at the root. The Reasoning level entry opens the radio list,
-  which uses radio semantics, a trailing check, and the current model support
-  note. Selecting either value immediately updates the chip and root value,
-  clears model filtering, and keeps the menu open. A
+- **Steps**: Open the model chip and select each pinned row with digits 1–4.
+  Open More models with pointer and keyboard, search across providers, pin and
+  unpin rows, and verify the fifth pin is disabled with a tooltip. Restart and
+  confirm pins persist; unavailable references disappear and empty pins use
+  the default four. Open Reasoning level by hover/click/Right and choose every
+  available level. Verify Left returns, Escape restores chip focus, and existing
+  search arrows/Enter work. Check narrow-window placement and reduced motion.
+  Eligible conversation models show the existing Fast mode switch and model
+  settings remains the final plain action. Check mode and permission menu
+  numbers, blue checks, descriptions and digit selection without bypassing
+  unavailable/disabled states or permission confirmation.
+- **Expected**: The root is a compact elevated card; model names keep their
+  current chip text. Reasoning is a checked side-menu list with no slider.
+  Existing configuration IPC, serialized level commits, errors and capability
+  constraints remain intact. Search/provider/recent sections stay in More
+  models. Pin operations never select a model or replace a fifth pin. A
   non-reasoning or unknown model starts at `off`, but an explicit Settings
   binding can make its configured levels available; discovery never promotes it
   automatically. Refreshing discovered model data cannot overwrite the binding.

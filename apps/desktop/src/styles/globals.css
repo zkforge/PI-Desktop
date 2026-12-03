@@ -10,6 +10,7 @@
   Reordering these imports changes rendering.
 */
 @import "./tokens.css";
+@import "./fonts.css";
 @import "./base.css";
 @import "./chrome.css";
 @import "./chat-shell.css";
@@ -40,4 +41,13 @@
 @import "./plugin-pages.css";
 @import "./extensions.css";
 @import "./plugin-launcher.css";
+@import "./sidebar-navigation.css";
+@import "./motion.css";
 @import "./responsive.css";
+@import "./composer-layout.css";
+@import "./companion.css";
+@import "./transcript-ccd.css";
+
+@import "./session-controls.css";
+@import "./overlays-ccd.css";
+@import "./settings-ccd.css";

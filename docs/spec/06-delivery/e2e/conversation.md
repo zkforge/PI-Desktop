@@ -1,5 +1,23 @@
 # E2E Scenarios: Conversation and Sessions
 
+## E2E-CCD-TRANSCRIPT — Conversation presentation and preserved controls
+
+- **Steps**: Open a local conversation, activate its title and select Rename.
+  Expand and collapse a process row. Read prose, a one-line fence and a changed
+  file summary in both themes; focus Copy and inspect running progress.
+- **Expected**: No tab strip; the existing editor opens. Disclosure triangles
+  trail the text and `aria-expanded` follows the visible body. Code has no
+  language band and its copy control is pinned top-right. Table controls also
+  overlay the card at a 4px inset, reveal on keyboard focus, and occupy no
+  separate row. A one-line quote is 20px high with no vertical padding.
+  The project chip stays readable while the title shrinks; reply metadata and
+  actions share a 24px row without filled pills. Diff counts follow
+  the added/removed tokens. Original running artwork occupies a 24px seat.
+  Prose, bubble, table, file-row and scroll-edge geometry follow the design system.
+- **Coverage**: `apps/desktop/test/transcript-ccd-user-path.test.mjs` exercises
+  the production React components in isolated host Chromium. Transcript and
+  theme-surfaces Electron suites cover integration.
+
 ## E2E-SUBAGENT-styles
 
 Start two delegates in a local session with the default **Topology** style.
@@ -2090,23 +2108,21 @@ this does not claim an installed full-app settings journey.
 - **Preconditions**: App running in both English and zh-CN locales, with an
   empty home and a docked transcript available.
 - **Steps**: 1) Inspect the expanded and collapsed sidebar. 2) Inspect the
-  empty-home hero and docked composer. 3) Observe the eight-frame mascot GIF
-  looping in place, move the pointer over it, and confirm its cadence and
-  geometry do not change. Enable reduced motion and confirm the still first
-  frame is shown. 4) Focus the footer Settings and Plugins icons, then each
-  project/Temporary session create control. 5) Open Settings and the composer
-  input.
-- **Expected**: Visible shell identity reads `PI-Desktop`; the empty-home hero
-  renders the theme-matching 100px `HomeMascotLogo` GIF with a short idle hold
-  and a looping wave. Pointer hover does not alter the cadence or geometry,
-  and reduced motion shows the matching still first frame.
-  The expanded/collapsed
-  sidebar renders the derived `src/assets/brand/logo-*.png` asset through `BrandLogo`
-  and the docked composer prompt row has no leading
-  brand icon or reserved icon slot and its text aligns directly with the input
-  gutter. The right Composer toolbar shows a Bot model × reasoning chip and
-  the single submit slot; an installed plugin may contribute text actions
-  between them. Without such a plugin no prompt-enhancement action appears.
+  empty-home greeting and docked composer. 3) Confirm both artwork seats are
+  empty and remain so with reduced motion. 4) Focus each existing composer
+  control and open its menu with the keyboard. 5) Narrow the composer column.
+- **Expected**: Existing localized greeting copy names the selected project.
+  The greeting is left-aligned near the top; its mark seat is 24×24. The
+  companion seat is 36×24 and appears only on home. The input card remains
+  bottom-docked with identical geometry after the first message. Its attach,
+  existing Live Voice and return-arrow Send use 24px boxes; running with an
+  empty draft shows a ring-and-square Stop. Disabled Send has no filled disc.
+  Status remains one 28px line with 20px chips. Only the model name truncates;
+  effort and permission remain visible. Mode and permission are text-only.
+  Model/effort is one chip followed by the 14px context ring. All composer
+  menus open upward with 4px separation, a blue selection check without fill,
+  and hover/keyboard fill. Model search is a bare hairline row and only the
+  option list scrolls. Existing plugin enhancement/undo actions remain.
   The footer Settings and Plugins actions are compact icon buttons;
   Plugins sits immediately to the right of Settings and exposes a localized
   accessible name. Every scoped session-creation control uses the dedicated
@@ -2115,8 +2131,7 @@ this does not claim an installed full-app settings journey.
 - **Specs linked**: `04-ux/01-ui-ia.md`, `04-ux/07-ui-design-system.md`,
   `04-ux/08-component-spec.md`, `04-ux/09-interaction-patterns.md`,
   `08-meta/decisions-log.md` (D094/D160/D293),
-  `../../adr/0031-icon-free-composer-prompt-row.md`,
-  `../../adr/0152-eight-frame-empty-home-mascot-gif.md`
+  `../../adr/0031-icon-free-composer-prompt-row.md`
 - **Acceptance**: Quality (brand consistency and key operations feel polished)
 - **Milestone**: M5
 - **Status**: Unit-covered (`renderer-branding.test.mjs`); scenario Documented
@@ -3196,7 +3211,8 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
     scrollport's bottom edge, so a transcript pinned to its end keeps its last
     row fully opaque and the conversation pane's own surface - including a
     contributed theme's background - stays visible behind the dock.
-  - The Plan/Goal approval bar paints `--ds-bg-composer` with `--ds-shadow-composer` rather than the in-flow `--ds-tile` wash, so it remains a readable plate over the transparent composer dock.
+  - The Plan/Goal approval bar uses the opaque `--ds-bg-composer` plate and
+    palette-specific `--ds-shadow-composer` over the transparent dock.
   - The retry hover tooltip mixes the error tint over `--ds-bg-elevated-opaque`, so transcript text does not show through.
   - The retry tooltip is capped to the room above the tail status row and
     scrolls the remainder, so a long provider message keeps its first lines
@@ -4697,7 +4713,7 @@ command, a delegate, and an explicit Stop. Accepted input is delivered once.
   live, omits the duration when none was recorded, and never repeats the current
   command. Confirm the top-level header shows exactly status, recorded duration
   and direct tool/search count; its caret sits immediately after the tool count;
-  a hairline underlines the row; hovering changes only the text colour with no
+  the row has no border; hovering changes only the text colour with no
   background fill; and a failed turn does not add an issue count. Review the
   nested path, including independent group/item toggles, a
   singleton segment, literal-final-item leaf selection, failure/denial/recovery,
@@ -4739,7 +4755,7 @@ command, a delegate, and an explicit Stop. Accepted input is delivered once.
   compaction and recovery while those stages are live, omits a duration the
   transcript did not record, and never repeats the current command. It carries
   only status, duration and direct tool/search count, with the caret immediately
-  after the tool count, a hairline under the row, text-colour-only hover, and no
+  after the tool count, a borderless row, text-colour-only hover, and no
   issue count. Nested group headers and run rows share the turn header's left
   edge. When `Show thinking` is off, no completed reasoning row renders, and only
   the live whole-run TextShimmer `Thinking` indicator remains while reasoning
@@ -4775,7 +4791,7 @@ command, a delegate, and an explicit Stop. Accepted input is delivered once.
   the renderer's mode wiring, Thinking defaults and TextShimmer,
   `apps/desktop/test/turn-process-header.test.mjs` covers the top-level header's
   status/duration/tool-count composition and the absence of issue counts,
-  `apps/desktop/test/turn-process-header-style.test.mjs` covers its hairline and
+  `apps/desktop/test/turn-process-header-style.test.mjs` covers its borderless row and
   text-only hover,
   `apps/desktop/test/transcript-display-mode-settings.test.mjs` covers the
   Settings row and search indexing, and
@@ -5186,3 +5202,33 @@ Build two actual runtimes with identical configuration and different scratch dir
 - **Specs linked**: `04-ux/08-component-spec.md`
 - **Status**: Renderer interactions and resize covered by
   `apps/desktop/test/subagent-conversation-user-path.test.mjs`.
+
+### Message toolbar relative timestamps
+
+- Open a conversation with user and assistant messages of different ages: under
+  one minute shows just now, then whole minutes, hours, and days in the app locale.
+- Leave the conversation open: labels refresh each minute without another message.
+- Hover a timestamp to see its full local date and time; missing or invalid dates
+  show no label. Switch languages and verify labels follow the selected locale.
+
+### Context source inspection
+
+- Send a local request with global/project instructions and a Skill catalog. Expand
+  Context sources and verify paths, catalog-only badges, generated prompt preview,
+  and the actual tool definitions. No file is opened merely by expanding a group.
+- Load a Skill and Read a file, then let the next request run. Inspect the Skill's
+  recorded SKILL.md location and file read output, including any truncation notice.
+  Failed reads must not appear as included files.
+- Compact and continue. Files absent from the retained request must disappear from
+  its new snapshot; the previous snapshot remains timestamped until that request.
+- Switch sessions during loading; no sources or preview from the previous session
+  may appear. Verify unavailable state after runtime disposal/restart, remote/native
+  sessions, retry after errors, copy-path feedback, keyboard dismissal and pagination.
+- Automated runtime coverage: `context-sources.test.ts`; instruction source metadata
+  coverage: `project-instructions.test.ts`. UI interactions require desktop checking.
+
+Context category reference layout: verify tool/Skill groups initially expand,
+rows sort by descending estimate, previews open from underlined names, card
+titles collapse their bodies, and summary/source estimates never double count
+instructions or catalogs. Percentages use model window capacity; estimates are
+explicitly labeled and do not replace provider-reported total occupancy.

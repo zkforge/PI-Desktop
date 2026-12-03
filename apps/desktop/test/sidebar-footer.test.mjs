@@ -47,20 +47,19 @@ test("footer keeps only Settings and the version chip", () => {
   assert.doesNotMatch(sidebarSource, /openLogs/);
 });
 
-test("footer sits on the sidebar content grid without a hairline", () => {
+test("footer sits on the sidebar content grid with a hairline", () => {
   const block = globalStyles.match(/\.sidebar-footer\s*\{[^}]+\}/)?.[0] ?? "";
   // Zero side padding keeps the chip text and trailing icon aligned with the
-  // nav rows that .sidebar-body already insets by 8px. D297: the footer is set
-  // apart from the nav by `margin-top: auto` and its own padding, not a rule.
+  // nav rows that .sidebar-body already insets by 10px.
   assert.match(block, /padding:\s*7px 0 2px/);
-  assert.doesNotMatch(block, /border-top/);
-  assert.match(globalStyles, /\.footer-build\s*\{[^}]*padding:\s*5px 8px/s);
+  assert.match(block, /border-top: 1px solid var\(--ds-border-subtle\)/);
+  assert.match(globalStyles, /\.footer-build\s*\{[^}]*padding:\s*0 10px/s);
 });
 
-test("footer Settings entry shares the 32px control line", () => {
+test("footer Settings entry shares the 28px control line", () => {
   const block = globalStyles.match(/\.footer-settings\s*\{[^}]+\}/)?.[0] ?? "";
-  assert.match(block, /height:\s*32px/);
-  assert.match(block, /transition:[^;]*var\(--motion-duration-fast\)/);
+  assert.match(block, /height:\s*28px/);
+  assert.match(block, /transition:[^;]*var\(--motion-interaction\)/);
   assert.doesNotMatch(globalStyles, /\.footer-action\s*\{/);
 });
 

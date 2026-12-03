@@ -49,7 +49,7 @@ export function composerModelsForProvider(
       binding?.contextWindowSource,
     );
     const contextLimit = contextWindow === undefined ? {} : { contextWindow };
-    const displayName = modelId;
+    const displayName = metadata?.displayName || modelId;
     return metadata
       ? { ...metadata, ...contextLimit, modelId, displayName, providerId: provider.id }
       : {
@@ -63,13 +63,17 @@ export function composerModelsForProvider(
   });
 }
 
-/** The Composer uses the configured alias when set, otherwise the complete wire id. */
+/** Display names are presentation only; selection always keeps the full wire id. */
 export function composerModelDisplayName(
   provider: ConfiguredProvider | undefined,
   modelId: string,
+  catalogName?: string,
 ): string {
   const alias = provider ? composerModelBinding(provider, modelId)?.alias?.trim() : undefined;
-  return alias || modelId;
+  if (alias) return alias;
+  const name = (catalogName || modelId).split("/").pop() || modelId;
+  const words: Record<string, string> = { gpt: "GPT", glm: "GLM", deepseek: "DeepSeek", minimax: "MiniMax", kimi: "Kimi", step: "Step", hy4std: "Hy4", hy4flash: "Hy4 Flash", hy3: "Hy3", auto: "Auto" };
+  return name.split("-").map(part => words[part.toLowerCase()] ?? (/^v\d/i.test(part) ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1))).join("-");
 }
 
 /** Find only the binding for this complete wire id. */

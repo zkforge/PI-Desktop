@@ -36,6 +36,7 @@ globalThis.requestAnimationFrame ??= (callback) => setTimeout(callback, 0);
 globalThis.cancelAnimationFrame ??= (handle) => clearTimeout(handle);
 
 const emptyStateOf = (html) => ({
+  html,
   kind: html.match(/data-home-session-kind="([^"]*)"/)?.[1],
   title: html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "",
 });
@@ -85,15 +86,17 @@ test("the empty home names the project even before its first session exists", as
     activeProjectPath: "/work/demo-app",
   });
   assert.equal(opened.kind, "project");
-  assert.match(opened.title, /^What can we build in /);
-  assert.match(opened.title, /switch project: Demo App/i);
-  assert.match(opened.title, /title="\/work\/demo-app"/);
+  assert.match(opened.title, /What can we build in /);
+  assert.match(opened.html, /switch project: Demo App/i);
+  assert.match(opened.html, /class="hero-greeting-mark" aria-hidden="true"><svg/);
+  assert.match(opened.html, /class="composer-companion-seat"><button[^>]*class="composer-companion"/);
+  assert.match(opened.html, /title="\/work\/demo-app"/);
   assert.doesNotMatch(opened.title, /What can I help you build\?/);
 
   // Without a project name the hero still names the folder it opened.
   const unnamed = render({ workspace: { path: "/work/demo-app" } });
   assert.equal(unnamed.kind, "project");
-  assert.match(unnamed.title, /class="project-underline-name">demo-app<\/span>/);
+  assert.match(unnamed.html, /class="project-underline-name">demo-app<\/span>/);
 
   // A session on screen decides: a temporary session stays temporary even when
   // a workspace is still open.
@@ -111,11 +114,11 @@ test("the empty home names the project even before its first session exists", as
     catalogs.en.chat.emptyTitleTemporary,
     "a temporary session must not inherit the open project's name",
   );
-  assert.match(temporary.title, /class="project-underline-name">temporarily<\/span>/);
+  assert.match(temporary.html, /class="project-underline-name">temporarily<\/span>/);
   assert.doesNotMatch(temporary.title, /Demo App/);
 
   // With no project and no session the generic home title is still correct.
   const bare = render({});
   assert.equal(bare.kind, "empty");
-  assert.equal(bare.title, catalogs.en.chat.emptyTitle);
+  assert.equal(bare.title.replace(/<[^>]+>/g, ""), catalogs.en.chat.emptyTitle);
 });

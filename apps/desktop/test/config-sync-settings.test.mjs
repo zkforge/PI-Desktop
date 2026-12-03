@@ -214,9 +214,8 @@ test("the sync alert paints its surface from theme tokens", () => {
     styles,
     /\.settings-config-sync-alert-details > pre \{[\s\S]*?overflow-wrap: anywhere;/s,
   );
-  // `--ds-danger` is defined by no theme, so the error ink it named silently
-  // fell back to inherited text. Settings errors resolve through `--ds-error`.
-  assert.doesNotMatch(styles, /var\(--ds-danger\)/);
+  // Settings errors use error ink rather than the destructive action fill.
+  assert.doesNotMatch(styles, /\.settings-(?:config-sync|storage)[^{}]*\{[^}]*var\(--ds-danger\)/);
   assert.match(
     styles,
     /\.settings-storage-message\.error \{\n  color: var\(--ds-error\);/,

@@ -1,0 +1,21 @@
+/* Follow the rendered hero, including empty project and temporary sessions.
+   ChatSurface owns this decision, including retained panes during cold switches. */
+.app-shell:has([data-testid="home-empty"]) [data-nav="new-task"] {
+  background: var(--ds-bg-active);
+  color: var(--ds-text-primary);
+}
+
+.sidebar-nav-icon {
+  flex: 0 0 16px;
+  overflow: visible;
+}
+
+.app-shell:has([data-testid="home-empty"]) [data-nav="new-task"] .icon-disc {
+  opacity: 0;
+}
+
+/* Secondary scope text gives its space to the row's only overflow control. */
+.thread-item:is(:hover, :focus-within, .active):not(.recent-project-session) .thread-item-project,
+.thread-item:has(.is-menu-open):not(.recent-project-session) .thread-item-project {
+  display: none;
+}

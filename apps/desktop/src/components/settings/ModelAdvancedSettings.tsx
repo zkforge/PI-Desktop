@@ -13,7 +13,6 @@ import {
   modelMatchesFilter,
   resolveBindingDefaultThinkingLevel,
   sortThinkingLevels,
-  type FastModeBilling,
   type ModelBinding,
   type ModelInfo,
   type SessionThinkingLevel,
@@ -30,11 +29,6 @@ import { Checkbox, HelpIcon, Input, TooltipButton, cx } from "../ui";
 import { ReasoningEffortSelect } from "./ReasoningEffortSelect";
 import { SettingsMenuSelect } from "./SettingsMenuSelect";
 
-type FastModeHintKey =
-  | "settings.fastModeAllowedSubscriptionHint"
-  | "settings.fastModeAllowedUsageHint"
-  | "settings.fastModeAllowedUnsupported";
-
 export type ModelAdvancedSettingsProps = {
   id: string;
   hidden: boolean;
@@ -49,8 +43,6 @@ export type ModelAdvancedSettingsProps = {
   imageModelSelected: boolean;
   onImageModelChange?: (id: string, selected: boolean) => void;
   nativeWebSearchWireCapable: boolean;
-  fastModeBilling: FastModeBilling | undefined;
-  fastModeHint: FastModeHintKey;
   updateBinding: (id: string, patch: Partial<ModelBinding>) => void;
 };
 
@@ -66,8 +58,6 @@ export function ModelAdvancedSettings({
   imageModelSelected,
   onImageModelChange,
   nativeWebSearchWireCapable,
-  fastModeBilling,
-  fastModeHint,
   updateBinding,
 }: ModelAdvancedSettingsProps) {
   const { t } = useTranslation();
@@ -288,20 +278,6 @@ export function ModelAdvancedSettings({
               label={t("settings.nativeWebSearch")}
             />
             <HelpIcon label={nativeWebSearchHint} />
-          </span>
-          <span className="provider-chosen-capability-item">
-            <Checkbox
-              className="provider-chosen-capability"
-              checked={binding.fastModeAllowed === true}
-              disabled={!fastModeBilling}
-              onChange={(event) =>
-                updateBinding(binding.id, {
-                  fastModeAllowed: event.target.checked || undefined,
-                })
-              }
-              label={t("settings.fastModeAllowed")}
-            />
-            <HelpIcon label={t(fastModeHint)} />
           </span>
           <span className="provider-chosen-capability-item">
             <Checkbox

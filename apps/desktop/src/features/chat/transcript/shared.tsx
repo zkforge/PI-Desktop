@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useContext,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -112,12 +113,25 @@ export function formatMessageTime(iso: string, locale: string): string {
 }
 
 export function MessageTimestamp({ createdAt }: { createdAt?: string }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!createdAt) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, [createdAt]);
   if (!createdAt) return null;
-  const display = formatMessageTime(createdAt, i18n.language);
-  if (!display) return null;
+  const timestamp = Date.parse(createdAt);
+  if (!Number.isFinite(timestamp)) return null;
+  const minutes = Math.floor(Math.max(0, now - timestamp) / 60_000);
+  const unit = minutes < 60 ? "minute" : minutes < 1440 ? "hour" : "day";
+  const amount = unit === "minute" ? minutes : Math.floor(minutes / (unit === "hour" ? 60 : 1440));
+  const display = minutes === 0
+    ? t("notifications.justNow")
+    : new Intl.RelativeTimeFormat(i18n.language, { numeric: "always" }).format(-amount, unit);
   return (
-    <span className="message-timestamp" title={createdAt}>
+    <span className="message-timestamp" title={new Date(timestamp).toLocaleString(i18n.language)}>
       {display}
     </span>
   );
@@ -767,7 +781,7 @@ export const ThinkingRow = memo(function ThinkingRow({
           />
         </span>
         <span className="tool-row-caret" aria-hidden>
-          <IconChevronRight size={12} />
+          ▸
         </span>
       </button>
       {open ? (

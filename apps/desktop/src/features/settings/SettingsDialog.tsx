@@ -32,17 +32,20 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           aria-label={t("settings.title")}
           data-surface="settings-dialog"
         >
+          <header className="settings-dialog-header">
+            <h1>{t("settings.title")}</h1>
+            <TooltipButton
+              type="button"
+              className="icon-btn settings-dialog-close"
+              data-nav="close-settings"
+              tooltip={t("settings.close")}
+              ariaLabel={t("settings.close")}
+              onClick={onClose}
+            >
+              <IconClose size={18} />
+            </TooltipButton>
+          </header>
           <SettingsPage />
-          <TooltipButton
-            type="button"
-            className="icon-btn settings-dialog-close"
-            data-nav="close-settings"
-            tooltip={t("settings.close")}
-            ariaLabel={t("settings.close")}
-            onClick={onClose}
-          >
-            <IconClose size={16} />
-          </TooltipButton>
         </div>
       </OverlayBackdrop>
     </ModalLayer>,

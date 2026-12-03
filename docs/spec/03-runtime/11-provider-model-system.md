@@ -370,7 +370,7 @@ type ModelBinding = {
   defaultThinkingLevel: SessionThinkingLevel | null
   thinkingProtocol?: "legacy" | "adaptive"
   availableForSubagents?: boolean // opt-in for AI-driven delegation
-  fastModeAllowed?: boolean // opt-in for the session /fast switch (ADR 0334)
+  fastModeAllowed?: boolean // legacy stored field; no longer gates /fast
 }
 
 type SelectedModelRef = {
@@ -403,19 +403,14 @@ array remain future work. A legacy provider with only `defaultModelId` is
 materialized as one fallback binding on host read and upgraded to `models` on
 the next provider write.
 
-`ModelBinding.fastModeAllowed` (boolean, default false, ADR 0334): lets the
-session `/fast` switch request OpenAI's priority service tier
-(`service_tier: "priority"`) for this model. Model settings enable the checkbox
-only for Responses wires: `openai_codex_responses` (ChatGPT subscription; the
-tier spends plan limits faster) and `responses` (billed per token at the tier's
-higher price; a relay may ignore or rebill the field). The launcher sends
-`fastMode: true` to the sidecar only when the session switch is on and the
-stored binding allows it; the runtime adds the field to main-turn requests whose
-resolved wire is `openai-codex-responses` or `openai-responses`. Subagents,
-compaction, and one-shot requests keep the default tier. A trusted extension
-that moves the runtime to one of its own models clears the switch, because that
-model has no binding to opt in; the next launch re-applies it from the
-session's stored binding.
+Fast mode is available by default on supported Responses protocols. The session
+`/fast` switch controls whether to request `service_tier: "priority"`; the model
+settings no longer contain a second opt-in. Existing `fastModeAllowed` values
+remain readable for compatibility but do not gate requests. The launcher
+forwards the session switch and the runtime applies it only to resolved
+`openai-codex-responses` or `openai-responses` wires. Subscription requests spend
+plan limits; API requests use the priority tier's pricing. Subagents, compaction,
+and one-shot requests retain their existing tier behavior.
 
 `ModelBinding.availableForSubagents` (boolean, default false): opt-in flag that
 makes the model available for AI-driven subagent delegation. When enabled, the

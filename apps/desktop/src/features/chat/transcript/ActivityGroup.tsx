@@ -1,4 +1,5 @@
 import { SubagentStopButton } from "./SubagentStopButton";
+import { WorkingMark } from "../companion/ClaudeCompanion";
 import { activityGroupStartsOpen } from "../../../lib/activity-group-folding";
 import { activityTimingInputs, cachedVisibleActivityItems } from "../../../lib/transcript-activity-summary";
 import { reuseReferences } from "../../../lib/transcript-summary";
@@ -44,7 +45,7 @@ import {
   formatToolDuration,
   getToolAction,
 } from "../../../lib/tool-display";
-import { IconChevronRight, IconCircleAlert, IconSparkles, IconWorkflow } from "../../../components/icons";
+import { IconCircleAlert, IconSparkles, IconWorkflow } from "../../../components/icons";
 import {
   DisclosureCollapseRail,
   TOOL_RUNNING_KEYS,
@@ -411,7 +412,7 @@ export const ActivityGroup = memo(function ActivityGroup({
           </span>
         ) : null}
         <span className="tool-activity-caret" aria-hidden>
-          <IconChevronRight size={12} />
+          ▸
         </span>
       </button>
       <SubagentStopButton running={topologyLive} />
@@ -461,11 +462,7 @@ export function WorkingIndicator({ startedAt }: { startedAt?: number } = {}) {
       role="status"
       aria-live="polite"
     >
-      <span className="working-indicator-mark" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
+      <WorkingMark />
       <span className="working-indicator-label">{t("chat.running")}</span>
       {elapsed > 0 ? (
         <span className="working-elapsed" aria-hidden="true">
@@ -615,11 +612,7 @@ export function RunActivityIndicator({ activity }: { activity: AgentActivity }) 
       role="status"
       aria-live="polite"
     >
-      <span className="working-indicator-mark" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
+      <WorkingMark />
       {labelContent}
       <span className="working-elapsed" aria-hidden="true">
         {elapsed}
@@ -638,11 +631,7 @@ export function PlanningIndicator({ kind }: { kind: ProposalKind }) {
       data-kind={kind}
       data-testid="planning-indicator"
     >
-      <span className="working-indicator-mark" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
+      <WorkingMark />
       <span>{t(`${kind}.planning`)}</span>
     </div>
   );

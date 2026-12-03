@@ -50,7 +50,7 @@ export function WorktreeBadge({
     <>
       <span
         className="thread-item-worktree"
-        title={t("worktree.badge.title", { branch: worktree.branch })}
+        aria-label={t("worktree.badge.title", { branch: worktree.branch })}
         data-worktree-status={worktree.status}
       >
         <Badge tone={tone}>{label}</Badge>

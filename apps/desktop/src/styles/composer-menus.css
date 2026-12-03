@@ -1,21 +1,17 @@
 /*
-  Composer menus — the dark composer box treatment (DARK_COMPOSER_BOX), the
+  Composer menus — the
   permission-mode chip menu, the model × reasoning picker and its
   provider/model groups, and the composer plus menu.
 */
 
-/* DARK_COMPOSER_BOX — Codex elevated-primary + elevation-prominent */
-:root[data-theme="dark"] .composer-shell {
-  /* Codex elevated-primary: #212121f5 / gray-800 96% (not flat solid) */
+/* Keep the dark composer's elevated surface theme hook. The painted surface
+   is the input card (the shell is a transparent column since the CCD layout). */
+:root[data-theme="dark"] .composer-input-wrap {
   background: var(--ds-bg-elevated-primary);
-  box-shadow: var(--ds-shadow-composer);
-  border: 0;
-  outline: 0;
 }
 
 :root[data-theme="dark"] .composer-input::placeholder,
 :root[data-theme="dark"] .composer-placeholder {
-  /* Codex dark placeholder ink (--ds-placeholder-ink). */
   color: var(--ds-placeholder-ink);
   -webkit-text-fill-color: var(--ds-placeholder-ink);
   opacity: 1;
@@ -62,7 +58,7 @@
   padding: 6px;
   border-radius: var(--radius-lg);
   background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-menu);
   border: 1px solid var(--ds-border-subtle);
   color: var(--ds-text-primary);
   opacity: 0;
@@ -82,13 +78,9 @@
   overflow-y: auto;
   padding: 5px;
   border-radius: var(--radius-xl);
-  background: color-mix(in oklab, var(--ds-bg-elevated-opaque) 82%, transparent);
-  backdrop-filter: saturate(1.6) blur(40px);
-  -webkit-backdrop-filter: saturate(1.6) blur(40px);
-  box-shadow:
-    0 0 0 0.5px var(--ds-elevation-stroke),
-    var(--ds-shadow-dialog);
-  border: none;
+  background: var(--ds-bg-elevated-opaque);
+  box-shadow: var(--ds-shadow-model-menu);
+  border: 1px solid var(--ds-panel-border);
   color: var(--ds-text-primary);
   opacity: 0;
   pointer-events: none;
@@ -123,7 +115,6 @@
 /* Rises from the trigger: a short lift and a near-imperceptible scale, so the
    surface feels anchored rather than popping in. */
 .composer-model-thinking-menu.is-open {
-  animation: composer-menu-in var(--motion-duration-normal) var(--motion-ease-out);
   transform-origin: bottom right;
 }
 
@@ -136,25 +127,17 @@
   */
   padding: 0 6px 0 10px !important;
   gap: 6px !important;
-  border-radius: var(--radius-full) !important;
+  border-radius: var(--radius-xs) !important;
   color: var(--ds-text-secondary) !important;
   font-size: var(--text-sm);
   line-height: var(--leading-none);
   overflow: hidden;
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .composer-model-thinking-chip:hover {
   background: var(--ds-bg-hover) !important;
   color: var(--ds-text-primary) !important;
-}
-
-/* The menu measures this button on release. A press-scale transition would
-   cache a transient anchor rect until the first selection repositions it. */
-.composer-model-thinking-chip:active:not(:disabled) {
-  transform: none;
 }
 
 /*
@@ -180,7 +163,7 @@
 .composer-model-thinking-model {
   max-width: 170px;
   color: var(--ds-text-primary);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-chosen);
 }
 
 /*
@@ -300,14 +283,13 @@
   margin-top: -6px;
 }
 
-/* Rows are compact and quiet. Selection is a weight change plus a drawn
-   check, not a filled slab, so hover and keyboard focus own the only fill. */
+/* The check shows selection. Hover and keyboard focus share a fill. */
 .composer-model-thinking-menu .composer-plus-item {
   min-height: 28px;
   gap: 8px;
   padding: 0 8px;
   border-radius: var(--radius-2xs);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction);
 }
 
 .composer-model-thinking-menu .composer-model-option.active,
@@ -352,7 +334,7 @@
 
 .composer-model-body[data-rail] .composer-model-list,
 .composer-model-body[data-rail] .composer-model-rail {
-  height: min(264px, calc(var(--model-pane-rows, 8) * 30px + 4px));
+  height: min(320px, calc(var(--model-pane-rows, 8) * 26px + 4px));
   max-height: none;
 }
 
@@ -379,7 +361,7 @@
   display: flex;
   flex: 0 0 auto;
   min-width: 0;
-  height: 28px;
+  height: 24px;
   align-items: center;
   gap: 6px;
   padding: 0 8px;
@@ -412,7 +394,7 @@
 }
 
 /* One hairline marker travels between sources instead of each item switching
-   its own state: the eye follows the move. Rows are 28px + a 2px gap. */
+   its own state: the eye follows the move. Rows are 24px + a 2px gap. */
 .composer-model-rail-indicator {
   position: absolute;
   top: 8px;
@@ -421,7 +403,7 @@
   height: 12px;
   border-radius: var(--radius-full);
   background: var(--ds-text-primary);
-  transform: translateY(calc(var(--rail-index, 0) * 30px));
+  transform: translateY(calc(var(--rail-index, 0) * 26px));
   transition:
     transform var(--motion-duration-normal) var(--motion-ease-out),
     opacity var(--motion-duration-fast) var(--motion-ease-out);
@@ -448,22 +430,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A new source's rows drift in from the side the rail moved toward. */
-.composer-model-pane[data-step] {
-  animation: composer-model-pane-in var(--motion-duration-normal) var(--motion-ease-out);
-}
-
-.composer-model-pane[data-step="back"] {
-  --pane-shift: -6px;
-}
-
-@keyframes composer-model-pane-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--pane-shift, 6px));
-  }
-}
-
 /* Narrow windows keep both panes and narrow the rail; counts give way first. */
 @media (max-width: 480px) {
   .composer-model-body[data-rail] {
@@ -481,223 +447,17 @@
   justify-content: center;
 }
 
-/* The check is drawn, short stroke first, the moment a row becomes current. */
-.composer-model-check path {
-  stroke-dasharray: 24;
-  animation: composer-model-check-draw var(--motion-duration-slow) var(--motion-ease-out) both;
-}
-
-@keyframes composer-model-check-draw {
-  from {
-    stroke-dashoffset: -24;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .composer-model-option-provider {
   color: var(--ds-text-faint);
   font-size: var(--text-2xs);
 }
 
-/* Reasoning is a footer setting for the selected model, under one hairline. */
-.composer-model-reasoning {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 6px -6px -6px;
-  padding: 8px 8px 8px 14px;
-  border-top: 1px solid var(--ds-border-subtle);
-}
-
-.composer-model-reasoning-label {
-  flex: 0 0 auto;
-  color: var(--ds-text-muted);
-  font-size: var(--text-2xs);
-}
-
-.composer-model-reasoning .composer-thinking-slider {
-  min-width: 0;
-  flex: 1;
-}
-
-@media (max-width: 480px) {
-  .composer-model-reasoning-label {
-    display: none;
-  }
-}
-
-/* Reasoning control (issue #417): a segmented track with a raised pill.
-
-   Column contract: the labels are a full-width n-column grid, and the pill is
-   one column wide (minus a 2px gutter each side) offset by index/n, so pill i
-   and label i share the column center W/(2n) + i·W/n. The native range
-   overlays the track at full width, inset on both sides by half a column minus
-   its (invisible) thumb radius, which puts each native stop on the same
-   center. The range owns keyboard, drag and accessibility; the pill and the
-   labels underneath it are decoration. */
-.composer-thinking-slider {
-  --thinking-thumb-radius: 7px;
-  --thinking-gutter: 2px;
-  --thinking-inset: calc(100% / (2 * var(--stop-count, 1)) - var(--thinking-thumb-radius));
-}
-
-.composer-thinking-rail {
-  position: relative;
-  height: 24px;
-  border-radius: var(--radius-xs);
-  background: color-mix(in oklab, var(--ds-text-primary) 6%, transparent);
-}
-
-.composer-thinking-thumb {
-  z-index: 1;
-  position: absolute;
-  top: var(--thinking-gutter);
-  bottom: var(--thinking-gutter);
-  left: calc(var(--composer-thinking-progress, 0%) + var(--thinking-gutter));
-  width: calc(100% / var(--stop-count, 1) - 2 * var(--thinking-gutter));
-  border-radius: var(--radius-2xs);
-  background: var(--ds-raised);
-  box-shadow: var(--ds-raised-shadow);
-  pointer-events: none;
-  transition:
-    left var(--motion-duration-normal) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-/* Pressing gives the pill a slight give before it travels. */
-.composer-thinking-slider:has(.composer-thinking-range:active) .composer-thinking-thumb {
-  transform: scale(0.96);
-}
-
-.composer-thinking-slider[data-dragging] .composer-thinking-thumb {
-  transform: none;
-  transition: none;
-}
-
-.composer-thinking-ticks {
-  z-index: 2;
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--stop-count, 1), minmax(0, 1fr));
-  pointer-events: none;
-}
-
-.composer-thinking-tick {
-  min-width: 0;
-  overflow: hidden;
-  padding: 0 2px;
-  color: var(--ds-text-muted);
-  font-size: var(--text-2xs);
-  line-height: var(--leading-compact);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-.composer-thinking-tick[data-hovered],
-.composer-thinking-tick:focus-visible {
-  color: var(--ds-text-primary);
-}
-
-.composer-thinking-tick.active {
-  color: var(--ds-text-primary);
-  font-weight: var(--font-weight-medium);
-}
-
-.composer-thinking-range {
-  z-index: 3;
-  -webkit-appearance: none;
-  appearance: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0 var(--thinking-inset);
-  background: transparent;
-  cursor: pointer;
-}
-
-.composer-thinking-range:focus-visible {
-  border-radius: var(--radius-xs);
-  outline: 2px solid var(--ds-accent);
-  outline-offset: 2px;
-}
-
-.composer-thinking-range::-webkit-slider-runnable-track {
-  height: 100%;
-  background: transparent;
-}
-
-.composer-thinking-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: calc(2 * var(--thinking-thumb-radius));
-  height: 100%;
-  border: 0;
-  background: transparent;
-}
-
-.composer-thinking-range::-moz-range-track {
-  height: 100%;
-  background: transparent;
-}
-
-.composer-thinking-range::-moz-range-thumb {
-  width: calc(2 * var(--thinking-thumb-radius));
-  height: 100%;
-  border: 0;
-  background: transparent;
-}
-
-@keyframes composer-menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .composer-model-thinking-menu,
-  .composer-model-pane[data-step],
-  .composer-model-check path,
-  .composer-model-search-clear {
-    animation: none;
-  }
-
-  .composer-thinking-thumb,
-  .composer-thinking-tick,
   .composer-model-rail-indicator,
   .composer-model-thinking-chevron,
   .composer-model-settings svg {
     transition: none;
   }
-}
-
-/* Light mode: the glassmorphism layer needs an opaque white base because
-   82% white-on-white is invisible. Use a solid background with a subtle
-   border and a stronger shadow instead of backdrop-filter translucency. */
-:root[data-theme="light"] .composer-model-menu {
-  background: var(--ds-bg-elevated-opaque);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: var(--ds-shadow-model-menu);
-}
-
-:root[data-theme="light"] .composer-model-group-label {
-  background: var(--ds-bg-elevated-opaque);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .composer-model-heading {
@@ -721,9 +481,7 @@
   top: 0;
   z-index: 1;
   padding: 6px 8px 2px;
-  background: color-mix(in oklab, var(--ds-bg-elevated-opaque) 82%, transparent);
-  backdrop-filter: saturate(1.6) blur(40px);
-  -webkit-backdrop-filter: saturate(1.6) blur(40px);
+  background: var(--ds-bg-elevated-opaque);
   color: var(--ds-text-muted);
   font-size: var(--text-xs-plus);
   font-weight: var(--font-weight-strong);
@@ -845,7 +603,7 @@
 
 .composer-model-check {
   flex: 0 0 auto;
-  color: var(--ds-accent) !important;
+  color: var(--ds-selection-accent) !important;
 }
 
 .composer-model-search {
@@ -878,7 +636,6 @@
   background: var(--ds-tile-deep);
   color: var(--ds-text-secondary);
   cursor: pointer;
-  animation: composer-model-clear-in var(--motion-duration-fast) var(--motion-ease-out);
   transition:
     background var(--motion-duration-fast) var(--motion-ease-out),
     color var(--motion-duration-fast) var(--motion-ease-out);
@@ -920,13 +677,6 @@
   transform: rotate(45deg);
 }
 
-@keyframes composer-model-clear-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
 .composer-model-search input {
   min-width: 0;
   flex: 1;
@@ -965,7 +715,7 @@
   border: 1px solid var(--ds-border-default);
   border-radius: var(--radius-sm);
   background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
+  box-shadow: var(--ds-shadow-menu);
   opacity: 0;
   pointer-events: none;
   visibility: hidden;

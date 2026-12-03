@@ -17,6 +17,8 @@ const GLOBAL_INSTRUCTION_SOURCE = "~/.pi/agent/AGENTS.md";
 
 export type ProjectInstruction = {
   source: string;
+  /** Absolute source path for inspection; omitted for generated instructions. */
+  path?: string;
   content: string;
 };
 
@@ -93,11 +95,13 @@ async function readInstruction(
       if (!isWithinRoot(canonicalWorkspaceRoot, canonicalFile)) continue;
       const content = (await readFile(file, "utf8")).trim();
       if (!content) continue;
-      return limitInstruction(
+      const limited = limitInstruction(
         normalizeStablePath(relative(workspaceRoot, file) || name),
         content,
         remaining,
       );
+      limited.entry.path = file;
+      return limited;
     } catch {
       // Try the next recognized name or the next directory.
     }
@@ -162,8 +166,7 @@ export async function loadInstructionChain(
     const content = (await readFile(globalPath, "utf8")).trim();
     if (content) {
       entries.push(
-        limitInstruction(GLOBAL_INSTRUCTION_SOURCE, content, MAX_GLOBAL_INSTRUCTION_BYTES)
-          .entry,
+        { ...limitInstruction(GLOBAL_INSTRUCTION_SOURCE, content, MAX_GLOBAL_INSTRUCTION_BYTES).entry, path: globalPath },
       );
     }
   } catch {

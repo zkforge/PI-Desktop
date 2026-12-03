@@ -27,6 +27,7 @@ const MARGIN = 8;
 const GAP = 6;
 
 export type AnchoredMenuProps = {
+  gap?: number;
   open: boolean;
   onClose: () => void;
   /** Rendered inside the row; receives the ref the menu anchors to. */
@@ -61,6 +62,7 @@ export type AnchoredMenuProps = {
 };
 
 export function AnchoredMenu({
+  gap = GAP,
   open,
   onClose,
   trigger,
@@ -149,8 +151,8 @@ export function AnchoredMenu({
     const preferredLeft =
       align === "end" ? anchorRect.right - surfaceWidth : anchorRect.left;
     const left = Math.min(Math.max(MARGIN, preferredLeft), maxLeft);
-    const below = anchorRect.bottom + GAP;
-    const above = anchorRect.top - menuHeight - GAP;
+    const below = anchorRect.bottom + gap;
+    const above = anchorRect.top - menuHeight - gap;
     const maxTop = Math.max(MARGIN, window.innerHeight - menuHeight - MARGIN);
     const preferredTop = side === "top" ? above : below;
     const fallbackTop = side === "top" ? below : above;
@@ -169,7 +171,7 @@ export function AnchoredMenu({
         ? previous
         : { top, left, width },
     );
-  }, [align, anchorRef, matchAnchorWidth, onClose, side]);
+  }, [align, anchorRef, gap, matchAnchorWidth, onClose, side]);
 
   useLayoutEffect(() => {
     if (!open) return;

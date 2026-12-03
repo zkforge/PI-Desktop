@@ -449,35 +449,22 @@
   color: var(--ds-info);
 }
 
-.run-activity-indicator[data-phase="waiting-model"]
-  .working-indicator-mark > span,
-.run-activity-indicator[data-phase="starting"]
-  .working-indicator-mark > span,
-.run-activity-indicator[data-phase="preparing"]
-  .working-indicator-mark > span,
-.run-activity-indicator[data-phase="compacting"]
-  .working-indicator-mark > span {
-  background: var(--ds-info);
-}
-
 .run-activity-indicator[data-phase="retrying"],
 .run-activity-indicator[data-phase="recovering"] {
   color: var(--ds-warning);
 }
 
-.run-activity-indicator[data-phase="retrying"] .working-indicator-mark > span,
-.run-activity-indicator[data-phase="recovering"]
-  .working-indicator-mark > span {
-  background: var(--ds-warning);
+.run-activity-indicator[data-phase="retrying"] .working-indicator-mark,
+.run-activity-indicator[data-phase="recovering"] .working-indicator-mark {
+  color: var(--ds-warning);
 }
 
 .run-activity-indicator[data-phase="waiting-subagents"] {
   color: var(--ds-purple);
 }
 
-.run-activity-indicator[data-phase="waiting-subagents"]
-  .working-indicator-mark > span {
-  background: var(--ds-purple);
+.run-activity-indicator[data-phase="waiting-subagents"] .working-indicator-mark {
+  color: var(--ds-purple);
 }
 
 .run-activity-indicator {
@@ -605,31 +592,22 @@
   }
 }
 
+/* The coral pixel asterisk breathes while a turn runs; phases recolour it. */
 .working-indicator-mark {
   display: inline-flex;
-  width: 18px;
-  height: 8px;
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  color: var(--companion-coral);
 }
 
-.working-indicator-mark > span {
-  width: 4px;
-  height: 4px;
-  flex: 0 0 auto;
-  border-radius: var(--radius-round);
-  background: var(--ds-text-secondary);
-  opacity: 0.35;
-  animation: working-indicator-dot 1s var(--motion-ease-standard) infinite;
-}
-
-.working-indicator-mark > span:nth-child(2) {
-  animation-delay: 120ms;
-}
-
-.working-indicator-mark > span:nth-child(3) {
-  animation-delay: 240ms;
+.working-indicator-mark > svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  animation: working-indicator-breathe 1.6s var(--motion-ease-standard) infinite;
 }
 
 .working-indicator-label {
@@ -656,20 +634,19 @@
     both;
 }
 
-.planning-state-indicator .working-indicator-mark > span {
-  background: var(--ds-purple);
+.planning-state-indicator .working-indicator-mark {
+  color: var(--ds-purple);
 }
 
-@keyframes working-indicator-dot {
+@keyframes working-indicator-breathe {
   0%,
-  60%,
   100% {
-    opacity: 0.35;
-    transform: scale(0.8);
+    opacity: 0.7;
+    transform: rotate(0deg) scale(0.85);
   }
-  30% {
+  50% {
     opacity: 1;
-    transform: scale(1);
+    transform: rotate(45deg) scale(1);
   }
 }
 
@@ -773,7 +750,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .working-indicator-mark > span,
+  .working-indicator-mark > svg,
   .planning-state-indicator {
     animation: none;
   }
@@ -1277,21 +1254,13 @@
 
 .message-timestamp {
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--ds-text-muted);
   line-height: var(--leading-compact);
   white-space: nowrap;
   user-select: none;
   padding: 0 4px;
   align-self: center;
-}
-
-.icon-btn:active:not(:disabled),
-.title-nav-btn:active:not(:disabled),
-.nav-item:active:not(:disabled),
-.copy-btn:active:not(:disabled),
-.sidebar-toolbar-button:active:not(:disabled),
-.sidebar-session-group-add:active:not(:disabled) {
-  transform: scale(0.96);
 }
 
 .copy-btn {
@@ -1305,9 +1274,7 @@
   color: var(--ds-text-muted);
   font-size: var(--text-xs-plus);
   line-height: var(--leading-compact);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .copy-btn:hover {
@@ -1590,121 +1557,6 @@
   }
 }
 
-.context-inspector {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  color: var(--ds-accent);
-}
-
-.context-inspector[data-level="warning"] {
-  color: var(--ds-warning);
-}
-
-.context-inspector[data-level="critical"] {
-  color: var(--ds-error);
-}
-
-.context-inspector-trigger {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  padding: 3px 8px 3px 5px;
-  color: currentColor;
-  cursor: pointer;
-  font: inherit;
-  line-height: var(--leading-compact);
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-.context-inspector-trigger:hover {
-  background: color-mix(in oklab, currentColor 8%, transparent);
-}
-
-.context-inspector[data-open="true"] .context-inspector-trigger {
-  background: color-mix(in oklab, currentColor 12%, transparent);
-}
-
-.context-inspector-trigger:focus-visible {
-  outline: 2px solid color-mix(in oklab, currentColor 54%, transparent);
-  outline-offset: 2px;
-}
-
-.context-inspector-ring {
-  width: 17px;
-  height: 17px;
-  overflow: visible;
-  transform: rotate(-90deg);
-}
-
-.context-inspector-ring-track,
-.context-inspector-ring-progress {
-  fill: none;
-  stroke-width: 2.5;
-}
-
-.context-inspector-ring-track {
-  stroke: color-mix(in oklab, var(--ds-text-primary) 14%, transparent);
-}
-
-.context-inspector-ring-progress {
-  stroke: currentColor;
-  stroke-linecap: round;
-  transition: stroke-dashoffset var(--motion-duration-normal) var(--motion-ease-out);
-}
-
-.context-inspector-ring-value {
-  color: currentColor;
-  font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-compact);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.context-inspector-popover {
-  position: fixed;
-  z-index: 60;
-  display: flex;
-  width: min(376px, calc(100vw - 32px));
-  max-height: min(560px, calc(100vh - 32px));
-  flex-direction: column;
-  gap: 0;
-  overflow-y: auto;
-  border: 1px solid var(--ds-border-default);
-  border-radius: var(--radius-md-plus);
-  background: var(--ds-bg-elevated-opaque);
-  padding: 16px;
-  color: var(--ds-text-primary);
-  box-shadow: var(--ds-shadow-dialog);
-  font-size: var(--text-xs);
-  line-height: var(--leading-body);
-  text-align: left;
-  white-space: normal;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(4px);
-  visibility: hidden;
-  transition:
-    opacity var(--motion-duration-fast) var(--motion-ease-out),
-    transform var(--motion-duration-fast) var(--motion-ease-out),
-    visibility 0s linear var(--motion-duration-fast);
-}
-
-.context-inspector-popover.is-open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-  visibility: visible;
-  transition-delay: 0s;
-}
-
 .context-inspector-heading {
   display: flex;
   align-items: baseline;
@@ -1899,14 +1751,6 @@
   border-radius: var(--radius-sm);
   background: var(--ds-tile);
   padding: 8px 12px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .context-inspector-ring-progress,
-  .context-inspector-trigger,
-  .context-inspector-popover {
-    transition: none;
-  }
 }
 
 .message-revision-pager {
@@ -3799,7 +3643,7 @@
 }
 
 /*
- * The top-level fold is a hairline row, not a hover chip. Status, duration,
+ * The top-level fold is a quiet borderless row. Status, duration,
  * tool count and the caret form one left-aligned run, so the disclosure
  * indicator trails the metadata instead of being pushed to the far edge of the
  * band. Hover only strengthens the ink; no background fill is involved.
@@ -3807,7 +3651,7 @@
 .turn-process > .tool-activity-header {
   margin: 0;
   border-radius: 0;
-  border-bottom: 1px solid var(--ds-border-subtle);
+  border-bottom: 0;
   padding: 4px 0 8px;
 }
 

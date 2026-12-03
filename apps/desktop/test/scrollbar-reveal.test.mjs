@@ -38,8 +38,8 @@ function fakeRoot() {
   };
 }
 
-test("the default reveal hold is short enough to hide quickly after scrolling", () => {
-  assert.equal(SCROLLBAR_REVEAL_HOLD_MS, 300);
+test("the default reveal hold follows the 800ms scrollbar timing", () => {
+  assert.equal(SCROLLBAR_REVEAL_HOLD_MS, 800);
 });
 
 test("scroll marks the scrolling element and clears it after the hold", async () => {

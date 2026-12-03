@@ -71,10 +71,10 @@ test("the popover clamps to the pane's left edge, not the window's", () => {
 
 test("the popover opens above the trigger and falls back below it", () => {
   const above = place({ left: 600, top: 700, bottom: 728 });
-  assert.equal(above.top, 700 - POPOVER.height - 8);
+  assert.equal(above.top, 700 - POPOVER.height - 4);
 
   const below = place({ left: 600, top: 100, bottom: 128 });
-  assert.equal(below.top, 128 + 8);
+  assert.equal(below.top, 128 + 4);
 });
 
 test("a pane with no usable width leaves the popover unplaced", () => {

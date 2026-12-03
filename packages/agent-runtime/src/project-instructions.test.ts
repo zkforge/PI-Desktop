@@ -21,8 +21,8 @@ describe("loadProjectInstructions", () => {
     root = await mkdtemp(join(tmpdir(), "pi-desktop-instructions-"));
     await writeFile(join(root, "AGENTS.md"), "Use pnpm for package commands.\n");
 
-    await expect(loadProjectInstructions(root)).resolves.toEqual({
-      entries: [{ source: "AGENTS.md", content: "Use pnpm for package commands." }],
+    await expect(loadProjectInstructions(root)).resolves.toMatchObject({
+      entries: [{ source: "AGENTS.md", path: join(root, "AGENTS.md"), content: "Use pnpm for package commands." }],
     });
   });
 
@@ -35,7 +35,7 @@ describe("loadProjectInstructions", () => {
 
     await expect(
       loadProjectInstructions(root, "packages/api/handler.ts"),
-    ).resolves.toEqual({
+    ).resolves.toMatchObject({
       entries: [
         { source: "AGENTS.md", content: "Use the root convention." },
         { source: "packages/AGENTS.md", content: "Use package rules." },
@@ -49,7 +49,7 @@ describe("loadProjectInstructions", () => {
     await writeFile(join(root, "AGENTS.md"), "Use shared rules.");
     await writeFile(join(root, "AGENTS.override.md"), "Use local override.");
 
-    await expect(loadProjectInstructions(root)).resolves.toEqual({
+    await expect(loadProjectInstructions(root)).resolves.toMatchObject({
       entries: [
         { source: "AGENTS.override.md", content: "Use local override." },
       ],
@@ -60,7 +60,7 @@ describe("loadProjectInstructions", () => {
     root = await mkdtemp(join(tmpdir(), "pi-desktop-instructions-"));
     await writeFile(join(root, "CLAUDE.md"), "Use Claude-compatible rules.");
 
-    await expect(loadProjectInstructions(root)).resolves.toEqual({
+    await expect(loadProjectInstructions(root)).resolves.toMatchObject({
       entries: [
         { source: "CLAUDE.md", content: "Use Claude-compatible rules." },
       ],
@@ -72,7 +72,7 @@ describe("loadProjectInstructions", () => {
     await writeFile(join(root, "AGENTS.md"), "Use AGENTS rules.");
     await writeFile(join(root, "CLAUDE.md"), "Use Claude rules.");
 
-    await expect(loadProjectInstructions(root)).resolves.toEqual({
+    await expect(loadProjectInstructions(root)).resolves.toMatchObject({
       entries: [{ source: "AGENTS.md", content: "Use AGENTS rules." }],
     });
   });
@@ -121,7 +121,7 @@ describe("loadProjectInstructions", () => {
     try {
       await expect(
         loadProjectInstructions(root, join(outside, "attached.txt")),
-      ).resolves.toEqual({
+      ).resolves.toMatchObject({
         entries: [{ source: "AGENTS.md", content: "Use root conventions." }],
       });
     } finally {
@@ -133,7 +133,7 @@ describe("loadProjectInstructions", () => {
     root = await mkdtemp(join(tmpdir(), "pi-desktop-instructions-"));
     await writeFile(join(root, "AGENTS.md"), "Use root conventions.");
 
-    await expect(loadProjectInstructions(root, root)).resolves.toEqual({
+    await expect(loadProjectInstructions(root, root)).resolves.toMatchObject({
       entries: [{ source: "AGENTS.md", content: "Use root conventions." }],
     });
   });
@@ -157,7 +157,7 @@ describe("loadInstructionChain", () => {
     await writeFile(globalPath, "Use global conventions.");
     await writeFile(join(root, "AGENTS.md"), "Use project conventions.");
 
-    await expect(loadInstructionChain(root, undefined, globalPath)).resolves.toEqual({
+    await expect(loadInstructionChain(root, undefined, globalPath)).resolves.toMatchObject({
       entries: [
         { source: "~/.pi/agent/AGENTS.md", content: "Use global conventions." },
         { source: "AGENTS.md", content: "Use project conventions." },
@@ -173,7 +173,7 @@ describe("loadInstructionChain", () => {
 
     await expect(
       loadInstructionChain(root, join(root, "..", "outside", "attached.txt"), globalPath),
-    ).resolves.toEqual({
+    ).resolves.toMatchObject({
       entries: [
         { source: "~/.pi/agent/AGENTS.md", content: "Use global conventions." },
         { source: "AGENTS.md", content: "Use project conventions." },
@@ -187,7 +187,7 @@ describe("loadInstructionChain", () => {
     await writeFile(globalPath, "a".repeat(32 * 1024));
     await writeFile(join(root, "AGENTS.md"), "p".repeat(32 * 1024));
 
-    await expect(loadInstructionChain(root, undefined, globalPath)).resolves.toEqual({
+    await expect(loadInstructionChain(root, undefined, globalPath)).resolves.toMatchObject({
       entries: [
         { source: "~/.pi/agent/AGENTS.md", content: "a".repeat(32 * 1024) },
         { source: "AGENTS.md", content: "p".repeat(32 * 1024) },
@@ -201,7 +201,7 @@ describe("loadInstructionChain", () => {
     await writeFile(globalPath, "a".repeat(64 * 1024));
     await writeFile(join(root, "AGENTS.md"), "Use project conventions.");
 
-    await expect(loadInstructionChain(root, undefined, globalPath)).resolves.toEqual({
+    await expect(loadInstructionChain(root, undefined, globalPath)).resolves.toMatchObject({
       entries: [
         {
           source: "~/.pi/agent/AGENTS.md",

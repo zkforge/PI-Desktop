@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ComposerCommand } from "@pi-desktop/shared";
 import type {
@@ -14,11 +14,12 @@ import {
   IconSlash,
   IconSparkles,
 } from "./icons";
+import { Button } from "./ui";
 import { AnchoredMenu } from "./settings/AnchoredMenu";
 
 /**
- * Composer autocomplete panel (D123–D125, spec 08 §11.8): full composer
- * width above the input, focus stays in the textarea — rows accept on
+ * Composer autocomplete panel: slash commands use a compact name-only list;
+ * file and agent mentions share the same compact surface. Focus stays in the textarea — rows accept on
  * mousedown so the caret never leaves the draft.
  */
 
@@ -72,6 +73,33 @@ export function ComposerAutocomplete({
 }) {
   const { t } = useTranslation();
   const listRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const slash = ac.mode === "slash";
+  const compact = slash || ac.mode === "file";
+  const selected = ac.items[ac.highlight];
+  const description = selected?.kind === "command" ? selected.command.description
+    : selected?.kind === "plugin" ? selected.row.detail
+    : selected?.kind === "agent" ? selected.agent.description
+    : selected?.kind === "path" ? selected.entry.path : undefined;
+  useLayoutEffect(() => {
+    const detail = detailRef.current;
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-ac-index="${ac.highlight}"]`);
+    const menu = listRef.current?.parentElement;
+    if (!detail || !row || !menu) return;
+    const position = () => {
+      const rect = row.getBoundingClientRect();
+      const bounds = menu.getBoundingClientRect();
+      const left = bounds.right + 4 + detail.offsetWidth <= window.innerWidth - 8
+        ? bounds.right + 4 : Math.max(8, bounds.left - detail.offsetWidth - 4);
+      detail.style.left = `${left}px`;
+      detail.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - detail.offsetHeight - 8))}px`;
+    };
+    position();
+    window.addEventListener("resize", position);
+    return () => window.removeEventListener("resize", position);
+  }, [ac.highlight, ac.open, description, hovered, compact]);
+  useEffect(() => { if (!ac.open) setHovered(false); }, [ac.open]);
 
   useEffect(() => {
     if (!ac.open) return;
@@ -106,6 +134,11 @@ export function ComposerAutocomplete({
       },
       onMouseMove: () => ac.setHighlight(index),
     };
+    if (item.kind === "command" && slash) {
+      return <Button {...commonProps} variant="ghost" aria-label={`/${item.command.name}`}>
+        <span className="composer-ac-name">{item.command.name.replace(/^skill:/, "")}</span>
+      </Button>;
+    }
     if (item.kind === "command") {
       return (
         <button {...commonProps}>
@@ -129,7 +162,7 @@ export function ComposerAutocomplete({
     }
     if (item.kind === "agent") {
       return (
-        <button {...commonProps} aria-label={`@${item.agent.name}`} title={item.agent.description}>
+        <button {...commonProps} aria-label={`@${item.agent.name}`} title={compact ? undefined : item.agent.description}>
           <span className="composer-ac-icon">
             <IconBot size={14} />
           </span>
@@ -144,7 +177,7 @@ export function ComposerAutocomplete({
     }
     if (item.kind === "plugin") {
       return (
-        <button {...commonProps} title={item.row.detail}>
+        <button {...commonProps} title={compact ? undefined : item.row.detail}>
           <span className="composer-ac-icon">
             <IconPlug size={14} />
           </span>
@@ -160,7 +193,7 @@ export function ComposerAutocomplete({
       <button
         {...commonProps}
         aria-label={item.entry.path}
-        title={item.entry.path}
+        title={compact ? undefined : item.entry.path}
       >
         <span className="composer-ac-icon">
           {isDir ? <IconFolder size={14} /> : <IconFileText size={14} />}
@@ -177,6 +210,7 @@ export function ComposerAutocomplete({
   // `@` file list stays as it was.
   const hasAgents = ac.items.some((item) => item.kind === "agent");
   ac.items.forEach((item, index) => {
+    if (compact) { rows.push(renderRow(item, index)); return; }
     if ((item.kind === "agent" || (item.kind === "path" && hasAgents)) && lastGroup !== item.kind) {
       lastGroup = item.kind;
       rows.push(
@@ -219,7 +253,7 @@ export function ComposerAutocomplete({
       open={ac.open}
       onClose={ac.close}
       anchorRef={anchorRef}
-      menuClassName="composer-autocomplete"
+      menuClassName={`composer-autocomplete${compact ? " composer-compact-menu" : ""}${slash ? " composer-slash-menu" : ""}`}
       label={t(
         ac.mode === "file"
           ? "chat.fileMenu"
@@ -229,23 +263,27 @@ export function ComposerAutocomplete({
       )}
       role="listbox"
       side="top"
-      matchAnchorWidth
+      gap={4}
+      matchAnchorWidth={!compact}
       initialFocus="none"
       trigger={() => null}
     >
-      <div className="composer-ac-list" ref={listRef}>
+      <div className="composer-ac-list" ref={listRef} onMouseMove={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onScroll={() => setHovered(false)}>
         {rows.length > 0 ? (
           rows
         ) : (
           <div className="composer-model-empty">{t(emptyKey)}</div>
         )}
       </div>
-      <div className="composer-ac-footer">
+      {!compact && <div className="composer-ac-footer">
         <span>{t("chat.acHint")}</span>
         {ac.truncated ? (
           <span className="composer-ac-truncated">{t("chat.fileTruncated")}</span>
         ) : null}
-      </div>
+      </div>}
+      {compact && hovered && description && <div ref={detailRef} className="composer-slash-description" role="tooltip">
+        {description}
+      </div>}
     </AnchoredMenu>
   );
 }

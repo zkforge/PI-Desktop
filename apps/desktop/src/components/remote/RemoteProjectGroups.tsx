@@ -8,16 +8,10 @@ import type {
 import { remoteProjectCollapseKey } from "../../lib/remote-project-catalog";
 import {
   projectRunSummaryIsLive,
-  resolveSidebarRunningAffordances,
   summarizeProjectRuns,
 } from "../../lib/sidebar-project-runs";
 import { useAppStore } from "../../stores/app-store";
-import {
-  ProjectRunBadge,
-  ProjectRunCount,
-  ProjectRunRail,
-} from "../ProjectRunIndicator";
-import { IconChevronDown, IconFolder, IconNewProject } from "../icons";
+import { IconFolder, IconFolderOpen, IconNewProject } from "../icons";
 import { Button, TooltipButton } from "../ui";
 
 /** The same project/chat hierarchy, keyed by Host identity rather than local paths. */
@@ -30,10 +24,6 @@ export function RemoteProjectGroups({
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
-  const settings = useAppStore((state) => state.settings);
-  // Remote groups carry the same running affordances as local projects, so a
-  // collapsed host group does not hide live work either.
-  const runAffordances = resolveSidebarRunningAffordances(settings);
   const runningSessions = useAppStore((state) => state.runningSessions);
   const pendingPermissions = useAppStore((state) => state.pendingPermissions);
   // The same collapse state and persistence as local project groups; the
@@ -61,20 +51,14 @@ export function RemoteProjectGroups({
       {groups.map(({ project, sessions }) => {
         const runSummary = summarizeProjectRuns(sessions, runningSessions, pendingPermissions);
         const runIsLive = projectRunSummaryIsLive(runSummary);
-        const showRunBadge = runAffordances.badge && runIsLive;
-        const showRunRail = runAffordances.rail && runIsLive;
-        // Same exclusivity rule as the local sidebar: one set of numbers, owned by
-        // the badge while it is on and by the rail when it is off.
-        const showRunCount = runAffordances.railCount && runIsLive;
         const collapseKey = remoteProjectCollapseKey(project.key);
         const collapsed = projectCollapsed[collapseKey] ?? false;
         return (
           <section
-            className={`sidebar-session-group project-group ${runIsLive ? "has-running-sessions" : ""} ${showRunRail ? "has-run-rail" : ""} ${collapsed ? "is-collapsed" : ""}`}
+            className={`sidebar-session-group project-group ${runIsLive ? "has-running-sessions" : ""} ${collapsed ? "is-collapsed" : ""}`}
             key={project.key}
             data-sidebar-project-group={project.key}
           >
-            {showRunRail ? <ProjectRunRail summary={runSummary} /> : null}
             <div
               className="sidebar-session-group-header"
               onClick={(event) => {
@@ -90,23 +74,16 @@ export function RemoteProjectGroups({
                 variant="ghost"
                 className="sidebar-session-group-title project-toggle"
                 disabled={busy !== null}
-                title={`${project.hostLabel} · ${project.label}`}
                 aria-expanded={!collapsed}
                 aria-controls={`${project.key}-sessions`}
                 data-action="toggle-project-collapse"
                 onClick={() => setProjectCollapsed(collapseKey, !collapsed)}
               >
-                <IconChevronDown
-                  size={13}
-                  className={`sidebar-disclosure-icon ${collapsed ? "collapsed" : ""}`}
-                  aria-hidden
-                />
-                <IconFolder size={13} aria-hidden />
+                {collapsed ? <IconFolder size={16} aria-hidden /> : <IconFolderOpen size={16} aria-hidden />}
                 <span>
                   {project.label} · {project.hostLabel}
                 </span>
-                {showRunBadge ? <ProjectRunBadge summary={runSummary} /> : null}
-                {showRunCount ? <ProjectRunCount summary={runSummary} /> : null}
+                {runIsLive && <span className="project-running-dot" role="img" aria-label={t("nav.sessionRunning")} />}
               </Button>
               <TooltipButton
                 tooltip={t("nav.newTask")}

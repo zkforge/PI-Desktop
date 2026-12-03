@@ -294,8 +294,8 @@ function useTooltip<T extends HTMLElement>(
       if (!rect) return;
       setPosition({
         left: rect.left + rect.width / 2,
-        top: rect.top - 8,
-        bottom: rect.bottom + 8,
+        top: rect.top - 4,
+        bottom: rect.bottom + 4,
       });
     };
     updatePosition();

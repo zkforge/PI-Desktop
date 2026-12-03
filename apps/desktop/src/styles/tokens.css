@@ -6,15 +6,16 @@
   scripts/check-style-tokens.mjs.
 */
 
-/*
-  Visual system aligned to local Codex desktop (ChatGPT.app / electron-dark).
-  Palette sourced from Codex CSS tokens: gray-0..1000, surface #181818.
-  Accent is neutral gray-scale (not blue) so chrome, markdown, and plugins stay monochrome.
-*/
+/* Built-in CCD foundation. Semantic names remain available to contributed themes. */
 
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --ds-context-skill: #c49324;
+  --ds-context-message: #ce6b34;
+  --ds-bg-tooltip: #0b0b0b;
+  --ds-text-tooltip: #ffffff;
+  --ds-shadow-tooltip: 0 1px 2px rgba(62, 56, 50, .05), 0 4px 10px rgba(62, 56, 50, .04), 0 12px 28px rgba(62, 56, 50, .06);
   --gray-0: #ffffff;
   --gray-50: #f9f9f9;
   --gray-75: #f3f3f3;
@@ -35,126 +36,116 @@
   --accent-400: #ffffff;
   --accent-900: #303030;
 
-  --ds-bg-primary: var(--gray-900);
-  --ds-settings-rail-bg: var(--ds-bg-under);
+  /* Surfaces and opaque interaction states */
+  --ds-bg-primary: #141414;
+  --ds-bg-under: #111111;
+  --ds-settings-rail-bg: #111111;
   --ds-bg-sidebar: var(--ds-settings-rail-bg, var(--ds-bg-under));
-  /*
-   * Optional paint layer for the sidebar surface (gradients / images).
-   * `--ds-bg-sidebar` stays a color so color-mix, borders, and macOS glass
-   * tint keep working; themes set this to a CSS <image> value when they want
-   * a gradient or picture plate.
-   */
   --ds-bg-sidebar-image: none;
-  --ds-bg-secondary: var(--gray-800);
-  --ds-bg-tertiary: var(--gray-750);
-  --ds-bg-inset: var(--gray-1000);
-  --ds-bg-under: #000000;
-  /*
-   * The dock column and its raised header/chrome strips carry their own tokens
-   * so a contributed theme can move them: before D419 the light values were
-   * literals in work-panel.css, which no theme could reach.
-   */
-  --ds-bg-dock: var(--ds-bg-secondary);
-  --ds-bg-dock-raised: transparent;
-  --ds-bg-elevated: color-mix(in oklab, var(--gray-800) 96%, transparent);
-  --ds-bg-elevated-opaque: var(--gray-750);
-  --ds-bg-hover: color-mix(in oklab, var(--gray-0) 6%, transparent);
-  --ds-bg-active: color-mix(in oklab, var(--gray-0) 10%, transparent);
-  /* Codex elevated-primary #212121f5 / color-mix(gray-800 96%, transparent) */
-  --ds-bg-composer: color-mix(in oklab, var(--gray-800) 96%, transparent);
-  /*
-    macOS sidebar and boot-splash glass (chrome.css). The native sidebar
-    vibrancy material carries the blur, so the renderer only adds a thin tint
-    plus a sheen; anything heavier reads as a flat panel and hides the
-    material. Tuned so text-muted still clears 4.5:1 on the brightest backdrop
-    the source-list material can produce.
-  */
-  --ds-sidebar-glass-tint: color-mix(in oklab, var(--ds-bg-sidebar) 40%, transparent);
-  --ds-sidebar-glass-sheen-top: color-mix(in oklab, var(--gray-0) 7%, transparent);
-  --ds-sidebar-glass-sheen-bottom: color-mix(in oklab, var(--gray-0) 4%, transparent);
-  --ds-bg-chip: color-mix(in oklab, var(--gray-0) 6%, transparent);
-  --ds-text-primary: var(--gray-0);
-  /*
-    One white-alpha ramp for the whole secondary/muted/faint tier. gray-500 and
-    gray-600 used to sit here, but those are ink values for a pale surface: on
-    the #181818 plate they land at 2.7:1 and 1.7:1, so mono ids, row meta, tool
-    chips, and inactive scope segments were effectively unreadable. Alpha rather
-    than a flat hex keeps each step consistent over hover and elevated fills too.
-  */
-  --ds-text-secondary: color-mix(in oklab, var(--gray-0) 70%, transparent);
-  --ds-text-muted: color-mix(in oklab, var(--gray-0) 52%, transparent);
-  --ds-text-faint: color-mix(in oklab, var(--gray-0) 38%, transparent);
-  --ds-border-default: color-mix(in oklab, var(--gray-0) 8%, transparent);
-  --ds-border-subtle: color-mix(in oklab, var(--gray-0) 5%, transparent);
-  --ds-border-strong: color-mix(in oklab, var(--gray-0) 14%, transparent);
-  /*
-    Divider-free surfaces (D297). In-flow structure is carried by three tonal
-    layers instead of strokes: the page, a soft tile mixed from the text colour,
-    and a raised layer (an opaque lift plus a soft shadow) for the active pill
-    of a control or a block that must read as "on top". Border tokens above stay
-    for floating layers — menus, dialogs, tooltips — where an edge is an
-    elevation cue rather than a partition.
-  */
-  --ds-tile: color-mix(in oklab, var(--gray-0) 3.5%, transparent);
-  --ds-tile-hover: color-mix(in oklab, var(--gray-0) 6%, transparent);
-  --ds-tile-deep: color-mix(in oklab, var(--gray-0) 8%, transparent);
-  --ds-raised: var(--gray-750);
-  --ds-raised-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --ds-accent: var(--gray-0);
-  --ds-accent-hover: var(--gray-100);
-  --ds-accent-soft: var(--gray-300);
-  /* Focus rings / resize affordances. Tied to the accent so themes stay monochrome. */
-  --ds-focus: var(--ds-accent);
-  /* Cameras need the same dark modules on a light background in both themes. */
+  --ds-bg-secondary: #222222;
+  --ds-bg-tertiary: #2c2c2c;
+  --ds-bg-inset: #1e1e1e;
+  --ds-bg-dock: #222222;
+  --ds-bg-dock-raised: #222222;
+  --ds-bg-elevated: #222222;
+  --ds-bg-elevated-opaque: #222222;
+  --ds-bg-elevated-primary: #222222;
+  --ds-bg-composer: #222222;
+  --ds-bg-hover: #303030;
+  --ds-bg-active: #353535;
+  --ds-bg-hover-strong: #484848;
+  --ds-bg-chip: #1e1e1e;
+  --ds-tile: #1e1e1e;
+  --ds-tile-hover: #303030;
+  --ds-tile-deep: #353535;
+  --ds-raised: #222222;
+
+  /* Ink and hairlines */
+  --ds-text-primary: #e8e8e6;
+  --ds-text-nav: #b5b5ad;
+  --ds-text-secondary: #b5b5ad;
+  --ds-text-muted: #999991;
+  --ds-text-faint: #999991;
+  --ds-placeholder-ink: #999991;
+  --ds-text-archived: #82807c;
+  --ds-text-archived-hover: #a6a39c;
+  --ds-border-default: #383838;
+  --ds-border-subtle: #303030;
+  --ds-border-strong: #484848;
+  --ds-panel-border: #484848;
+  --ds-composer-focus-border: color-mix(in srgb, var(--ds-bg-composer) 60%, var(--ds-text-secondary));
+  --ds-composer-border: #383838;
+  --ds-table-head-line: #484848;
+
+  /* Neutral actions and reserved interaction blue */
+  --ds-accent: #e8e8e6;
+  --ds-accent-hover: #ffffff;
+  --ds-accent-soft: #afafaf;
+  --ds-selection-accent: #789be3;
+  --ds-focus: var(--ds-selection-accent);
+  --ds-link: #86b0e8;
+  --ds-link-underline: #4a5c76;
+
+  /* Form controls and utility surfaces */
+  --ds-settings-field-bg: #222222;
+  --ds-settings-nav-active: #353535;
+  --ds-field-inset-bg: #1e1e1e;
+  --ds-field-inset-focus-bg: #222222;
+  --ds-switch-track-off: #1e1e1e;
+  --ds-switch-track-off-hover: #303030;
+  --ds-switch-ring-off: #484848;
+  --ds-switch-knob-off: #b5b5ad;
+  --ds-switch-knob-on: #141414;
+  --ds-send-disabled-bg: transparent;
+  --ds-send-disabled-fg: var(--ds-text-secondary);
   --ds-qr-background: var(--gray-0);
   --ds-qr-foreground: var(--gray-1000);
-  /* Settings fields and shared inset searches keep their built-in tones. */
-  --ds-settings-field-bg: #212121;
-  --ds-settings-nav-active: color-mix(in oklab, var(--gray-0) 10%, transparent);
-  --ds-field-inset-bg: color-mix(in oklab, var(--ds-text-primary) 5%, transparent);
-  --ds-field-inset-focus-bg: color-mix(in oklab, var(--ds-text-primary) 7%, transparent);
-  /*
-    Switch track/knob. Off keeps a dim fill plus a hairline ring so the empty
-    slot still reads as a control; on inverts to the solid accent, so the knob
-    flips polarity with the track instead of only sliding.
-  */
-  --ds-switch-track-off: color-mix(in oklab, var(--gray-0) 10%, transparent);
-  --ds-switch-track-off-hover: color-mix(in oklab, var(--gray-0) 18%, transparent);
-  --ds-switch-ring-off: color-mix(in oklab, var(--gray-0) 22%, transparent);
-  --ds-switch-knob-off: var(--gray-300);
-  --ds-switch-knob-on: var(--gray-900);
-  /*
-    Prose ink, code-card chrome, scrims, and transcript fills tokenized in
-    issue #341. Every default is the literal (or literal mix) the sheet painted
-    before, so the built-in appearance is unchanged; what changes is that a
-    contributed theme can now reach them. The Shiki syntax plate and its ink
-    stay with the Shiki theme (see scripts/style-surface-tokens.mjs).
-  */
-  --ds-prose-kbd-fg: var(--ds-text-secondary);
-  --ds-thinking-code-bg: color-mix(in oklab, var(--ds-text-primary) 4.5%, transparent);
-  --ds-mermaid-canvas: color-mix(in oklab, var(--ds-bg-primary) 94%, var(--ds-text-primary));
-  --ds-code-head-bg: color-mix(in oklab, #fff 4%, transparent);
-  --ds-code-hover-bg: color-mix(in oklab, #fff 8%, transparent);
-  /* D148: dark keeps the ~45% black veil. */
-  --ds-scrim: color-mix(in oklab, #000 45%, transparent);
-  --ds-modal-veil: color-mix(in oklab, var(--ds-bg-primary) 78%, transparent);
-  --ds-tool-row-bg: var(--ds-tile);
-  --ds-send-disabled-bg: color-mix(in oklab, var(--ds-text-primary) 18%, transparent);
-  --ds-send-disabled-fg: color-mix(in oklab, var(--gray-900) 70%, transparent);
-  --ds-placeholder-ink: color-mix(in oklab, var(--gray-0) 42%, transparent);
+  --ds-scrollbar-thumb: #918f89;
+  --ds-scrollbar-thumb-hover: #b4b1ab;
+
+  /* Content and status colors */
+  --ds-prose-kbd-fg: #b5b5ad;
+  --ds-inline-code-text: #f0918a;
+  --ds-inline-code-fill: #35332f;
+  --ds-inline-code-border: #454239;
+  --ds-thinking-code-bg: #35332f;
+  --ds-mermaid-canvas: #141414;
+  --ds-code-head-bg: #1e1e1e;
+  --ds-code-hover-bg: #2c2c2c;
+  --ds-tool-row-bg: #1e1e1e;
+  --ds-diff-added: #7cbd72;
+  --ds-diff-removed: #e08fae;
   --ds-success: #40c977;
   --ds-warning: #ff8549;
-  --ds-error: #ff6764;
+  --ds-error: #c04742;
+  --ds-danger: #d33838;
+  --ds-danger-hover: #e94343;
+  --ds-menu-danger: #c04742;
+  --ds-menu-danger-ink: #ffffff;
   --ds-info: var(--gray-300);
   --ds-purple: #c27aff;
-  --ds-shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.55);
-  --ds-shadow-model-menu: var(--ds-shadow-dialog);
-  /* Codex --elevation-prominent (same stroke+lift in dark and light) */
-  --ds-elevation-stroke: 0 0 0 0.5px color-mix(in oklab, var(--gray-0) 12%, transparent);
-  /* D297: the composer lifts by shadow alone; the hairline stroke is gone. */
-  --ds-shadow-composer: 0 3px 7.5px #0000000a, 0 0 20px #0000000d;
-  --ds-bg-elevated-primary: color-mix(in oklab, var(--gray-800) 96%, transparent);
-  --ds-sidebar-width: clamp(240px, 275px, min(520px, calc(100vw - 320px)));
+
+  /* Elevation and scrims */
+  --ds-shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
+  --ds-shadow-floating-card: 0 1px 2px rgb(0 0 0 / 35%), 0 4px 10px rgb(0 0 0 / 35%);
+  --ds-raised-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  --ds-shadow-composer: 0 1px 2px rgb(0 0 0 / 40%);
+  --ds-shadow-composer-focus: var(--ds-shadow-composer);
+  --ds-shadow-panel: 0 1px 2px rgb(0 0 0 / 35%), 0 4px 10px rgb(0 0 0 / 35%);
+  --radius-menu: 13px;
+  --ds-shadow-menu: 0 1px 3px rgba(0, 0, 0, .4), 0 8px 20px rgba(0, 0, 0, .3), 0 16px 32px rgba(0, 0, 0, .2);
+  --ds-shadow-model-menu: 0 1px 3px rgba(0, 0, 0, .4), 0 8px 20px rgba(0, 0, 0, .3), 0 16px 32px rgba(0, 0, 0, .2);
+  --ds-shadow-dialog: 0 12px 24px rgba(0, 0, 0, .4), 0 2px 6px rgba(0, 0, 0, .25);
+  --ds-elevation-stroke: 0 0 0 1px var(--ds-panel-border);
+  --ds-scrim: rgba(0, 0, 0, .55);
+  --ds-modal-veil: rgba(0, 0, 0, .55);
+
+  /* Legacy theme hooks */
+  --ds-sidebar-glass-tint: var(--ds-bg-sidebar);
+  --ds-sidebar-glass-sheen-top: transparent;
+  --ds-sidebar-glass-sheen-bottom: transparent;
+
+  --ds-sidebar-width: clamp(240px, 254px, min(520px, calc(100vw - 320px)));
   /* Settings rail border-box width, including its 1px right border. The
    * settings drag band starts after the rail so the rail keeps a single
    * surface tone from the window top edge down. */
@@ -208,11 +199,12 @@
      lights. The platform policy that turns the two values above into this
      reserve lives with the consumers in chrome.css. */
   --ds-window-lead-inset: 0px;
-  --ds-composer-radius: var(--radius-xl);
-  --ds-composer-radius-lg: var(--radius-xl);
+  --ds-composer-radius: var(--radius-composer);
+  --ds-composer-radius-lg: var(--radius-composer);
 
   /* Motion tokens (design-system §8) */
-  --motion-duration-fast: 150ms;
+  --motion-duration-fast: 100ms;
+  --motion-interaction: var(--motion-duration-fast) ease;
   --motion-duration-normal: 200ms;
   --motion-duration-slow: 300ms;
   /* The one duration outside the ramp above (D679): the boot animation's
@@ -230,81 +222,114 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  /* Codex electron-light */
+  /* Surfaces and opaque interaction states */
   --ds-bg-primary: #ffffff;
-  --ds-settings-rail-bg: #f3f3f3;
-  --ds-bg-sidebar: var(--ds-settings-rail-bg, #f3f3f3);
-  --ds-bg-secondary: #f9f9f9;
-  --ds-bg-tertiary: #f3f3f3;
-  --ds-bg-inset: #ededed;
-  --ds-bg-under: #f9f9f9;
-  /* Dock column reads as quiet inset paper on the white chat pane (D419). */
-  --ds-bg-dock: #fafafa;
+  --ds-bg-under: #ffffff;
+  --ds-settings-rail-bg: #fcfcfb;
+  --ds-bg-sidebar: #eaebec;
+  --ds-bg-sidebar-image: none;
+  --ds-bg-secondary: #ffffff;
+  --ds-bg-tertiary: #f0f0ef;
+  --ds-bg-inset: #f3f3f2;
+  --ds-bg-dock: #ffffff;
   --ds-bg-dock-raised: #ffffff;
-  --ds-bg-elevated: color-mix(in oklab, #ffffff 70%, transparent);
+  --ds-bg-elevated: #ffffff;
   --ds-bg-elevated-opaque: #ffffff;
-  --ds-bg-hover: color-mix(in oklab, #1a1c1f 5%, transparent);
-  --ds-bg-active: color-mix(in oklab, #1a1c1f 8%, transparent);
+  --ds-bg-elevated-primary: #ffffff;
   --ds-bg-composer: #ffffff;
-  --ds-sidebar-glass-tint: color-mix(in oklab, var(--ds-bg-sidebar) 55%, transparent);
-  --ds-sidebar-glass-sheen-top: color-mix(in oklab, #ffffff 45%, transparent);
-  --ds-sidebar-glass-sheen-bottom: color-mix(in oklab, #ffffff 30%, transparent);
-  --ds-bg-chip: color-mix(in oklab, #1a1c1f 4%, transparent);
-  --ds-text-primary: #1a1c1f;
-  --ds-text-secondary: color-mix(in oklab, #1a1c1f 74%, transparent);
-  --ds-text-muted: #5d5d5d;
-  --ds-text-faint: #afafaf;
-  --ds-border-default: color-mix(in oklab, #1a1c1f 8%, transparent);
-  --ds-border-subtle: color-mix(in oklab, #1a1c1f 5%, transparent);
-  --ds-border-strong: color-mix(in oklab, #1a1c1f 12%, transparent);
-  --ds-tile: color-mix(in oklab, #1a1c1f 3.5%, transparent);
-  --ds-tile-hover: color-mix(in oklab, #1a1c1f 6%, transparent);
-  --ds-tile-deep: color-mix(in oklab, #1a1c1f 8%, transparent);
+  --ds-bg-hover: #f0f0ee;
+  --ds-bg-active: #ecebe8;
+  --ds-bg-hover-strong: #e1e0dd;
+  --ds-bg-chip: #f3f3f2;
+  --ds-tile: #f3f3f2;
+  --ds-tile-hover: #f0f0ee;
+  --ds-tile-deep: #ecebe8;
   --ds-raised: #ffffff;
-  --ds-raised-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  /* Light theme accent inverts: dark ink on pale surfaces. */
-  --ds-accent: #1a1c1f;
+
+  /* Ink and hairlines */
+  --ds-text-primary: #1f1f1d;
+  --ds-text-nav: #4a4a47;
+  --ds-text-secondary: #6f6f6a;
+  --ds-text-muted: #8f8f8a;
+  --ds-text-faint: #8f8f8a;
+  --ds-placeholder-ink: #89877f;
+  --ds-text-archived: #a0a09b;
+  --ds-text-archived-hover: #8a8a85;
+  --ds-border-default: #ebebeb;
+  --ds-border-subtle: #ebebe9;
+  --ds-border-strong: #e0e0df;
+  --ds-panel-border: #d7d7d6;
+  --ds-composer-focus-border: color-mix(in srgb, var(--ds-bg-composer) 60%, var(--ds-text-secondary));
+  --ds-composer-border: #e2e2e2;
+  --ds-table-head-line: #d9d9d8;
+
+  /* Neutral actions and reserved interaction blue */
+  --ds-accent: #1f1f1d;
   --ds-accent-hover: #303030;
   --ds-accent-soft: #5d5d5d;
-  --ds-focus: var(--ds-accent);
+  --ds-selection-accent: #4b76ce;
+  --ds-focus: var(--ds-selection-accent);
+  --ds-link: #2b61b5;
+  --ds-link-underline: #a7badd;
+
+  /* Form controls and utility surfaces */
   --ds-settings-field-bg: #ffffff;
-  --ds-settings-nav-active: color-mix(in oklab, #1a1c1f 12%, #ffffff);
-  --ds-field-inset-bg: #f3f3f3;
-  /* Issue #341: the light values these fills used to hardcode in overrides. */
-  --ds-prose-kbd-fg: #303030;
-  --ds-thinking-code-bg: #f0f0f0;
-  --ds-mermaid-canvas: #ffffff;
-  --ds-code-head-bg: color-mix(in oklab, #1a1c1f 3.5%, transparent);
-  --ds-code-hover-bg: color-mix(in oklab, #1a1c1f 6%, transparent);
-  /* D148: light drops the scrim to ~28% ink so white dialogs stay readable. */
-  --ds-scrim: color-mix(in oklab, #1a1c1f 28%, transparent);
-  --ds-modal-veil: color-mix(in oklab, #1a1c1f 32%, transparent);
-  --ds-tool-row-bg: color-mix(in oklab, #1a1c1f 2%, transparent);
-  --ds-send-disabled-bg: #8e8e90; /* gold disabled send chip */
-  --ds-send-disabled-fg: #ffffff;
-  --ds-placeholder-ink: #4a4c4f;
+  --ds-settings-nav-active: #ecebe8;
+  --ds-field-inset-bg: #f3f3f2;
   --ds-field-inset-focus-bg: #ffffff;
-  /* Off knob stays white on the pale track; on knob keeps white on near-black. */
-  --ds-switch-track-off: color-mix(in oklab, #1a1c1f 10%, transparent);
-  --ds-switch-track-off-hover: color-mix(in oklab, #1a1c1f 18%, transparent);
-  --ds-switch-ring-off: color-mix(in oklab, #1a1c1f 20%, transparent);
+  --ds-switch-track-off: #e1e0dd;
+  --ds-switch-track-off-hover: #d6d5d1;
+  --ds-switch-ring-off: #d6d5d1;
   --ds-switch-knob-off: #ffffff;
   --ds-switch-knob-on: #ffffff;
+  --ds-send-disabled-bg: transparent;
+  --ds-send-disabled-fg: var(--ds-text-secondary);
+  --ds-qr-background: var(--gray-0);
+  --ds-qr-foreground: var(--gray-1000);
+  --ds-scrollbar-thumb: #8f8f8a;
+  --ds-scrollbar-thumb-hover: #6f6f6a;
+
+  /* Content and status colors */
+  --ds-prose-kbd-fg: #6f6f6a;
+  --ds-inline-code-text: #a8322d;
+  --ds-inline-code-fill: #f1f1f0;
+  --ds-inline-code-border: #e2e2e0;
+  --ds-thinking-code-bg: #f1f1f0;
+  --ds-mermaid-canvas: #fcfcfb;
+  --ds-code-head-bg: #f3f3f2;
+  --ds-code-hover-bg: #f0f0ef;
+  --ds-tool-row-bg: #f3f3f2;
+  --ds-diff-added: #508c48;
+  --ds-diff-removed: #b33156;
   --ds-success: #00a240;
   --ds-warning: #e25507;
-  --ds-error: #e02e2a;
+  --ds-error: #c04742;
+  --ds-danger: #d33838;
+  --ds-danger-hover: #e94343;
+  --ds-menu-danger: #c04742;
+  --ds-menu-danger-ink: #ffffff;
   --ds-info: #5d5d5d;
   --ds-purple: #7c3aed;
-  --ds-shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.12);
-  /* Preserve the opaque light model menu's existing stroke and lift. */
-  --ds-shadow-model-menu:
-    0 0 0 0.5px color-mix(in oklab, #1a1c1f 10%, transparent),
-    0 8px 32px rgba(0, 0, 0, 0.1),
-    0 2px 8px rgba(0, 0, 0, 0.06);
-  --ds-elevation-stroke: 0 0 0 0.5px color-mix(in oklab, #1a1c1f 12%, transparent);
-  /* Codex elevation-prominent exact (same dark/light formula). */
-  --ds-shadow-composer: 0 3px 7.5px #0000000a, 0 0 20px #0000000d;
-  --ds-bg-elevated-primary: color-mix(in oklab, #ffffff 70%, transparent);
+
+  /* Elevation and scrims */
+  --ds-shadow-card: 0 1px 2px rgb(0 0 0 / 4%);
+  --ds-shadow-floating-card: 0 1px 3px rgb(0 0 0 / 4%), 0 5px 14px rgb(0 0 0 / 8%);
+  --ds-raised-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  --ds-shadow-composer: 0 4px 16px rgb(0 0 0 / 3%);
+  --ds-shadow-composer-focus: var(--ds-shadow-composer);
+  --ds-shadow-panel: 0 1px 3px rgb(0 0 0 / 4%), 0 5px 14px rgb(0 0 0 / 8%);
+  --radius-menu: 13px;
+  --ds-shadow-menu: 0 1px 3px rgba(0, 0, 0, .08), 0 8px 20px rgba(0, 0, 0, .12), 0 16px 32px rgba(0, 0, 0, .06);
+  --ds-shadow-model-menu: 0 1px 3px rgba(0, 0, 0, .08), 0 8px 20px rgba(0, 0, 0, .12), 0 16px 32px rgba(0, 0, 0, .06);
+  --ds-shadow-dialog: 0 12px 24px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .08);
+  --ds-elevation-stroke: 0 0 0 1px var(--ds-panel-border);
+  --ds-scrim: rgba(0, 0, 0, .4);
+  --ds-modal-veil: rgba(0, 0, 0, .4);
+
+  /* Legacy theme hooks */
+  --ds-sidebar-glass-tint: var(--ds-bg-sidebar);
+  --ds-sidebar-glass-sheen-top: transparent;
+  --ds-sidebar-glass-sheen-bottom: transparent;
 }
 
 @theme {
@@ -340,36 +365,33 @@
     letter-spacing, and border-radius are forbidden in component CSS
     and TSX (enforced by scripts/check-style-tokens.mjs).
   */
-  /*
-    Apple-inspired fixed-radius ladder for dense desktop UI. Compact controls
-    remain rounded rectangles; capsules and circles use the explicit shape
-    tokens below. The regular two-pixel rhythm keeps adjacent levels legible
-    and makes concentric nesting predictable.
-  */
-  --radius-3xs: 4px;
+  --radius-progress: 2px;
+  --radius-swatch: 3px;
+  --radius-composer: 13px;
+  --radius-3xs: 3px;
   --radius-2xs: 6px;
-  --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-md-plus: 14px;
-  --radius-lg: 16px;
-  --radius-lg-plus: 18px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-md-plus: 12px;
+  --radius-lg: 12px;
+  --radius-lg-plus: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
   --radius-full: 9999px;
   --radius-round: 50%;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Type ramp (Codex metrics; "-plus" = half-step between named sizes) */
+  /* Type ramp with compatibility aliases for existing component classes */
   --text-3xs: calc(10.5px * var(--font-scale));
   --text-2xs: calc(11px * var(--font-scale)); /* alias kept: --text-xs */
   --text-xs: calc(11px * var(--font-scale));
   --text-xs-plus: calc(11.5px * var(--font-scale));
   --text-sm: calc(12px * var(--font-scale));
-  --text-sm-plus: calc(12.5px * var(--font-scale));
+  --text-sm-plus: calc(13px * var(--font-scale));
   --text-md: calc(13px * var(--font-scale));
   --text-md-plus: calc(13.5px * var(--font-scale));
   --text-base: calc(14px * var(--font-scale));
@@ -380,10 +402,11 @@
   --text-2xl: calc(28px * var(--font-scale));
 
   --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-medium-plus: 520;
-  --font-weight-strong: 560;
-  --font-weight-semibold: 600;
+  --font-weight-medium: 400;
+  --font-weight-medium-plus: 400;
+  --font-weight-strong: 400;
+  --font-weight-semibold: 400;
+  --font-weight-chosen: 600;
 
   --leading-none: 1;
   --leading-heading: 1.15;
@@ -392,7 +415,8 @@
   --leading-compact: 1.3;
   --leading-compact-plus: 1.35;
   --leading-normal: 1.4;
-  --leading-body: 1.45;
+  --leading-body: calc(20 / 14);
+  --leading-menu: calc(20 / 13);
   --leading-relaxed: 1.5;
   --leading-chat: 1.55;
   --leading-prose: 1.6;
@@ -402,4 +426,24 @@
   --tracking-tight: -0.02em;
   --tracking-normal: 0em;
   --tracking-wide: 0.02em;
+}
+
+/* Shared composer row metrics and semantic effort ink. */
+:root {
+  --composer-cluster-gap: 6px;
+  --composer-chip-height: 20px;
+  --composer-effort-purple: var(--ds-purple);
+}
+
+/* Empty-session companion and greeting mark. One brand palette for both themes:
+   the figure is drawn in its own colours rather than in UI ink. */
+:root {
+  --companion-coral: #d87657;
+  --companion-shade: #bd6145;
+  --companion-eye: #000000;
+  --companion-laptop: #888984;
+}
+
+:root[data-theme="dark"] {
+  --ds-shadow-tooltip: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 10px rgba(0, 0, 0, .3), 0 12px 28px rgba(0, 0, 0, .35);
 }

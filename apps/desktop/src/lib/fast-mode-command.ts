@@ -1,22 +1,15 @@
 import i18n from "i18next";
 import { fastModeBillingOn, type ProviderPublic } from "@pi-desktop/shared";
 import { useAppStore } from "../stores/app-store";
-import { sameComposerModelId } from "./composer-models";
 import { isRemoteSession } from "./remote-session-safety";
 import { inheritedSessionModelBinding } from "./session-model";
 
 /**
  * The `/fast` builtin (ADR 0334): a per-session switch for OpenAI's priority
- * service tier. Model settings decide which models may use it.
+ * service tier. Supported protocols allow it without a separate model opt-in.
  */
 
 type FastModeProvider = Pick<ProviderPublic, "apiStyle" | "models"> | undefined | null;
-
-function fastModeAllowed(provider: FastModeProvider, modelId: string | undefined): boolean {
-  return !!modelId && provider?.models.some(
-    (binding) => sameComposerModelId(binding.id, modelId) && binding.fastModeAllowed === true,
-  ) === true;
-}
 
 /** Whether the Composer should mark the selected model as running in Fast mode. */
 export function sessionFastModeActive(
@@ -24,8 +17,7 @@ export function sessionFastModeActive(
   modelId: string | undefined,
   target: { fastMode?: boolean } | null | undefined,
 ): boolean {
-  return target?.fastMode === true && !!fastModeBillingOn(provider?.apiStyle) &&
-    fastModeAllowed(provider, modelId);
+  return target?.fastMode === true && !!modelId && !!fastModeBillingOn(provider?.apiStyle);
 }
 
 export async function toggleSessionFastMode(): Promise<void> {
@@ -51,10 +43,6 @@ export async function toggleSessionFastMode(): Promise<void> {
   // points to the setting; a stale stored switch stays inert at launch.
   if (!billing) {
     store.showToast(i18n.t("chat.fastModeUnsupported"), { variant: "warning" });
-    return;
-  }
-  if (!fastModeAllowed(provider, selected.modelId)) {
-    store.showToast(i18n.t("chat.fastModeNotAllowed"), { variant: "warning" });
     return;
   }
 

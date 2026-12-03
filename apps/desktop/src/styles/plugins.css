@@ -102,11 +102,6 @@
   color: var(--ds-text-primary);
 }
 
-.plugins-header-menu:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ds-accent) 35%, transparent);
-}
-
 /* Toolbar: segmented tabs on the left, count + pill search on the right. */
 .plugins-toolbar {
   display: flex;
@@ -192,24 +187,16 @@
   width: 100%;
   height: 32px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--ds-field-inset-bg);
   color: var(--ds-text-primary);
   padding: 0 30px 0 31px;
   font-size: var(--text-md);
-  outline: none;
-  transition:
-    box-shadow var(--motion-duration-fast) var(--motion-ease-out),
-    background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .plugins-search:focus-visible {
   background: var(--ds-field-inset-focus-bg);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ds-accent) 45%, transparent);
-}
-
-:root[data-theme="light"] .plugins-search:focus-visible {
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ds-accent) 35%, transparent);
 }
 
 .plugins-search-clear {
@@ -480,7 +467,7 @@
 }
 
 .plugins-row-details-toggle:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--ds-accent) 55%, transparent);
+  outline: 2px solid var(--ds-focus);
   outline-offset: 1px;
 }
 
@@ -2185,7 +2172,6 @@
   justify-content: center;
   padding: 24px;
   background: var(--ds-modal-veil);
-  animation: plugins-fade-in var(--motion-duration-fast) var(--motion-ease-out) both;
 }
 
 .plugins-modal {
@@ -2195,19 +2181,7 @@
   max-height: min(78vh, 680px);
   border-radius: var(--radius-xl);
   background: var(--ds-bg-elevated-opaque, var(--ds-bg-primary));
-  box-shadow: 0 0 0 0.5px var(--ds-border-default), 0 24px 64px rgba(0, 0, 0, 0.3);
-  animation: plugins-modal-in var(--motion-duration-fast) var(--motion-ease-out) both;
-}
-
-@keyframes plugins-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  box-shadow: var(--ds-shadow-dialog);
 }
 
 .plugins-modal-head {

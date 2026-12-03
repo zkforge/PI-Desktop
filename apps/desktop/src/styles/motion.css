@@ -1,0 +1,90 @@
+/* Interface feedback adapted from dsh-claude-desktop-theme (MIT; see
+   components/sidebar/LICENSE). Status and shell lifecycle animations stay owned
+   by their existing stylesheets. PI currently uses the OS motion preference. */
+@media (prefers-reduced-motion: no-preference) {
+  :root :is(
+    .sidebar-primary-item, .sidebar-header .icon-btn, .sidebar-toolbar-button,
+    .sidebar-session-group-add, .thread-item-more, .footer-settings, .footer-build,
+    .sidebar-collaboration-count, .sidebar-collaboration-toggle,
+    .title-nav-btn, .ct-icon-btn, .topbar-icon-btn, .app-work-panel-toggle,
+    .work-panel-new-tab, .work-panel-maximize,
+    .composer-toolbar .icon-btn, .composer-model-thinking-chip, .mode-chip,
+    .composer-toolbar .send-btn, .composer-toolbar .stop-btn, .composer-plan-revision, .project-underline,
+    .overview-tab, .composer-plus-item, .composer-model-pin, .project-folder-toggle, .sidebar-projects-toggle, .message-actions .copy-btn,
+    .code-copy-btn, .tool-row-header, .tool-activity-header, .turn-changes-row,
+    .jump-latest-btn, .settings-toggle, .settings-menu-select-trigger
+  ) {
+    transition: background-color 100ms ease-out, color 100ms ease-out, scale 100ms ease-out;
+  }
+
+  :root :is(
+    .sidebar-primary-item, .sidebar-header .icon-btn, .sidebar-toolbar-button,
+    .sidebar-session-group-add, .thread-item-more, .footer-settings, .footer-build,
+    .sidebar-collaboration-count, .sidebar-collaboration-toggle,
+    .title-nav-btn, .ct-icon-btn, .topbar-icon-btn, .app-work-panel-toggle,
+    .work-panel-new-tab, .work-panel-maximize,
+    .composer-toolbar .icon-btn, .composer-model-thinking-chip, .mode-chip,
+    .composer-toolbar .send-btn, .composer-toolbar .stop-btn, .composer-plan-revision, .project-underline,
+    .overview-tab, .composer-plus-item, .composer-model-pin, .project-folder-toggle, .sidebar-projects-toggle, .message-actions .copy-btn,
+    .code-copy-btn, .tool-row-header, .tool-activity-header, .turn-changes-row,
+    .jump-latest-btn, .settings-toggle, .settings-menu-select-trigger
+  ):active:not(:disabled) {
+    scale: .97;
+  }
+
+  :root :is(
+    [role="menu"], [popover]:popover-open, .sidebar-popover,
+    .composer-permission-menu.is-open, .composer-mode-menu.is-open,
+    .composer-model-menu.is-open, .composer-model-thinking-menu.is-open,
+    .settings-menu-select-menu.is-open
+  ) {
+    animation: interface-menu-enter 155ms cubic-bezier(.2, .75, .25, 1);
+  }
+
+  .sidebar-nav-icon :is(.customize-case, .routine-long-hand) {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition: transform 280ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .sidebar-search-item .sidebar-nav-icon {
+    transform-origin: center;
+    transition: transform 280ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .sidebar-search-item:is(:hover, :focus-visible) .sidebar-nav-icon {
+    transform: rotate(-12deg);
+  }
+  .sidebar-nav-icon .icon-disc { transition: opacity 180ms ease; }
+  [data-nav]:is(:hover, :focus-visible) .customize-case { transform: rotate(-6deg); }
+  [data-nav]:is(:hover, :focus-visible) .routine-long-hand { transform: rotate(45deg); }
+  [data-nav]:is(:hover, :focus-visible) .icon-disc { opacity: 0; }
+}
+
+@keyframes interface-menu-enter {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root :is(
+    .sidebar-primary-item, .sidebar-header .icon-btn, .sidebar-toolbar-button,
+    .sidebar-session-group-add, .thread-item-more, .footer-settings, .footer-build,
+    .sidebar-collaboration-count, .sidebar-collaboration-toggle,
+    .title-nav-btn, .ct-icon-btn, .topbar-icon-btn, .app-work-panel-toggle,
+    .work-panel-new-tab, .work-panel-maximize,
+    .composer-toolbar .icon-btn, .composer-model-thinking-chip, .mode-chip,
+    .composer-toolbar .send-btn, .composer-toolbar .stop-btn, .composer-plan-revision, .project-underline,
+    .overview-tab, .composer-plus-item, .composer-model-pin, .project-folder-toggle, .sidebar-projects-toggle, .message-actions .copy-btn,
+    .code-copy-btn, .tool-row-header, .tool-activity-header, .turn-changes-row,
+    .jump-latest-btn, .settings-toggle, .settings-menu-select-trigger
+  ) {
+    transition: none !important;
+    scale: none;
+  }
+  :root :is([role="menu"], [popover]:popover-open, .sidebar-popover,
+    .composer-permission-menu.is-open, .composer-mode-menu.is-open,
+    .composer-model-menu.is-open, .composer-model-thinking-menu.is-open,
+    .settings-menu-select-menu.is-open) {
+    animation: none !important;
+  }
+}

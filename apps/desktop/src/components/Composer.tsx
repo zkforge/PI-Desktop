@@ -1,6 +1,8 @@
 import { isRemoteSession, sessionAllows } from "../lib/remote-session-safety";
 import { inheritedSessionModelBinding } from "../lib/session-model";
 import {
+  type ReactNode,
+  type CSSProperties,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -72,9 +74,11 @@ export {
 export function Composer({
   variant = "docked",
   prefill,
+  projectSwitcher,
 }: {
   variant?: "home" | "docked";
   prefill?: ComposerPrefill | null;
+  projectSwitcher?: ReactNode;
 }) {
   const { t } = useTranslation();
   const sendPrompt = useAppStore((s) => s.sendPrompt);
@@ -270,7 +274,7 @@ export function Composer({
   const placeholderKeys = PLACEHOLDER_KEYS[variant];
   const placeholderKey =
     placeholderKeys[placeholderIndex % placeholderKeys.length] ?? placeholderKeys[0];
-  const placeholderText = t(revisionPlan ? "plan.revisionPrompt" : placeholderKey);
+  const placeholderText = t(revisionPlan ? "plan.revisionPrompt" : variant === "home" ? "chat.newSessionPrompt" : placeholderKey);
 
   const textareaMetricsRef = useRef<{ lineHeight: number; verticalChrome: number } | null>(null);
   const appliedHeightRef = useRef<number | null>(null);
@@ -587,6 +591,7 @@ export function Composer({
           className={`composer-shell${inputBlocked ? " is-gated" : ""}${
             dropTargetActive ? " is-drop-target" : ""
           }`}
+          style={{ "--composer-transform-width": `${(composerTransforms.length + (composerTransformController.undo ? 1 : 0)) * 28}px` } as CSSProperties}
           onDragEnter={onComposerDragEnter}
           onDragOver={onComposerDragOver}
           onDragLeave={onComposerDragLeave}
@@ -636,6 +641,7 @@ export function Composer({
             }}
           />
           <ComposerToolbar
+            projectSwitcher={projectSwitcher}
             t={t}
             mode={mode}
             planningLive={planningLive}
@@ -653,6 +659,11 @@ export function Composer({
             stopAllowed={sessionAllows(capabilitySession, "canStop")}
             pasting={pasting}
             pickAndAttach={pickAndAttach}
+            onCommands={() => {
+              const text = valueRef.current;
+              const next = text.startsWith("/") ? text : `/ ${text}`;
+              applyEditorDraft(next, fileReferencesRef.current, 1);
+            }}
             configureActiveSession={configureActiveSession}
             showToast={showToast}
             modelMenu={modelMenu}

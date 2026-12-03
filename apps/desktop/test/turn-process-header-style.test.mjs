@@ -6,12 +6,12 @@ import { readTranscriptModule } from "./helpers/transcript-source.mjs";
 const stylesSource = await loadStyles();
 const turnProcessSource = await readTranscriptModule("TurnProcess.tsx");
 
-test("the top-level disclosure is a hairline row with an inline caret", () => {
+test("the top-level disclosure is a borderless row with an inline caret", () => {
   const header = stylesSource.match(
     /\.turn-process > \.tool-activity-header \{([^}]*)\}/,
   )?.[1];
   assert.ok(header);
-  assert.match(header, /border-bottom:\s*1px solid var\(--ds-border-subtle\);/);
+  assert.match(header, /border-bottom:\s*0;/);
   assert.match(header, /margin:\s*0;/);
   assert.doesNotMatch(header, /background/);
 
@@ -30,7 +30,7 @@ test("the top-level disclosure is a hairline row with an inline caret", () => {
 });
 
 test("nested disclosure headers keep their hover fill", () => {
-  // Only the top-level turn fold is a hairline row. Activity-group and subagent
+  // Only the top-level turn fold is a borderless row. Activity-group and subagent
   // headers keep the released chip hover, so this change cannot flatten the
   // hierarchy below it.
   assert.match(

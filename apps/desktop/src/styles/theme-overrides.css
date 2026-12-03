@@ -1,5 +1,5 @@
 /*
-  Light-theme density and chrome overrides (LIGHT_CODEX_OVERRIDES) layered on
+  Light-theme density and chrome overrides layered on
   top of the semantic tokens, together with the sidebar footer, build chip, and
   composer toolbar chips they interleave with.
 */
@@ -43,16 +43,6 @@
   border-radius: var(--radius-full);
   background: color-mix(in oklab, var(--ds-text-primary) 6%, transparent);
   color: var(--ds-text-secondary);
-}
-
-/* LIGHT_CODEX_OVERRIDES — density/chrome tweaks on top of semantic tokens */
-:root[data-theme="light"] .composer-shell {
-  /* WorkBuddy-style restraint: one solid plate, no decorative gradient. */
-  background: var(--ds-bg-composer);
-  background-image: none;
-  box-shadow: var(--ds-shadow-composer);
-  outline: none;
-  border: 0;
 }
 
 /* Home and thread-docked composers share the base shell metrics. The home
@@ -115,9 +105,8 @@
   gap: 8px;
   min-height: 40px;
   margin-top: auto;
-  /* No side padding: .sidebar-body's 8px already sets the content grid, so the
-     chip's own padding lands its text on the 16px nav inset and the trailing
-     icon's hover fill ends flush with the nav rows above. */
+  /* The body owns the shared 10px content inset. */
+  border-top: 1px solid var(--ds-border-subtle);
   padding: 7px 0 2px;
   background: transparent;
 }
@@ -134,9 +123,10 @@
   align-items: center;
   gap: 6px;
   border-radius: var(--radius-sm);
-  padding: 5px 8px;
+  height: 28px;
+  padding: 0 10px;
   color: var(--ds-text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-normal);
   line-height: var(--leading-none);
@@ -167,21 +157,22 @@
   background: var(--ds-accent);
 }
 
-/* Footer Settings entry: a labelled row on the sidebar's 32px control line. */
+/* Settings spans the footer after the version chip is removed. */
 .footer-settings {
   display: inline-flex;
   min-width: 0;
+  width: 100%;
   height: 32px;
-  flex: 0 1 auto;
+  flex: 1;
+  justify-content: flex-start;
   align-items: center;
   gap: 8px;
-  border-radius: var(--radius-md);
-  padding: 0 10px 0 8px;
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
   color: var(--ds-text-secondary);
   font-size: var(--text-md);
   line-height: var(--leading-none);
-  transition: background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .footer-settings:hover {
@@ -206,17 +197,17 @@
 .sidebar-primary-item {
   display: flex;
   min-width: 0;
-  height: 32px;
+  height: 26px;
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-sm);
-  padding: 0 8px;
-  color: var(--ds-text-secondary);
+  padding: 0 10px;
+  font-weight: var(--font-weight-normal);
+  color: var(--ds-text-nav);
   font-size: var(--text-md);
   line-height: var(--leading-none);
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .sidebar-primary-item:hover {
@@ -231,7 +222,7 @@
 
 .sidebar-primary-item > svg {
   flex: 0 0 auto;
-  color: var(--ds-text-muted);
+  color: currentColor;
 }
 
 .sidebar-primary-item:hover > svg,
@@ -256,10 +247,11 @@
   height: 28px !important;
   padding: 0 10px !important;
   gap: 6px !important;
-  border-radius: var(--radius-full) !important;
+  border-radius: var(--radius-xs) !important;
   color: var(--ds-text-secondary) !important;
   /* Keep labels fully inked; tight line-height under overflow clips descenders. */
   line-height: var(--leading-compact);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
   overflow: visible;
   white-space: nowrap;
 }
@@ -313,7 +305,7 @@
 /* Goal keeps the same chip geometry while presenting a non-editable Auto state. */
 .composer-permission .mode-chip:disabled {
   cursor: default;
-  opacity: 1;
+  opacity: 0.55;
 }
 
 .composer-permission .mode-chip:disabled:hover {
@@ -339,14 +331,14 @@
   width: 100%;
   align-items: center;
   gap: 10px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xs);
   padding: 8px 10px;
   color: var(--ds-text-primary);
   font-size: var(--text-md);
-  line-height: var(--leading-compact);
+  line-height: var(--leading-menu);
   text-align: left;
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .composer-plus-item svg {

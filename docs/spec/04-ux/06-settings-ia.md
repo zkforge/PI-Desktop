@@ -16,7 +16,7 @@ the page underneath keeps its state.
 - Settings is the lowest of the three app-level modals. It waits while the
   startup guide or the release announcement is open and appears after them
   (priority guide > announcement > settings, see `05-onboarding.md`).
-- The dialog is up to 1080 × 760px inside a 24px viewport margin (12px below
+- The dialog is up to 1024 × 712px inside a 24px viewport margin (12px below
   760px wide), portaled to the `#pi-desktop-overlays` host on the dialog layer
   (z 40). Native plugin views beneath are hidden while it is open.
 - Each destination body is `SettingsDestinationContent`, shared with other
@@ -35,10 +35,11 @@ the page underneath keeps its state.
   shows a compact loading/failure state with a retry action instead of an empty
   section.
 
-- Left settings rail only, **275px** (200px below 760px wide), using the same
-  `sidebar-surface` material as the main sidebar. Only a nested settings
-  content enter wrapper plays a route animation; the scrolling inner pane,
-  rail, and backing never fade or translate. That entrance is opacity-only.
+- Left settings rail is **212px** (180px below 760px, 140px below
+  560px), on the same primary surface as the content, separated by a thin
+  vertical rule. A shared 44px titlebar spans both columns, with Settings on
+  the left and the close action on the right. Only the nested destination
+  content plays an opacity entrance; the rail and backing stay fixed.
   Dialogs opened from Settings portal to the same overlay host and stack
   above it. Menus, dropdowns, popovers and sheets that would portal to
   `document.body` (`portalToBody`) instead mount on the dialog's layer host
@@ -46,7 +47,7 @@ the page underneath keeps its state.
   pickers and market sheets stay clickable inside the dialog. The startup
   guide provides the same host for its embedded Models page.
 - Top of rail: the pill **Search settings…**. The rail has no footer action;
-  the dialog's close button sits at its top-right corner.
+  the dialog's close button sits in the shared titlebar.
 - The dialog is not a window drag region.
 - Info (About) carries a **Startup guide** row that replays the startup guide
   (`05-onboarding.md` §3) without resetting its first-launch marker.
@@ -71,8 +72,7 @@ the page underneath keeps its state.
   14. **Remote Hosts / 远程主机** — Lucide `Globe` (experimental SSH hosts, sessions, and explicit model copy)
   15. **Info / 信息** — Lucide `Info` (versions, logs, updates, developer)
   Rail icons are decorative (`aria-hidden` via the SVG default) and stay
-  monochrome with the rail label, except on the selected row, where the glyph
-  takes the accent alongside the row's accent-tinted pill; do not reuse
+  monochrome with the rail label, with a neutral gray selected-row background; do not reuse
   refresh/rotate glyphs here. No two destinations share a glyph: Models keeps
   `Bot` and Subagents takes the `Sparkles` the retired AI destination released.
 - The destinations named `general` and `ai` are retired. Their ids stay
@@ -80,28 +80,19 @@ the page underneath keeps its state.
   a native menu, or a link written before the split lands on a real page
   instead of an empty content pane. Neither id appears in the directory or in
   search results.
-- The directory remains a flat searchable list in the same exact order. For
-  scanability, the destinations are shown in four titled visual clusters:
-  `Preferences` / `偏好` (Appearance, Conversation, Shortcuts, Voice),
-  `Agent` / `智能体` (Behavior, Models, Instructions, Skills, MCP, Subagents),
-  `Workspace` / `工作区` (Projects), and `System` / `系统` (System, Cloud sync,
-  Remote Hosts, Info; Cloud sync and Remote Hosts are Experimental destinations
-  available in all builds). Headings are muted, non-interactive labels at the
-  smallest legible type step with letter spacing, and they use whitespace for
-  separation; no divider lines are rendered. These are visual landmarks only,
-  not a second navigation level.
-  When search filters the directory, empty clusters and their headings disappear.
+- The directory remains a flat searchable list in the same exact order. It
+  keeps four accessible groups: Preferences, Agent, Workspace and System.
+  Thin inset dividers and spacing separate these groups; their names remain
+  available to assistive technology without visible heading rows. Empty
+  groups disappear from search results.
 - **Voice** is a regular Preferences destination after Shortcuts, present in
   every build with no Experimental badge and no developer-mode requirement. Its
   rail row, page, search hits, and idle Composer entry are available to all
   users.
   It is the only place to enable Live Voice. See the Voice section below.
-- Every destination opens with a **page header**: the rail's glyph repeated at
-  page scale on an accent-tinted fill, the page title, and — for destinations
-  whose own content does not already start with a description — one line saying
-  what the destination decides. The capability, model and project workbenches
-  keep their own opening description and carry no header subtitle, so a page
-  never states its purpose twice.
+- Every destination opens with a compact text heading and an optional muted
+  subtitle. The modal does not repeat the navigation glyph as a decorative
+  tile in the content pane.
 - **Cloud sync / 云同步** is an Experimental `System` / `系统` destination
   available in development and packaged builds. Its rail row, page, and
   settings-search hits are available in every build, and both the row and page
@@ -128,9 +119,10 @@ the page underneath keeps its state.
   (scenic themes: Lucide `Palette` via `pluginViewIcon`), never plugin markup
   and never a generic Skills book glyph. Their content is a sandboxed plugin
   page measured into the content pane; it never covers the rail or titlebar.
-- Main content pane on primary surface with large section title + elevated
-  rounded cards of rows. Its content uses the full width available after the
-  fixed rail and pane gutters, and resizes continuously with the window.
+- Main content uses the primary surface with compact section headings and
+  flat rows separated by thin rules. Descriptions remain visible below each
+  row title, with controls aligned on the right. Mixed-content workbenches
+  keep their own panels. Content fills the available pane after 16px gutters.
 
 ## 2. Section contents
 
@@ -143,15 +135,11 @@ carry — network, storage, power, close behavior — belong to **System** since
 D684.
 
 - **Interface** card:
-  - **Theme**: a searchable picker row (same anchored-menu pattern as
-    Language). The closed trigger sizes to the current label, capped by the
-    settings control column, and shows the current name. The menu pins System,
-    Light, and Dark at the top, then lists plugin themes after a divider with a
-    "Provided by …" hint. Search matches labels, descriptions, ids, and plugin
-    ids. Selection updates `settings.theme`. With System selected, OS appearance
-    changes refresh the resolved plugin palette and broadcast it to open plugin
-    surfaces, including Browser chrome, without another settings write or restart.
-    Explicit light/dark and registered plugin palettes remain fixed.
+  - **Theme**: System, Light and Dark are icon segments using Monitor, Sun
+    and Moon, with localized accessible labels. When plugin themes exist, the
+    existing searchable theme menu remains alongside the segments, retaining
+    plugin selection and System palette-following behavior. Selection updates
+    `settings.theme` immediately.
   - **Language**: a searchable picker row (not a card grid). The closed trigger
     sizes to the current label, capped by the settings control column, and
     shows the current native name, or Match system. The menu pins Auto at the
@@ -162,9 +150,9 @@ D684.
     hard-code the option list.
   - **Font**: a searchable picker row (trigger shows the current family rendered
     in that face) offering the System default and installed system families
-    enumerated by Electron main; the app ships no fonts of its own (ADR 0298),
-    so there is no bundled group and no license badge, and a stack saved while
-    a removed family existed still appears under Saved; selection
+    enumerated by Electron main. System default resolves to the bundled Geist
+    stack (ADR 0347). A stack with no corresponding option appears under
+    Saved. Selection
     persists as `AppSettings.fontFamily` and applies to the global UI stack
     (`--font-sans`) without a reload; System default clears the override;
     every stack ends in the system-only CJK fallback tier (`PingFang SC`,
@@ -193,17 +181,9 @@ D684.
   - native select triggers and their opened option lists use the active theme's
     readable foreground/background pairing on macOS, Windows, and Linux; the
     shared native-select contract applies to every app surface
-- **Sidebar** card: one master switch for project running activity
-  (`AppSettings.sidebarRunningIndicators`) plus independently gated
-  **Count badge** and **Activity rail** switches
-  (`sidebarRunningBadge`, `sidebarRunningRail`). When unset, the master and
-  Count badge resolve on while Activity rail resolves off; explicit saved
-  values remain authoritative. The two gated switches render as indented
-  sub-rows of the master, so the dependency is visible without a sentence
-  explaining it. They are disabled while the master switch is off and keep
-  their stored value, so re-enabling the master restores the previous choice
-  instead of resetting it. The affordances themselves are described in
-  [01-ui-ia.md §3.2](01-ui-ia.md#32-sidebar-project-groups).
+- **Sidebar** card retains session-time controls. Project running activity uses
+  one quiet dot; obsolete badge/rail controls are removed. Saved running-indicator
+  fields remain readable for compatibility and require no migration.
 - **Sidebar modules** card: one switch per hideable sidebar module, in sidebar
   order — **New task**, **Scheduled**, **Plugin marketplace**, **Pinned
   sessions**, **Sessions** (nested: **Sort button**, **New session button**),
@@ -1137,17 +1117,12 @@ system while preserving their different data ownership:
 8. Model configuration shows compact Defaults, separate vendor accounts, the
    account edit/add dialogs, and AI service cards rather than a dense always-on
    form dump
-9. A row's explanation is not a permanent second line: it travels as a string
-   into the question mark beside the title, which reveals it on hover and
-   keyboard focus and keeps at least 4.5:1 contrast against its card surface in
-   both light and dark themes. A row's live value (the pinned default model) is
-   data rather than prose and stays visible, and a form field's hint follows the
-   same rule as a row's explanation. A **card** may instead carry one visible
-   caption line under its heading (D684), because that one line orients a whole
-   group rather than explaining a single switch; copy that needs a second
-   sentence stays behind the heading's help mark
-10. Dragging the empty top band from either side of Settings moves the native
-   window without blocking Back, search, or navigation controls
+9. A row's explanation is a permanent muted second line below its title.
+   The control stays at the right of the row. Live metadata remains visible in
+   its detail slot. Card-level explanations may still use the heading help
+   mark; a caption remains visible below the section heading.
+10. The Settings titlebar belongs to the modal and is not a native drag region;
+    search, navigation, and close remain interactive
 11. Resizing the window expands or contracts the content cards with the
     available content pane; the fixed rail and pane gutters remain intact and
     the page does not gain horizontal overflow
@@ -1215,21 +1190,33 @@ system while preserving their different data ownership:
 
 ## 5. General chrome metrics
 
-The shell retains the Codex gold chrome while allowing the content pane to use
-the current window width:
+The modal follows the desktop reference while retaining PI destinations:
 
-| Token | Value |
+| Metric | Value |
 |---|---|
-| Rail width | ~275px (`--ds-settings-nav-width`, shared by the rail and the top band inset) |
-| Rail surface | Shared sidebar material; light opaque fallback `#f3f3f3`, native glass on macOS |
-| Top band | content pane only, inset by the rail width; rail keeps its own surface |
-| Active nav pill | 7px/10px pad, `--radius-md`, accent mixed ~12% into the rail's active tone; the row's glyph takes `--ds-accent` |
-| Rail cluster heading | smallest legible step (`--text-xs-plus`), semibold, `--tracking-wide`, uppercase |
-| Page header | 38px accent-tinted glyph fill (`--radius-md-plus`) + 14px gap + title block |
-| Section title | 28px / 560, first baseline ~y70 |
-| Page subtitle | `--text-md`, `--ds-text-secondary`, one line under the title |
-| Card caption | `--text-sm-plus`, `--ds-text-secondary`, one line under the card heading |
-| Content width | Full available pane width after rail and gutters |
-| Card radius | ~14px elevated stroke |
-| Toggle | **32×20** thumb 16, neutral accent on (not green) |
-| Open-target pill | leading VS Code glyph |
+| Dialog | Up to 1024 × 712px, 18px corner radius |
+| Titlebar | 44px high, Settings title and close action |
+| Rail width | 212px; 180px below 760px; 140px below 560px |
+| Rail surface | Primary surface with a thin right rule |
+| Search | 28px high, gray fill, 8px radius |
+| Navigation row | 32px high, 16px glyph, 14px label, neutral selected fill |
+| Navigation groups | Inset thin dividers and spacing, accessible group names |
+| Page heading | 16px / 600, no repeated glyph tile |
+| Content gutter | 16px |
+| Settings rows | At least 54px, flat primary surface and thin separators |
+| Row text | 14px / 20px title and muted description |
+| Controls | Compact gray 28px fields with 8px corners |
+| Toggle | 36 × 20px, 16px thumb, blue on in the light theme |
+
+## Composer model preferences
+
+Pinned composer models reuse the renderer-local recent-model storage boundary
+and validation, under `pi.desktop.pinnedModels`. The value is an ordered array
+of `{ providerId, modelId }`, capped at four entries. An absent or empty array
+uses the first four models in the enabled providers' current default order.
+Unavailable references are skipped; a fifth pin is disabled rather than
+replacing an existing one. Unpinning the last entry restores the default list.
+Recent-model ordering remains independent and unchanged. This preference adds
+no shared AppSettings field, IPC message, Host persistence or migration.
+The sidebar's project-section fold uses `pi.desktop.projectsFolded`, default
+expanded, alongside the renderer-local sidebar preferences.

@@ -1,4 +1,5 @@
-import type { Dispatch, SetStateAction } from "react";
+import { toggleSessionFastMode } from "../../../lib/fast-mode-command";
+import type { Dispatch, SetStateAction, ReactNode } from "react";
 import type { TFunction } from "i18next";
 import {
   keybindingDisplayParts,
@@ -16,10 +17,7 @@ import { ContextUsageInspector } from "../../../components/ContextUsageInspector
 import { ComposerControlSlots } from "./ComposerControlSlots";
 import { TooltipButton } from "../../../components/ui";
 import {
-  IconArrowUp,
-  IconPlus,
-  IconSparkles,
-  IconStop,
+  IconWand,
   IconUndo2,
 } from "../../../components/icons";
 import { LiveVoiceControls } from "../../voice/live/LiveVoiceControls";
@@ -27,11 +25,15 @@ import { ComputerUseIndicator } from "../../computer-use/ComputerUseIndicator";
 import { ComposerModelPicker } from "./ComposerModelPicker";
 import type { useComposerModelMenu } from "./hooks/useComposerModelMenu";
 
+import { ComposerAddMenu } from "./ComposerAddMenu";
+import { ComposerSubmitGlyph } from "./ComposerSubmitGlyph";
+
 type ModelMenuController = ReturnType<typeof useComposerModelMenu>;
 type ContextUsage = Parameters<typeof ContextUsageInspector>[0];
 
 export type ComposerToolbarProps = {
   t: TFunction;
+  projectSwitcher?: ReactNode;
   mode: Mode;
   planningLive: boolean;
   providerId?: string;
@@ -48,6 +50,7 @@ export type ComposerToolbarProps = {
   stopAllowed?: boolean;
   pasting: boolean;
   pickAndAttach: () => Promise<void>;
+  onCommands: () => void;
   configureActiveSession: AppState["configureActiveSession"];
   showToast: AppState["showToast"];
   modelMenu: ModelMenuController;
@@ -76,6 +79,7 @@ export type ComposerToolbarProps = {
 /** Composer controls: mode, permission, model, plugin actions, and send/stop. */
 export function ComposerToolbar({
   t,
+  projectSwitcher,
   mode,
   planningLive,
   providerId,
@@ -92,6 +96,7 @@ export function ComposerToolbar({
   stopAllowed = true,
   pasting,
   pickAndAttach,
+  onCommands,
   configureActiveSession,
   showToast,
   modelMenu,
@@ -119,21 +124,12 @@ export function ComposerToolbar({
   return (
     <div className="composer-toolbar">
       <div className="composer-left">
-        <div className="composer-plus">
-          <TooltipButton
-            type="button"
-            className="icon-btn icon-btn-square"
-            tooltip={t("chat.addFiles")}
-            ariaLabel={t("chat.addFiles")}
-            disabled={controlsBlocked || pasting || !attachmentsAllowed}
-            onClick={() => {
-              setPermissionOpen(false);
-              void pickAndAttach();
-            }}
-          >
-            <IconPlus size={15} aria-hidden="true" />
-          </TooltipButton>
-        </div>
+        {projectSwitcher}
+        <ComposerAddMenu t={t} blocked={controlsBlocked} attachmentsAllowed={attachmentsAllowed}
+          localToolsAllowed={localToolsAllowed} pasting={pasting} pickAndAttach={pickAndAttach}
+          onCommands={onCommands} onOpen={() => {
+            setPermissionOpen(false); setModeOpen(false); modelMenu.setOpen(false);
+          }} />
         {localToolsAllowed ? <LiveVoiceControls t={t} workSessionId={workSessionId} /> : null}
         {localToolsAllowed ? (
           <ComputerUseIndicator sessionId={workSessionId ?? null} abort={abort} />
@@ -193,13 +189,13 @@ export function ComposerToolbar({
 
       <div className="composer-right">
         {localToolsAllowed ? <ComposerControlSlots side="right" /> : null}
-        {contextUsage ? <ContextUsageInspector {...contextUsage} /> : null}
         <ComposerModelPicker
           t={t}
           controller={modelMenu}
           modelLabel={modelLabel}
           thinkingLabel={thinkingLabel}
           fastMode={modelFastMode}
+          onToggleFastMode={toggleSessionFastMode}
           thinkingLevel={thinkingLevel}
           selectedProviderId={providerId}
           selectedModelId={modelId}
@@ -207,6 +203,8 @@ export function ComposerToolbar({
           onCloseOtherMenus={() => setPermissionOpen(false)}
           onOpenModelSettings={() => useAppStore.getState().setSettingsTab("agent")}
         />
+        <ContextUsageInspector {...(contextUsage ?? {})} />
+        {composerTransforms.length > 0 || undoTransform ? <div className="composer-inline-actions">
         {composerTransforms.map((transform) => {
           const key = `${transform.pluginId}/${transform.id}`;
           const isActive = activeTransformKey === key;
@@ -228,7 +226,7 @@ export function ComposerToolbar({
             }
             onClick={() => void runComposerTransform(transform)}
           >
-            {isActive ? <span className="tool-spinner" aria-hidden="true" /> : <IconSparkles size={15} aria-hidden="true" />}
+            {isActive ? <span className="tool-spinner" aria-hidden="true" /> : <IconWand size={18} aria-hidden="true" />}
           </TooltipButton>
           );
         })}
@@ -244,6 +242,7 @@ export function ComposerToolbar({
             <IconUndo2 size={15} aria-hidden="true" />
           </TooltipButton>
         ) : null}
+        </div> : null}
         {runActive && !hasDraftContent ? (
           <TooltipButton
             type="button"
@@ -255,7 +254,7 @@ export function ComposerToolbar({
               showToast(error instanceof Error ? error.message : String(error), { variant: "error" });
             })}
           >
-            <IconStop size={14} />
+            <ComposerSubmitGlyph stop />
           </TooltipButton>
         ) : revisingPlan ? (
           <TooltipButton
@@ -267,7 +266,7 @@ export function ComposerToolbar({
             onClick={() => void submit()}
           >
             <span>{t("plan.sendRevision")}</span>
-            <IconArrowUp size={16} aria-hidden="true" />
+            <ComposerSubmitGlyph />
           </TooltipButton>
         ) : (
           <TooltipButton
@@ -288,7 +287,7 @@ export function ComposerToolbar({
             }
             onClick={() => void submit()}
           >
-            <IconArrowUp size={15} />
+            <ComposerSubmitGlyph />
           </TooltipButton>
         )}
       </div>

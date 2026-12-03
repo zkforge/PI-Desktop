@@ -91,9 +91,7 @@ test("sidebar paints color and optional image layers separately", () => {
   assert.match(tokensSrc, /--ds-bg-sidebar-image:\s*none/);
   assert.match(chromeSrc, /background-color:\s*var\(--ds-bg-sidebar/);
   assert.match(chromeSrc, /background-image:\s*var\(--ds-bg-sidebar-image/);
-  // macOS stacks the optional image under the glass sheen.
-  const darwin = chromeSrc.slice(chromeSrc.indexOf('data-platform="darwin"'));
-  assert.match(darwin, /--ds-bg-sidebar-image/);
+  assert.match(chromeSrc, /\.sidebar-surface,\s*\.sidebar-rail\s*\{[^}]*background-image:\s*var\(--ds-bg-sidebar-image, none\)/);
 });
 
 test("scenic plugins use the normal full-window shell for compositing", () => {

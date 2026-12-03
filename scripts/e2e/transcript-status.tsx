@@ -133,9 +133,9 @@ export async function transcriptStatusProbe() {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       const userBubble = host.querySelector(".message-row.user .message-bubble");
-      const waitingLabel = indicator("working-indicator")?.querySelector(".working-indicator-label");
-      const initialGap = userBubble && waitingLabel
-        ? waitingLabel.getBoundingClientRect().top - userBubble.getBoundingClientRect().bottom
+      const waitingMark = indicator("working-indicator")?.querySelector(".turn-working-mark");
+      const initialGap = userBubble && waitingMark
+        ? waitingMark.getBoundingClientRect().top - userBubble.getBoundingClientRect().bottom
         : Number.NaN;
       check(Math.abs(initialGap - 52) <= pixelTolerance,
         `${mode}: initial wait retains the user action row (${initialGap}px)`);
@@ -188,12 +188,12 @@ export async function transcriptStatusProbe() {
         requestAnimationFrame(() => resolve()),
       );
       const fragment = host.querySelector(".assistant-turn-fragment");
-      const statusLabel = indicator("working-indicator")?.querySelector(
-        ".working-indicator-label",
+      const statusMark = indicator("working-indicator")?.querySelector(
+        ".turn-working-mark",
       );
       const gap =
-        fragment && statusLabel
-          ? statusLabel.getBoundingClientRect().top -
+        fragment && statusMark
+          ? statusMark.getBoundingClientRect().top -
             fragment.getBoundingClientRect().bottom
           : Number.NaN;
       check(

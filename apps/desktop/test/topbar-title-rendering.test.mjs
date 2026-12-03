@@ -77,7 +77,7 @@ test("topbar renders the session's project crumb and preserves complete titles",
         const expected =
           title === "New task" ? catalogs.en.chat.untitledTask : title;
         const trigger = html.match(
-          /<h1 class="ct-title"><button type="button" class="ct-title-trigger" aria-label="([^"]*)">([^<]*)<\/button><\/h1>/,
+          /<button[^>]*class="[^"]*ct-title-trigger"[^>]*aria-label="([^"]*)"[^>]*aria-haspopup="menu"[^>]*><span>([^<]*)<\/span>/,
         );
 
         assert.ok(trigger, "the title keeps a real, labelled rename trigger");

@@ -6,7 +6,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentType,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
@@ -20,15 +19,12 @@ import {
 } from "../../lib/work-panel-tab-reorder";
 import {
   isKnownWorkPanelTab,
-  launcherWorkPanelTab,
   parsePluginViewRef,
-  pluginWorkPanelTab,
   subagentTabDisplayLabels,
-  toolWorkPanelTab,
 } from "../../lib/work-panel-tabs";
 import { workPanelViews, type PluginViewMeta } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { pluginViewIcon, pluginViewInitial } from "../../lib/plugin-view-icons";
+import { pluginViewIcon } from "../../lib/plugin-view-icons";
 import { useAppStore } from "../../stores/app-store";
 import type { WorkPanelTab } from "../../stores/app-store";
 import { cx } from "../ui";
@@ -38,7 +34,6 @@ import {
   type ContextMenuItem,
 } from "../ContextMenu";
 import { TooltipButton } from "../ui";
-import type { IconProps } from "../icons";
 import {
   IconBot,
   IconClose,
@@ -50,7 +45,6 @@ import {
   IconPlus,
 } from "../icons";
 import { ReviewTab } from "./ReviewTab";
-import { FilesTab } from "./FilesTab";
 import { PluginViewTab } from "./PluginViewTab";
 import { SubagentTranscriptTab } from "./SubagentTranscriptTab";
 import {
@@ -100,16 +94,6 @@ type WorkPanelTabReorderState = {
   onCancel: (event: PointerEvent) => void;
 };
 
-type WorkPanelTool = {
-  id: string;
-  tab: WorkPanelTab;
-  label: string;
-  icon: ComponentType<IconProps> | null;
-  initial?: string;
-  description?: string;
-  shortcut?: string;
-};
-
 function tabLabel(
   tab: WorkPanelTab,
   t: (key: string) => string,
@@ -129,41 +113,7 @@ function tabLabel(
   return path.split("/").filter(Boolean).pop() || t("panel.tabs.file");
 }
 
-function workPanelTools(
-  t: (key: string) => string,
-  pluginViews: PluginViewMeta[],
-): WorkPanelTool[] {
-  // Review is the only host-owned launcher. Files, Browser, and every future
-  // tool are plugin-contributed views, so their list stays data-driven.
-  return [
-    {
-      id: "review",
-      tab: toolWorkPanelTab("review"),
-      label: t("panel.tabs.review"),
-      icon: IconDiff,
-    },
-    ...pluginViews.map((view) => {
-      const Icon = pluginViewIcon(view.icon);
-      return {
-        id: view.ref,
-        tab: pluginWorkPanelTab(view.pluginId, view.viewId),
-        label: view.title,
-        icon: Icon,
-        ...(Icon ? {} : { initial: pluginViewInitial(view.title) }),
-        description: view.pluginName,
-      };
-    }),
-  ];
-}
 
-function ToolIcon({ item, size = 15 }: { item: WorkPanelTool; size?: number }) {
-  if (item.icon) return <item.icon size={size} />;
-  return (
-    <span className="work-panel-view-initial" aria-hidden>
-      {item.initial}
-    </span>
-  );
-}
 
 export function WorkPanel(props: Parameters<typeof LocalWorkPanel>[0]) {
   const session = useAppStore((state) => state.sessions.find((item) => item.id === state.activeSessionId));
@@ -231,14 +181,10 @@ function LocalWorkPanel({
   const activateTab = useAppStore((s) => s.activateWorkPanelTab);
   const reorderTabs = useAppStore((s) => s.reorderWorkPanelTabs);
   const closeTab = useAppStore((s) => s.closeWorkPanelTab);
-  const openWorkPanelTab = useAppStore((s) => s.openWorkPanelTab);
   const closeOtherTabs = useAppStore((s) => s.closeOtherWorkPanelTabs);
   const closeAllTabs = useAppStore((s) => s.closeAllWorkPanelTabs);
-  const openNewWorkPanelTab = useAppStore((s) => s.openNewWorkPanelTab);
-  const replaceWorkPanelTab = useAppStore((s) => s.replaceWorkPanelTab);
   const setWidth = useAppStore((s) => s.setWorkPanelWidth);
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? null;
-  const tools = workPanelTools(t, pluginViews);
   const tabSignature = JSON.stringify(
     tabs.map(({ id, kind, resource, location }) => [id, kind, resource, location]),
   );
@@ -637,20 +583,6 @@ function LocalWorkPanel({
     [activeSessionId, activeTabId, finishTabReorder, reorderTab, tabSignature],
   );
 
-  const selectTool = useCallback(
-    (item: WorkPanelTool, sourceTabId?: string) => {
-      const tab = launcherWorkPanelTab(tabs, item.tab);
-      if (sourceTabId) {
-        replaceWorkPanelTab(sourceTabId, tab);
-        return;
-      }
-      const existing = tabs.find((candidate) => candidate.id === tab.id);
-      if (existing) activateTab(existing.id);
-      else openWorkPanelTab(tab);
-    },
-    [activateTab, openWorkPanelTab, replaceWorkPanelTab, tabs],
-  );
-
   const closeTabAndFocus = useCallback(
     (tabId: string) => {
       const index = tabs.findIndex((tab) => tab.id === tabId);
@@ -736,20 +668,14 @@ function LocalWorkPanel({
       }
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
-      const nextIndex =
-        event.key === "Home"
-          ? 0
-          : event.key === "End"
-            ? tabs.length - 1
-            : event.key === "ArrowLeft"
-              ? (index - 1 + tabs.length) % tabs.length
-              : (index + 1) % tabs.length;
-      const nextTab = tabs[nextIndex];
-      if (!nextTab) return;
-      activateTab(nextTab.id);
-      requestAnimationFrame(() => tabButtonRefs.current[nextTab.id]?.focus());
+      const buttons = [...(tabStripRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)') ?? [])];
+      const current = buttons.indexOf(event.currentTarget);
+      const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 :
+        (current + (event.key === "ArrowLeft" ? buttons.length - 1 : 1)) % buttons.length;
+      buttons[nextIndex]?.click();
+      buttons[nextIndex]?.focus();
     },
-    [activateTab, closeTabAndFocus, reorderTab, tabs],
+    [closeTabAndFocus, reorderTab, tabs],
   );
 
   const onTabStripWheel = (event: React.WheelEvent<HTMLDivElement>) => {
@@ -955,7 +881,7 @@ function LocalWorkPanel({
                 aria-label={t("panel.tabsLabel")}
                 onWheel={onTabStripWheel}
               >
-                {tabs.map((tab) => {
+                {tabs.filter(tab => tab.kind !== "new" && tab.kind !== "file" && tab.resource !== "pi.file-manager/manager").map((tab) => {
                   const label =
                     tab.kind === "subagent"
                       ? (subagentLabelById.get(tab.id) ?? t("panel.tabs.subagent"))
@@ -1063,16 +989,6 @@ function LocalWorkPanel({
               </div>
           </div>
           <div className="work-panel-actions no-drag">
-              <TooltipButton
-                ref={newTabButtonRef}
-                type="button"
-                className="work-panel-new-tab"
-                tooltip={t("panel.new.open")}
-                ariaLabel={t("panel.new.open")}
-                onClick={openNewWorkPanelTab}
-              >
-                <IconPlus size={16} />
-              </TooltipButton>
             <TooltipButton
               type="button"
               className="work-panel-maximize"
@@ -1111,18 +1027,7 @@ function LocalWorkPanel({
               <ReviewTab />
             </div>
           )}
-          {activeTab?.kind === "file" && (
-            <div
-              key={activeTab.id}
-              id={`work-panel-surface-${activeTab.id}`}
-              className="work-panel-tabpane"
-              role="tabpanel"
-              aria-labelledby={`work-panel-tab-${activeTab.id}`}
-            >
-              <FilesTab />
-            </div>
-          )}
-          {activeTab?.kind === "plugin" &&
+          {activeTab?.kind === "plugin" && activeTab.resource !== "pi.file-manager/manager" &&
             (() => {
               const ref = parsePluginViewRef(activeTab.resource);
               if (!ref) return null;
@@ -1149,47 +1054,7 @@ function LocalWorkPanel({
                 </div>
               );
             })()}
-          {(!activeTab || activeTab.kind === "new") && (
-            <div
-              className="work-panel-tabpane"
-              data-testid="work-panel-empty"
-              id={activeTab ? `work-panel-surface-${activeTab.id}` : undefined}
-              role={activeTab ? "tabpanel" : undefined}
-              aria-labelledby={
-                activeTab ? `work-panel-tab-${activeTab.id}` : undefined
-              }
-            >
-              <div className="work-panel-launcher">
-                <div className="work-panel-launcher-title">{t("panel.new.title")}</div>
-                <div
-                  className="work-panel-launcher-list"
-                  role="group"
-                  aria-label={t("panel.toolsAndPanels")}
-                >
-                  {tools.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="work-panel-launcher-row"
-                      data-work-panel-launcher-item={item.id}
-                      onClick={() =>
-                        selectTool(
-                          item,
-                          activeTab?.kind === "new" ? activeTab.id : undefined,
-                        )
-                      }
-                    >
-                      <span className="work-panel-launcher-icon" aria-hidden>
-                        <ToolIcon item={item} />
-                      </span>
-                      <span className="work-panel-launcher-label">{item.label}</span>
-                      {item.shortcut ? <kbd>{item.shortcut}</kbd> : null}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+
         </div>
       </div>
       <ContextMenu state={tabContextMenu} onClose={closeTabContextMenu} />

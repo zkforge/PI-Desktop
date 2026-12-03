@@ -19,17 +19,17 @@ const shikiSource = await readFile(
 
 test("chat prose keeps a refined hierarchy and quieter chrome", () => {
   assert.match(stylesSource, /\.prose-chat\s*\{/);
-  assert.match(stylesSource, /\.prose-chat h1\s*\{[\s\S]*?font-size:\s*var\(--text-xl\)/);
-  assert.match(stylesSource, /\.prose-chat h2\s*\{[\s\S]*?font-size:\s*var\(--text-lg-plus\)/);
-  // D297: a blockquote is a soft tile, not a rail; no prose block draws a stroke.
+  assert.match(stylesSource, /\.thread-content \.prose-chat h1\s*\{[^}]*font-size:\s*var\(--transcript-heading-size\)/);
+  assert.match(stylesSource, /\.thread-content \.prose-chat h2\s*\{[^}]*font-size:\s*var\(--text-lg\)/);
+  // Transcript quotes use a rail; panel Markdown keeps its existing tile.
   assert.match(stylesSource, /\.prose-chat blockquote\s*\{[^}]*background:\s*var\(--ds-tile\)/);
-  assert.doesNotMatch(stylesSource, /\.prose-chat blockquote\s*\{[^}]*border-left/);
+  assert.match(stylesSource, /\.thread-content \.prose-chat blockquote\s*\{[^}]*border-left: 4px solid var\(--ds-border-default\)/);
   assert.match(stylesSource, /\.prose-chat hr\s*\{[^}]*height:\s*0/);
   assert.match(stylesSource, /\.prose-chat code\s*\{/);
-  // Tables carry no shell or cell rules: header is the deep tile, body rows
-  // alternate the faint tile, hover lifts a step.
+  // The table shell and header have separate outline roles.
   assert.match(stylesSource, /\.prose-chat \.table-wrap\s*\{/);
-  assert.doesNotMatch(stylesSource, /\.prose-chat \.table-wrap\s*\{[^}]*border:/);
+  assert.match(stylesSource, /\.prose-chat \.table-wrap\s*\{[^}]*border:\s*1px solid var\(--ds-border-default\)/);
+  assert.match(stylesSource, /\.prose-chat th\s*\{[^}]*border-bottom:\s*1px solid var\(--ds-table-head-line\)/);
   assert.doesNotMatch(stylesSource, /\.prose-chat th,\s*\.prose-chat td\s*\{[^}]*border-bottom/);
   assert.match(stylesSource, /\.prose-chat th\s*\{[^}]*background:\s*var\(--ds-tile-deep\)/);
   assert.match(stylesSource, /\.prose-chat tbody tr:nth-child\(even\) td\s*\{[^}]*background:\s*var\(--ds-tile\)/);
@@ -43,8 +43,8 @@ test("chat prose keeps a refined hierarchy and quieter chrome", () => {
     /\.prose-chat th,\s*\.prose-chat td\s*\{[^}]*overflow-wrap:\s*anywhere/,
   );
   assert.doesNotMatch(stylesSource, /\.prose-chat th\s*\{[^}]*white-space:\s*nowrap/);
-  assert.match(stylesSource, /\.code-block\s*\{[^}]*border-radius:\s*var\(--radius-md-plus\)/);
-  assert.doesNotMatch(stylesSource, /\.code-block\s*\{[^}]*border:/);
+  assert.match(stylesSource, /\.code-block\s*\{[^}]*border-radius:\s*var\(--radius-xs\)/);
+  assert.match(stylesSource, /\.code-block\s*\{[^}]*border:\s*1px solid var\(--ds-border-default\)/);
   assert.doesNotMatch(stylesSource, /\.code-block-head\s*\{[^}]*border-bottom/);
   assert.match(stylesSource, /\.code-block-lang\s*\{[\s\S]*?font-family:\s*var\(--font-mono\)/);
   assert.match(stylesSource, /\.thinking-prose\s*\{[\s\S]*?font-size:\s*var\(--text-sm-plus\)/);
@@ -105,26 +105,9 @@ test("code blocks use one-dark-pro with a single surface background", () => {
   );
 });
 
-test("light theme markdown uses paper-quiet surfaces", () => {
-  /*
-    Each pattern stays inside one rule body with `[^}]*`. An unbounded `[\s\S]*?`
-    would happily run past the closing brace and match a declaration from some
-    later rule, so a stale assertion would keep passing after the CSS moved on.
-  */
-  /*
-    The light ink mixes read `--ds-text-primary`, whose light value is the
-    #1a1c1f they used to hardcode: paint-identical, and now a contributed theme
-    can move the whole light ink tier at once (issue #341).
-  */
-  // Links keep the underline from the base rule and only soften its colour here.
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\] \.prose-chat a\s*\{[^}]*text-decoration-color:\s*color-mix\(in oklab,\s*var\(--ds-text-primary\) 30%/,
-  );
-  assert.match(
-    stylesSource,
-    /:root\[data-theme="light"\] \.prose-chat code\s*\{[^}]*background:\s*color-mix\(in oklab,\s*var\(--ds-text-primary\) 6%/,
-  );
+test("markdown links and inline code use semantic ink and surface tokens", () => {
+  assert.match(stylesSource, /\.prose-chat a\s*\{[^}]*color:\s*var\(--ds-link\);[^}]*text-decoration-color:\s*var\(--ds-link-underline\)/);
+  assert.match(stylesSource, /\.prose-chat code\s*\{[^}]*background:\s*var\(--ds-inline-code-fill\);[^}]*border:\s*1px solid var\(--ds-inline-code-border\);[^}]*color:\s*var\(--ds-inline-code-text\)/);
   // Blockquotes keep their muted ink in light; the tile fill comes from the
   // theme-agnostic base rule, so the override sets colour only (D297).
   const lightBlockquote = stylesSource.match(

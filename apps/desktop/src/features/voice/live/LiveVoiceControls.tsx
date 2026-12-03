@@ -41,6 +41,7 @@ export function LiveVoiceControls({ t, workSessionId }: {
       role="dialog"
       label={t("liveVoice.prepareCall")}
       side="top"
+      gap={4}
       className="live-voice-control"
       menuClassName="live-voice-popup"
       anchorRef={triggerRef}

@@ -448,6 +448,8 @@ async function handle(method: string, params: any): Promise<unknown> {
       }
       return { ok: true, mode: "host-proxy" };
     }
+    case "agent.contextSources":
+      return { snapshot: runtimes.get(params.sessionId)?.getContextSources() ?? null };
     case "sidecar.health":
       return { ok: true, runtimes: runtimes.size };
     case "native.session.list": {

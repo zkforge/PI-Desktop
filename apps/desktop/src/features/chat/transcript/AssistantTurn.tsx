@@ -19,7 +19,6 @@ import { IconBranch, IconReview } from "../../../components/icons";
 import { TooltipButton } from "../../../components/ui";
 import {
   CopyButton,
-  MessageMeta,
   MessageTimestamp,
 } from "./shared";
 import { activityItemsEqual } from "./ActivityGroup";
@@ -229,10 +228,7 @@ export const AssistantTurn = memo(function AssistantTurn({
   const session = useAppStore((s) => s.sessions.find((item) => item.id === paneSessionId));
   const canEditMessages = sessionAllows(session ?? (paneSessionId.startsWith("remote:") ? { id: paneSessionId } : undefined), "canEditMessages");
   const summary = getAssistantTurnSummary(entry);
-  const { actionMessage, metaMessage, latestUsageMessage, usage, responseDurationMs, responseOutputTokens } = summary;
-  const modelSource = metaMessage?.modelId ? metaMessage : latestUsageMessage;
-  const modelId = modelSource?.modelId;
-  const responseModelId = modelSource?.responseModelId;
+  const { actionMessage } = summary;
   const complete = !isActive && !summary.hasError && summary.hasContent && Boolean(actionMessage);
   // A live reply is joined only on menu/copy demand. Finished reply plugins
   // still receive exactly the text that the completed turn's Copy action uses.
@@ -295,17 +291,8 @@ export const AssistantTurn = memo(function AssistantTurn({
         {/* Mounted with the reply slots, so a streaming turn never grows it;
             plugin entry extras stay beneath it. */}
         {slotReply ? <TurnChangesCard tools={tools} /> : null}
-        {!isActive && metaMessage ? (
-          <MessageMeta
-            modelId={modelId}
-            responseModelId={responseModelId}
-            usage={usage}
-            responseDurationMs={responseDurationMs}
-            responseOutputTokens={responseOutputTokens}
-            responseOutputEstimated={summary.responseOutputEstimated}
-          />
-        ) : null}
         {complete && actionMessage ? (
+          <div className="reply-footer">
           <div className="message-actions">
             <MessageTimestamp createdAt={actionMessage.createdAt} />
             <ActionSlotSide slot="assistantAction" side="left" message={slotReply} />
@@ -327,6 +314,7 @@ export const AssistantTurn = memo(function AssistantTurn({
               <IconReview size={13} />
             </TooltipButton> : null}
             <ActionSlotSide slot="assistantAction" side="right" message={slotReply} />
+          </div>
           </div>
         ) : null}
         {slotReply ? <EntryExtraStack message={slotReply} /> : null}

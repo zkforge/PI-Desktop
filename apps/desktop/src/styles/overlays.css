@@ -4,16 +4,7 @@
   banners and the destination page shell.
 */
 
-/*
-  Global search (Codex-style ⌘K spotlight): top-anchored dialog over a dimmed
-  scrim. Same floating-surface family as .dialog; rows reuse the menu idiom.
-
-  The ⌘K spotlight keeps one veil in both palettes. §8.4/D148 give the light
-  theme ~28% ink so white dialogs do not sit under a heavy veil; tokenizing this
-  value would either change built-in light paint or record a value the design
-  system does not own, so it stays a literal and is listed as an explicit
-  exemption in scripts/style-surface-tokens.mjs (issue #341).
-*/
+/* Global search uses the shared dialog surface and scrim. */
 .search-overlay {
   position: fixed;
   inset: 0;
@@ -21,9 +12,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  background: color-mix(in oklab, #000 45%, transparent);
+  background: var(--ds-scrim);
   padding: clamp(48px, 16vh, 140px) 24px 48px;
-  animation: overlay-in var(--motion-duration-normal) var(--motion-ease-out) both;
 }
 
 .search-dialog {
@@ -36,7 +26,6 @@
   border-radius: var(--radius-lg-plus);
   background: var(--ds-bg-elevated-opaque);
   box-shadow: var(--ds-shadow-dialog);
-  animation: surface-in-top var(--motion-duration-normal) var(--motion-ease-out) both;
 }
 
 .search-input-row {
@@ -87,7 +76,7 @@
   font-size: var(--text-md-plus);
   line-height: var(--leading-compact);
   text-align: left;
-  transition: background var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: background-color var(--motion-interaction), color var(--motion-interaction);
 }
 
 .search-item.active {
@@ -570,8 +559,8 @@
 }
 
 .toast-action:focus-visible {
-  outline: 2px solid var(--ds-accent);
-  outline-offset: 3px;
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
 }
 
 .toast-dismiss {
@@ -590,37 +579,6 @@
 .toast-dismiss:hover {
   background: var(--ds-bg-hover);
   color: var(--ds-text-primary);
-}
-
-@keyframes overlay-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes surface-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes surface-in-top {
-  from {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 @keyframes toast-in {
@@ -711,7 +669,7 @@
   .backend-banner.warn .backend-dot {
     animation: none;
   }
-  .working-indicator-mark > span,
+  .working-indicator-mark > svg,
   .activity-marker {
     animation: none;
     opacity: 0.7;

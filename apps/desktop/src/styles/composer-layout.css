@@ -1,0 +1,190 @@
+/* Composer geometry from the owner's MIT theme. PI retains its own controls. */
+
+.composer-dock-docked { padding: 0 24px 5px; }
+.home-composer-wrap { padding: 0 24px 5px; }
+.composer-stack,
+.composer-dock-home .composer-stack { width: min(100%, 770px); }
+.composer-shell,
+:root[data-theme="dark"] .composer-shell {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.composer-shell:focus-within { box-shadow: none; }
+.composer-input-wrap {
+  min-height: 42px;
+  padding: 8px 44px;
+  border: 1px solid var(--ds-composer-border);
+  border-radius: var(--ds-composer-radius);
+  background: var(--ds-bg-composer);
+  box-shadow: var(--ds-shadow-composer);
+}
+.composer-input-wrap:focus-within { border-color: var(--ds-composer-focus-border); }
+.composer-input,
+.composer-placeholder { font-size: var(--text-base); line-height: 24px; padding: 0; }
+.composer-input { min-height: 24px; }
+.composer-input-wrap:has(~ .composer-toolbar .live-voice-control) { padding-right: 74px; }
+.composer-toolbar {
+  position: relative;
+  height: 28px;
+  margin-top: 4px;
+  padding: 0;
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+.composer-left,
+.composer-right {
+  gap: 2px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.composer-left { flex: 0 0 auto; }
+.composer-right { flex: 0 1 auto; margin-left: auto; }
+.composer-toolbar .icon-btn,
+.composer-toolbar .mode-chip,
+.composer-toolbar .project-underline,
+.composer-right .context-inspector-trigger {
+  height: var(--composer-chip-height) !important;
+  min-height: var(--composer-chip-height);
+  min-width: 20px;
+  padding: 0 6px !important;
+  border-radius: var(--radius-2xs) !important;
+  font-size: 14px;
+  gap: 6px !important;
+  background: transparent;
+  border: 0;
+  white-space: nowrap;
+}
+.composer-toolbar :is(.icon-btn, .project-underline):is(:hover, [aria-expanded="true"], .active) {
+  background: var(--ds-bg-hover);
+}
+.composer-toolbar .mode-chip { width: auto; max-width: none; flex: none; }
+.composer-mode-chip-label,
+.composer-permission .text-sm { font-size: 14px; }
+.composer-mode-chip-face { animation: none; }
+/* A flex seat avoids the inline button baseline adding space below the glyph.
+   The toolbar starts 4px below the input; 11px therefore leaves a 7px inset. */
+.composer-plus { position: absolute; display: flex; align-items: center; left: 9px; bottom: calc(100% + 11px); height: 28px; }
+.composer-toolbar .live-voice-control { position: absolute; right: 45px; bottom: calc(100% + 13px); }
+.composer-toolbar .composer-plus .icon-btn,
+.composer-toolbar .live-voice-control .icon-btn,
+.composer-toolbar :is(.send-btn, .stop-btn, .composer-plan-revision) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px !important;
+  padding: 0 !important;
+  border: 0;
+  border-radius: var(--radius-2xs);
+  color: var(--ds-text-primary);
+  background: transparent;
+  box-shadow: none;
+}
+.composer-toolbar :is(.send-btn, .stop-btn, .composer-plan-revision) {
+  position: absolute;
+  right: 15px;
+  bottom: calc(100% + 13px);
+}
+.composer-toolbar :is(.send-btn, .stop-btn, .composer-plan-revision):hover:not(:disabled) { background: var(--ds-bg-hover); }
+.composer-toolbar :is(.send-btn, .stop-btn, .composer-plan-revision):disabled { opacity: .4; }
+.composer-plan-revision span { display: none; }
+.composer-toolbar .composer-model-thinking-chip { max-width: 100%; min-width: 0; }
+.composer-model-thinking { min-width: 0; }
+.composer-model-thinking-model { max-width: none; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.composer-model-thinking-level { flex-shrink: 0; padding: 0; background: transparent; font-size: 14px; color: var(--ds-text-secondary); }
+.composer-model-thinking-level:is([data-effort="xhigh"], [data-effort="max"]) { color: var(--composer-effort-purple); }
+.composer-right .context-inspector { flex: none; }
+.composer-right .context-inspector-trigger { padding-inline: var(--radius-2xs) !important; }
+.composer-right .context-inspector-ring { width: 14px; height: 14px; }
+.composer-right .context-inspector-ring circle { stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.composer-right .context-inspector-ring-progress { stroke: var(--ds-selection-accent); }
+.composer-right .context-inspector-ring-value { display: none; }
+.composer-toolbar .home-project-switcher { display: flex; align-items: center; min-width: 0; }
+.composer-toolbar .project-underline { display: inline-flex; align-items: center; justify-content: center; line-height: var(--leading-compact); color: var(--ds-text-primary); }
+.composer-toolbar .project-underline-name { display: block; line-height: var(--leading-compact); max-width: clamp(100px, 24cqw, 240px); overflow: hidden; text-overflow: ellipsis; }
+.composer-toolbar .project-underline svg { display: block; flex: 0 0 16px; width: 16px; height: 16px; }
+.home-scroll { padding-inline: 24px; }
+/* The home scroller runs under the absolute 46px title band, so the greeting
+   clears that band first, then sits 16px below it as in the reference. */
+.home-stack-inner { width: min(100%, 770px); margin: calc(var(--ds-toolbar-height) + 16px) auto 0; padding: 0; align-items: flex-start; }
+.empty-hero { align-items: flex-start; text-align: left; }
+.empty-hero h1 { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 0; font-size: var(--text-xl); line-height: 25px; font-weight: 400; text-align: left; }
+.hero-greeting-mark { width: 24px; height: 24px; flex: 0 0 24px; }
+.composer-companion-seat { position: absolute; width: 36px; height: 24px; right: 9px; bottom: 100%; pointer-events: none; }
+
+:is(.composer-mode-menu, .composer-permission-menu, .composer-model-menu, .home-project-switcher-menu, .composer-autocomplete) {
+  border: 1px solid var(--ds-panel-border);
+  border-radius: var(--radius-xl);
+  background: var(--ds-bg-elevated-opaque);
+  box-shadow: var(--ds-shadow-menu);
+}
+:is(.composer-mode-menu, .composer-permission-menu, .composer-model-menu, .composer-autocomplete) .composer-plus-item,
+.home-project-switcher-item { min-height: 24px; padding: 2px 6px; border-radius: var(--radius-2xs); font-size: var(--text-sm-plus); line-height: 20px; }
+:is(.composer-mode-menu, .composer-permission-menu, .composer-model-menu, .composer-autocomplete) .composer-plus-item.active,
+.home-project-switcher-item.is-current { background: transparent; }
+:is(.composer-mode-menu, .composer-permission-menu, .composer-model-menu, .composer-autocomplete) .composer-plus-item:is(:hover, :focus-visible, .kb-active),
+.home-project-switcher-item:is(:hover, :focus-visible, .is-active) { background: var(--ds-bg-hover); outline: none; }
+:is(.composer-mode-menu, .composer-permission-menu) .composer-plus-item > svg,
+.home-project-switcher-item.is-current > svg:last-child { color: var(--ds-selection-accent); }
+.composer-menu-description { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ds-text-muted); font-size: var(--text-sm); line-height: 16px; font-weight: 400; }
+.composer-model-thinking-menu .composer-model-search { height: 24px; }
+.composer-model-search input:focus { outline: none; box-shadow: none; }
+.composer-model-thinking-menu { overflow: hidden; }
+.composer-model-list,
+.composer-model-body[data-rail] .composer-model-list { max-height: min(320px, calc(100vh - 24px)); overscroll-behavior: contain; }
+.composer-model-thinking-menu .composer-model-group-label,
+.composer-mode-menu-group { font-size: var(--text-sm); color: var(--ds-text-secondary); font-weight: 400; }
+.composer-model-thinking-menu .composer-model-option.active .composer-model-label { font-weight: 400; }
+
+:is(.composer-mode-menu, .composer-permission-menu) .composer-plus-item .composer-menu-description { color: var(--ds-text-muted); }
+
+.composer-toolbar :is(.composer-plus, .live-voice-control) svg { width: 16px; height: 16px; stroke-width: 1px; }
+
+/* The add affordance has its own raised hover seat inside the input card. */
+.composer-toolbar .composer-plus .icon-btn {
+  width: 28px;
+  min-width: 28px;
+  height: 28px !important;
+  border-radius: var(--radius-2xs) !important;
+}
+.composer-toolbar .composer-plus .icon-btn:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--ds-bg-active);
+  box-shadow: var(--ds-raised-shadow);
+}
+.composer-toolbar .composer-plus .icon-btn svg { display: block; flex: none; width: 20px; height: 20px; stroke-width: 1.5px; }
+
+/* Shared picker cards, rows and headings are defined in session-controls.css. */
+.home-project-switcher-list { padding: 0; }
+.home-project-switcher-branch { display: flex; justify-content: space-between; gap: 12px; padding: 4px 10px; color: var(--ds-text-muted); font-size: 13px; line-height: 20px; }
+.home-project-switcher-branch > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Prompt transforms share the input's trailing action row with send/stop. */
+.composer-input-wrap {
+  padding-right: calc(44px + var(--composer-transform-width, 0px));
+}
+.composer-input-wrap:has(~ .composer-toolbar .live-voice-control) {
+  padding-right: calc(74px + var(--composer-transform-width, 0px));
+}
+.composer-inline-actions {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  right: 45px;
+  bottom: calc(100% + 13px);
+  height: 24px;
+}
+.composer-toolbar:has(.live-voice-control) .composer-inline-actions { right: 75px; }
+.composer-toolbar .composer-inline-actions .icon-btn {
+  width: 24px;
+  min-width: 24px;
+  height: 24px !important;
+  padding: 0 !important;
+}
+.composer-inline-actions svg { stroke-width: 1.5px; }
+.home-main-content .composer-inline-actions { bottom: calc(100% + 15px); }
+.composer-thinking-picker { flex: 0 0 auto; }
+.composer-thinking-menu.composer-pinned-menu { width: 160px; }
