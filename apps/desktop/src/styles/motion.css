@@ -47,6 +47,13 @@
     transition: transform 280ms cubic-bezier(.2, .8, .2, 1);
   }
 
+  .sidebar-search-item .sidebar-nav-icon {
+    transform-origin: center;
+    transition: transform 280ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .sidebar-search-item:is(:hover, :focus-visible) .sidebar-nav-icon {
+    transform: rotate(-12deg);
+  }
   .sidebar-nav-icon .icon-disc { transition: opacity 180ms ease; }
   [data-nav]:is(:hover, :focus-visible) .customize-case { transform: rotate(-6deg); }
   [data-nav]:is(:hover, :focus-visible) .routine-long-hand { transform: rotate(45deg); }

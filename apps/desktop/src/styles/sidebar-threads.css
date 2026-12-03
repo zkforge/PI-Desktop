@@ -4,6 +4,13 @@
   lives in sessions.css.
 */
 
+.sidebar-status-toggle .sidebar-list-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .thread-item,
 .sidebar-session-group-header {
   min-height: 28px;

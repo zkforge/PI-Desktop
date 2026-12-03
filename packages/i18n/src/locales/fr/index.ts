@@ -232,6 +232,16 @@ export const fr = {
     retry: "Réessayer",
   },
   "nav": {
+    // English fallback for new UI copy pending localization.
+    newShort: en.nav.newShort,
+    scheduledShort: en.nav.scheduledShort,
+    pluginsShort: en.nav.pluginsShort,
+    sessionsIdle: en.nav.sessionsIdle,
+    sessionsWorking: en.nav.sessionsWorking,
+    sessionsNeedInput: en.nav.sessionsNeedInput,
+    groupSessions: en.nav.groupSessions,
+    groupByStatus: en.nav.groupByStatus,
+    groupByProject: en.nav.groupByProject,
     "pinnedSessions": "Épinglées",
     "pluginPages": "Plugins",
     "pluginPageNeedsProject": "Ouvrez un projet pour utiliser cette page.",
@@ -354,6 +364,22 @@ export const fr = {
     sessionMissing: "Cette session n'existe plus",
   },
   "chat": {
+    // English fallback for new UI copy pending localization.
+    newSessionPrompt: en.chat.newSessionPrompt,
+    contextSources: en.chat.contextSources,
+    addFilesPhotos: en.chat.addFilesPhotos,
+    composerPlugins: en.chat.composerPlugins,
+    slashCommands: en.chat.slashCommands,
+    managePlugins: en.chat.managePlugins,
+    noMatchingPlugins: en.chat.noMatchingPlugins,
+    contextUsedPercent: en.chat.contextUsedPercent,
+    addAction: en.chat.addAction,
+    effortLevels: en.chat.effortLevels,
+    newSessionTitle: en.chat.newSessionTitle,
+    newSessionWaiting: en.chat.newSessionWaiting,
+    newSessionQuestion: en.chat.newSessionQuestion,
+    newSessionPermission: en.chat.newSessionPermission,
+    newSessionDismiss: en.chat.newSessionDismiss,
     sessionUsageTitle: "Utilisation de la session",
     environmentTitle: "Environnement",
     moreModels: "Plus de modèles",
@@ -2204,6 +2230,11 @@ sklm: {
     "fontSizePercent": "{{value}}%",
   },
   "project": {
+    // English fallback for new UI copy pending localization.
+    selectEnvironment: en.project.selectEnvironment,
+    noFolder: en.project.noFolder,
+    recentFolders: en.project.recentFolders,
+    currentBranch: en.project.currentBranch,
     "open": "Ouvrir le projet",
     "openFolder": "Ouvrir le dossier",
     "copyName": "Copier le nom du projet",
@@ -2529,6 +2560,12 @@ sklm: {
     "browser": {
     },
     "files": {
+      // English fallback for new UI copy pending localization.
+      filter: en.panel.files.filter,
+      hideTree: en.panel.files.hideTree,
+      showTree: en.panel.files.showTree,
+      noMatches: en.panel.files.noMatches,
+      refineSearch: en.panel.files.refineSearch,
       "noWorkspace": "Ouvrir un projet pour parcourir les fichiers",
       "noWorkspaceHint": "La navigation est limitée au projet ouvert.",
       "empty": "Ce dossier est vide",

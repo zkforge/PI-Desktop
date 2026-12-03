@@ -14,8 +14,8 @@ export function ComposerSideMenu({ label, value, children, wide = false, open, s
       const rect = trigger.current.getBoundingClientRect();
       const bounds = panel.current.getBoundingClientRect();
       const origin = panel.current.offsetParent?.getBoundingClientRect() ?? { top: 0, left: 0 };
-      setPosition({ top: Math.max(8, Math.min(rect.top, window.innerHeight - bounds.height - 8)) - origin.top,
-        left: (rect.left >= bounds.width + 8 ? rect.left - bounds.width : Math.min(rect.right, window.innerWidth - bounds.width - 8)) - origin.left });
+      setPosition({ top: Math.max(8, Math.min(rect.bottom - bounds.height, window.innerHeight - bounds.height - 8)) - origin.top,
+        left: (rect.right + bounds.width + 8 <= window.innerWidth ? rect.right + 6 : Math.max(8, rect.left - bounds.width - 6)) - origin.left });
     };
     update();
     window.addEventListener("resize", update);
@@ -29,7 +29,7 @@ export function ComposerSideMenu({ label, value, children, wide = false, open, s
       if (event.key === "ArrowLeft" && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
     }}>
     <button ref={trigger} type="button" role="menuitem" aria-haspopup="menu" aria-expanded={open}
-      className="composer-plus-item" onClick={() => { setOpen(!open); if (!open) requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('input, button')?.focus()); }}><span className="flex-1 text-left">{label}</span><span className="composer-side-value">{value}</span><IconChevronRight size={14} /></button>
+      className={`composer-plus-item${open ? " is-submenu-open" : ""}`} onClick={() => { setOpen(!open); if (!open) requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('input, button')?.focus()); }}><span className="flex-1 text-left">{label}</span><span className="composer-side-value">{value}</span><IconChevronRight size={14} /></button>
     {open && <div ref={panel} className={`composer-side-menu ${wide ? "is-wide" : ""}`} role="menu" aria-label={label} style={position}>{children}</div>}
   </div>;
 }

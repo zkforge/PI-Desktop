@@ -16,7 +16,7 @@ must be replaced by sidebar-rename coverage before final validation.
 Projects: click the section label to fold/unfold, restart and verify retention.
 Click a project name to select it; use its open/closed folder to fold sessions.
 Verify matching project/session text insets, 8px opaque selection, no active bar,
-a running dot before titles and at most one project dot. Completion/permission
+a running dot in the trailing overflow seat and at most one project dot. Completion/permission
 and failure remain trailing session markers. Reduced motion makes dots static.
 
 ## E2E-SESSION-CONTEXT — Inspect the active conversation from one card
@@ -3853,3 +3853,73 @@ PowerShell-launched fixture; activation must not restore the native outline.
   `apps/desktop/test/app-store-sidebar.test.mjs` and
   `apps/desktop/test/project-create-dialog.test.mjs`; full UI scenario remains
   Draft and is run only when explicitly requested in a capable environment.
+
+### Composer compact model submenus
+
+- Open the combined model/reasoning picker with multiple configured providers. Confirm a 236px root, 28px model rows, localized reasoning
+  labels, and a compact model submenu without the search header or source rail.
+- Hover More models, cross the card inset, and choose a model. Confirm the
+  submenu remains reachable, selection updates, and the existing pin control
+  remains available on hover or keyboard focus. Check right-side placement
+  and left fallback near the viewport edge.
+- With multiple providers and more than sixteen models, confirm every model
+  appears in the same single column, with vertical scrolling and no search,
+  category rail, capability icons, or context counts. Provider names appear as
+  muted group headings with separators. Model-family icons and readable names
+  appear in both pinned and full lists; custom aliases remain unchanged and
+  choosing a row still selects the original complete provider/model identity.
+  Confirm the omit reasoning option reads Default (默认 in Chinese).
+- For a fast-mode-capable model, confirm one Fast mode label with a right-aligned
+  switch and no duplicate heading or description. Toggle it and confirm the
+  existing session update; blocked controls remain disabled and unsupported
+  models omit the switch. Inspect both light and dark appearances.
+
+### Unsent sidebar sessions
+
+- Create a temporary or project session and type a draft without sending. No
+  session row appears in Recent, Pinned or the project list, including after
+  switching away and reloading. The draft/session is not deleted.
+- Send the first message. Its row appears while the turn is running, then stays
+  visible after the persisted transcript count refreshes and after reload.
+- Recent rows show the title without project, temporary-space or source text.
+  Existing conversation selection, status indicators and action menus remain.
+
+### Sidebar conversation status groups
+
+- Confirm Projects and separate Pinned sections are absent. Conversations from
+  open and closed projects, temporary scopes and remote hosts appear once under
+  Idle, Working or Needs input; project data and the composer picker remain.
+- Send a message: the row enters Working. Queue an AskTool question, permission
+  request or pending plan: it moves to Needs input even while marked running.
+  Resolve the interaction: it returns to Working, then Idle after completion.
+- Pending questions and work in a collaboration child classify its whole family;
+  retain family disclosure and selection. Pinning stays inside the status group.
+- Page older Idle conversations without hiding Working or Needs input rows.
+  Confirm row selection, range selection, overflow actions and status counts.
+
+### Running session trailing status
+
+A running session displays its breathing status dot in the trailing three-dot
+actions slot. Hover or keyboard focus replaces the dot with the menu affordance
+without moving or overlapping the title. Opening the menu keeps the affordance
+visible. Verify long titles, active/inactive rows, and reduced-motion settings.
+
+New-session reference comparison: compare equal-sized windows in light mode.
+Verify white main canvas, cool-gray sidebar, 12px composer gutters, 46px input,
+centered 320px project card, pet 8px from its right edge, and working environment
+selection. Repeat with narrow windows and dark mode; preserve custom sidebar
+widths, file attachment, project selection and input submission behavior.
+
+## Sidebar grouping and composer controls
+
+- Switch status/project grouping from the sidebar sort menu. Verify persistence,
+  independent collapse, temporary chats, historical workspaces, remote workspaces,
+  load more and range selection in the displayed order.
+- Verify Settings fills the footer width and no version label remains.
+- Enhance a draft with the wand beside Send; verify undo and voice controls do
+  not overlap draft text in home and conversation layouts.
+- Select off/default/high reasoning levels from the model-adjacent selector.
+  Unsupported models must not expose unsupported controls.
+- Open Settings at wide and narrow window sizes: check the title/close bar,
+  search and navigation, readable descriptions, right-aligned controls and
+  independent scrolling without losing existing settings behavior.

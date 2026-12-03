@@ -1,3 +1,5 @@
+import { captureContextSources } from "./context-sources.js";
+import type { ContextSourcesSnapshot } from "@pi-desktop/shared";
 import { appendLocalFileReferenceContext } from "@pi-desktop/shared";
 import { buildJobTools } from "./background-job-tools.js";
 import {
@@ -2117,6 +2119,12 @@ export class DesktopAgentRuntime {
   private fullEntries: MessageEntry[];
   private readonly uniqueToolCalls: ReturnType<typeof createToolCallIdentity>;
   private readonly systemJournal = new SystemTranscriptJournal();
+  private contextSourcesSnapshot: ContextSourcesSnapshot | null = null;
+
+  getContextSources(): ContextSourcesSnapshot | null {
+    return this.contextSourcesSnapshot;
+  }
+
   private composedSections: Record<string, string> = {};
   private activeCompaction?: ContextCompactionRecord;
   private compactionEnabled: boolean;
@@ -2392,6 +2400,7 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
         const readPluginContext = opts.readPluginModelContext;
         const openAttempt = (retryOptions: SimpleStreamOptions, input = requestContext,
           pluginContextCanChange = readPluginContext !== undefined) => {
+          this.contextSourcesSnapshot = captureContextSources(input, this.projectInstructions, this.pluginSkills, this.workspaceRoot ?? this.projectPath);
           const startedAt = Date.now();
           const attempt = ++this.cacheWarmingAttempt;
           this.idleCacheWarming.clear();

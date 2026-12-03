@@ -241,6 +241,16 @@ export const tr = {
     retry: "Yeniden dene",
   },
   nav: {
+    // English fallback for new UI copy pending localization.
+    newShort: en.nav.newShort,
+    scheduledShort: en.nav.scheduledShort,
+    pluginsShort: en.nav.pluginsShort,
+    sessionsIdle: en.nav.sessionsIdle,
+    sessionsWorking: en.nav.sessionsWorking,
+    sessionsNeedInput: en.nav.sessionsNeedInput,
+    groupSessions: en.nav.groupSessions,
+    groupByStatus: en.nav.groupByStatus,
+    groupByProject: en.nav.groupByProject,
     "pinnedSessions": "Sabitlenmiş",
     "pluginPages": "Eklentiler",
     "pluginPageNeedsProject": "Bu sayfayı kullanmak için bir proje açın.",
@@ -363,6 +373,22 @@ export const tr = {
     sessionMissing: "Bu oturum artık mevcut değil",
   },
   chat: {
+    // English fallback for new UI copy pending localization.
+    newSessionPrompt: en.chat.newSessionPrompt,
+    contextSources: en.chat.contextSources,
+    addFilesPhotos: en.chat.addFilesPhotos,
+    composerPlugins: en.chat.composerPlugins,
+    slashCommands: en.chat.slashCommands,
+    managePlugins: en.chat.managePlugins,
+    noMatchingPlugins: en.chat.noMatchingPlugins,
+    contextUsedPercent: en.chat.contextUsedPercent,
+    addAction: en.chat.addAction,
+    effortLevels: en.chat.effortLevels,
+    newSessionTitle: en.chat.newSessionTitle,
+    newSessionWaiting: en.chat.newSessionWaiting,
+    newSessionQuestion: en.chat.newSessionQuestion,
+    newSessionPermission: en.chat.newSessionPermission,
+    newSessionDismiss: en.chat.newSessionDismiss,
     sessionUsageTitle: "Oturum kullanımı",
     environmentTitle: "Ortam",
     moreModels: "Daha fazla model",
@@ -2212,6 +2238,11 @@ sklm: {
     fontSizePercent: "%{{value}}",
   },
   project: {
+    // English fallback for new UI copy pending localization.
+    selectEnvironment: en.project.selectEnvironment,
+    noFolder: en.project.noFolder,
+    recentFolders: en.project.recentFolders,
+    currentBranch: en.project.currentBranch,
     open: "Proje aç",
     openFolder: "Klasörü aç",
     copyName: "Proje adını kopyala",
@@ -2537,6 +2568,12 @@ sklm: {
     browser: {
     },
     files: {
+      // English fallback for new UI copy pending localization.
+      filter: en.panel.files.filter,
+      hideTree: en.panel.files.hideTree,
+      showTree: en.panel.files.showTree,
+      noMatches: en.panel.files.noMatches,
+      refineSearch: en.panel.files.refineSearch,
       noWorkspace: "Dosyalara göz atmak için bir proje açın",
       noWorkspaceHint: "Göz atma açık projeyle sınırlıdır.",
       empty: "Bu klasör boş",

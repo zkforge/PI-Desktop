@@ -76,7 +76,7 @@ export function WorktreeBehindMarker({ sessionId }: { sessionId: string }) {
   return (
     <span
       className="thread-item-worktree"
-      title={t("worktree.badge.behindTitle", { count })}
+      aria-label={t("worktree.badge.behindTitle", { count })}
       data-worktree-behind={count}
     >
       <Badge tone="neutral">{t("worktree.badge.behind", { count })}</Badge>

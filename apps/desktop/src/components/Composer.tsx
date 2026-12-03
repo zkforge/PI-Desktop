@@ -2,6 +2,7 @@ import { isRemoteSession, sessionAllows } from "../lib/remote-session-safety";
 import { inheritedSessionModelBinding } from "../lib/session-model";
 import {
   type ReactNode,
+  type CSSProperties,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -60,7 +61,6 @@ import { useComposerModelMenu } from "../features/chat/composer/hooks/useCompose
 import { useVoiceInput } from "../features/voice/useVoiceInput";
 import { ComposerToolbar } from "../features/chat/composer/ComposerToolbar";
 import { ComposerStatus } from "../features/chat/composer/ComposerStatus";
-import { ClaudeCompanion } from "../features/chat/companion/ClaudeCompanion";
 
 const EMPTY_QUEUED_PROMPTS: QueuedPrompt[] = [];
 
@@ -274,7 +274,7 @@ export function Composer({
   const placeholderKeys = PLACEHOLDER_KEYS[variant];
   const placeholderKey =
     placeholderKeys[placeholderIndex % placeholderKeys.length] ?? placeholderKeys[0];
-  const placeholderText = t(revisionPlan ? "plan.revisionPrompt" : placeholderKey);
+  const placeholderText = t(revisionPlan ? "plan.revisionPrompt" : variant === "home" ? "chat.newSessionPrompt" : placeholderKey);
 
   const textareaMetricsRef = useRef<{ lineHeight: number; verticalChrome: number } | null>(null);
   const appliedHeightRef = useRef<number | null>(null);
@@ -591,12 +591,12 @@ export function Composer({
           className={`composer-shell${inputBlocked ? " is-gated" : ""}${
             dropTargetActive ? " is-drop-target" : ""
           }`}
+          style={{ "--composer-transform-width": `${(composerTransforms.length + (composerTransformController.undo ? 1 : 0)) * 28}px` } as CSSProperties}
           onDragEnter={onComposerDragEnter}
           onDragOver={onComposerDragOver}
           onDragLeave={onComposerDragLeave}
           onDrop={onComposerDrop}
         >
-          {variant === "home" ? <div className="composer-companion-seat"><ClaudeCompanion /></div> : null}
           {inputFocused ? (
             <ComposerAutocomplete
               anchorRef={composerShellRef}
@@ -659,6 +659,11 @@ export function Composer({
             stopAllowed={sessionAllows(capabilitySession, "canStop")}
             pasting={pasting}
             pickAndAttach={pickAndAttach}
+            onCommands={() => {
+              const text = valueRef.current;
+              const next = text.startsWith("/") ? text : `/ ${text}`;
+              applyEditorDraft(next, fileReferencesRef.current, 1);
+            }}
             configureActiveSession={configureActiveSession}
             showToast={showToast}
             modelMenu={modelMenu}

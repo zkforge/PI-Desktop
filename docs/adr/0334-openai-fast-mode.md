@@ -1,4 +1,4 @@
-# ADR 0334: OpenAI Fast mode as a per-session switch gated by model settings
+# ADR 0334: OpenAI Fast mode as a per-session switch on supported protocols
 
 - Status: Accepted
 - Date: 2026-10-17
@@ -17,23 +17,20 @@ maintainers asked that the capability be configured in model settings.
 
 ## Decision
 
-1. **Model settings own capability.** `ModelBinding.fastModeAllowed` is an
-   opt-in stored in the existing provider `config_json` like
-   `nativeWebSearch`, needing no migration, enabled only for the
-   `openai_codex_responses` and `responses` wires including relays, with a hint
-   naming that wire's cost.
+1. **The protocol owns eligibility.** Responses and Codex Responses protocols
+   allow Fast mode by default. `ModelBinding.fastModeAllowed` remains a legacy
+   storage field for compatibility; the UI and launcher no longer gate on it.
 2. **`/fast` owns the session switch.** The `builtin.session.fast` builtin
    toggles a persisted `sessions.fast_mode` column (schema v27, additive), and
    `session.create` / `session.configure` accept an optional `fastMode` where
    omission keeps the stored value, forks copy it, scheduled runs and delegated
    workers start off, and a draft carries it into the session its first prompt
    creates.
-3. **`/fast` only works on a configured model.** When the selected wire cannot
-   carry the tier or the model is not allowed, `/fast` stores nothing and points
-   to Settings → Models → Advanced, and a stale switch is inert because launch
-   also requires the opt-in.
+3. **The session switch is the only opt-in.** Unsupported protocols store
+   nothing when `/fast` is invoked. Supported protocols expose the switch
+   directly in the composer; there is no model-level checkbox.
 4. **The launcher resolves; the runtime only stamps the wire.** Launch sends
-   `fastMode: true` only when the session switch is on and the binding allows it,
+   `fastMode: true` when the session switch is on,
    and the runtime passes `serviceTier: "priority"` on main turns whose resolved
    wire is `openai-codex-responses` or `openai-responses`; subagents, compaction,
    and one-shot plugin requests keep the default tier, and a trusted extension
@@ -42,10 +39,10 @@ maintainers asked that the capability be configured in model settings.
 ## Consequences
 
 - Schema v27 adds one column, and older apps refuse a v27 database as newer.
-- The capability can be wrong for a relay that ignores or rebills the field, so
-  the settings hint states that risk and the user owns the opt-in.
+- A relay may ignore or rebill the priority field; the session switch remains
+  explicit rather than turning priority on automatically.
 - The Composer model chip shows a Fast mark while the switch is on for an
-  allowed model, keeping the cost visible at send time.
+  supported protocol, keeping the cost visible at send time.
 
 ## Alternatives
 

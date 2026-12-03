@@ -17,8 +17,7 @@ import { ContextUsageInspector } from "../../../components/ContextUsageInspector
 import { ComposerControlSlots } from "./ComposerControlSlots";
 import { TooltipButton } from "../../../components/ui";
 import {
-  IconPlus,
-  IconSparkles,
+  IconWand,
   IconUndo2,
 } from "../../../components/icons";
 import { LiveVoiceControls } from "../../voice/live/LiveVoiceControls";
@@ -26,6 +25,7 @@ import { ComputerUseIndicator } from "../../computer-use/ComputerUseIndicator";
 import { ComposerModelPicker } from "./ComposerModelPicker";
 import type { useComposerModelMenu } from "./hooks/useComposerModelMenu";
 
+import { ComposerAddMenu } from "./ComposerAddMenu";
 import { ComposerSubmitGlyph } from "./ComposerSubmitGlyph";
 
 type ModelMenuController = ReturnType<typeof useComposerModelMenu>;
@@ -50,6 +50,7 @@ export type ComposerToolbarProps = {
   stopAllowed?: boolean;
   pasting: boolean;
   pickAndAttach: () => Promise<void>;
+  onCommands: () => void;
   configureActiveSession: AppState["configureActiveSession"];
   showToast: AppState["showToast"];
   modelMenu: ModelMenuController;
@@ -95,6 +96,7 @@ export function ComposerToolbar({
   stopAllowed = true,
   pasting,
   pickAndAttach,
+  onCommands,
   configureActiveSession,
   showToast,
   modelMenu,
@@ -123,21 +125,11 @@ export function ComposerToolbar({
     <div className="composer-toolbar">
       <div className="composer-left">
         {projectSwitcher}
-        <div className="composer-plus">
-          <TooltipButton
-            type="button"
-            className="icon-btn icon-btn-square"
-            tooltip={t("chat.addFiles")}
-            ariaLabel={t("chat.addFiles")}
-            disabled={controlsBlocked || pasting || !attachmentsAllowed}
-            onClick={() => {
-              setPermissionOpen(false);
-              void pickAndAttach();
-            }}
-          >
-            <IconPlus size={16} aria-hidden="true" />
-          </TooltipButton>
-        </div>
+        <ComposerAddMenu t={t} blocked={controlsBlocked} attachmentsAllowed={attachmentsAllowed}
+          localToolsAllowed={localToolsAllowed} pasting={pasting} pickAndAttach={pickAndAttach}
+          onCommands={onCommands} onOpen={() => {
+            setPermissionOpen(false); setModeOpen(false); modelMenu.setOpen(false);
+          }} />
         {localToolsAllowed ? <LiveVoiceControls t={t} workSessionId={workSessionId} /> : null}
         {localToolsAllowed ? (
           <ComputerUseIndicator sessionId={workSessionId ?? null} abort={abort} />
@@ -211,7 +203,8 @@ export function ComposerToolbar({
           onCloseOtherMenus={() => setPermissionOpen(false)}
           onOpenModelSettings={() => useAppStore.getState().setSettingsTab("agent")}
         />
-        {contextUsage ? <ContextUsageInspector {...contextUsage} /> : null}
+        <ContextUsageInspector {...(contextUsage ?? {})} />
+        {composerTransforms.length > 0 || undoTransform ? <div className="composer-inline-actions">
         {composerTransforms.map((transform) => {
           const key = `${transform.pluginId}/${transform.id}`;
           const isActive = activeTransformKey === key;
@@ -233,7 +226,7 @@ export function ComposerToolbar({
             }
             onClick={() => void runComposerTransform(transform)}
           >
-            {isActive ? <span className="tool-spinner" aria-hidden="true" /> : <IconSparkles size={15} aria-hidden="true" />}
+            {isActive ? <span className="tool-spinner" aria-hidden="true" /> : <IconWand size={18} aria-hidden="true" />}
           </TooltipButton>
           );
         })}
@@ -249,6 +242,7 @@ export function ComposerToolbar({
             <IconUndo2 size={15} aria-hidden="true" />
           </TooltipButton>
         ) : null}
+        </div> : null}
         {runActive && !hasDraftContent ? (
           <TooltipButton
             type="button"

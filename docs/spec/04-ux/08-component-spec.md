@@ -70,12 +70,12 @@ neither reads/copies a directory tree nor changes tool permissions. See
 > Interaction behavior: [09-interaction-patterns.md](09-interaction-patterns.md)
 
 
-> Shell layout is Codex-aligned: left thread sidebar (240–520px, default 264px), main transcript, floating bottom composer with runtime mode/permission/model controls, and a compact action-only top bar. Prefer neutral charcoal surfaces over blue-slate chrome.
+> Shell layout is Codex-aligned: left thread sidebar (240–520px, default 254px), main transcript, floating bottom composer with runtime mode/permission/model controls, and a compact action-only top bar. Prefer neutral charcoal surfaces over blue-slate chrome.
 >
 > **Precedence rule**: where a metric or copy string below disagrees with a
 > Codex parity decision in [decisions-log §D](../08-meta/decisions-log.md)
 > (D034+), the decision log wins — it tracks the live gold captures. Known
-> updated values: sidebar 240–520px (default 264px), toolbar 46px (not 44px),
+> updated values: sidebar 240–520px (default 254px), toolbar 46px (not 44px),
 > composer placeholder per D094/D066, home empty stack and bottom composer per
 > D111/D204/D206,
 > Projects index table per D066/D133, settings full-page shell per D063 with the
@@ -126,7 +126,7 @@ Outer frame that positions Topbar, Sidebar, MainChat, and WorkPanel. Owns resize
   pending phase, including during rapid navigation; no hidden shell is kept
   mounted solely to suppress animation.
 - Sidebar width: the expanded column is user-resizable from 240px to 520px
-  (default 264px) via the right-edge handle. Dragging below 160px collapses
+  (default 254px) via the right-edge handle. Dragging below 160px collapses
   the sidebar and preserves the preferred expanded width (ADR 0141 / ADR 0290).
 - Work panel collapse: the sole control is the viewport-fixed toggle in the
   window's top-right corner, available on every non-Settings route whether the
@@ -159,7 +159,7 @@ Outer frame that positions Topbar, Sidebar, MainChat, and WorkPanel. Owns resize
 
 ### 1.6 MVP constraints
 
-- Sidebar width is user-resizable from 240px to 520px (default 264px) and
+- Sidebar width is user-resizable from 240px to 520px (default 254px) and
   remains independent from the collapsed icon-rail state; the work panel remains adjustable from its own divider
 - The main pane renders one active transcript and one selected workspace while
   the sidebar may retain several project tabs/groups
@@ -492,11 +492,11 @@ visually distinct from list content.
 | State | Behavior |
 |---|---|
 | Expanded | Full session titles visible |
-| Sidebar width | 240–520px (default 264px); drag below 160px collapses |
+| Sidebar width | 240–520px (default 254px); drag below 160px collapses |
 | Collapsed | Main titlebar exposes bare 28px Expand and New task controls with tooltips |
 | Active session | Accent-blue outlined status ring plus active row background |
 | Selecting session | Destination row receives the active treatment immediately while transcript/workspace resolution continues |
-| Session in progress | Orange breathing dot; static under reduced motion |
+| Session in progress | Orange breathing dot in the trailing actions slot; hover/focus reveals the three-dot menu in the same slot. Never overlaps the title; static under reduced motion |
 | Session completed | Green check mark from the latest unread task notification when the row is not selected |
 | Session failed | Red circled alert mark from the latest unread task notification when the row is not selected |
 | Hover row | Project headers and all conversation rows share one full-row `--ds-bg-hover` surface, radius and transition; selected conversation fill takes precedence |
@@ -577,7 +577,7 @@ visually distinct from list content.
   reflows continuously, the press position remains anchored, and the final
   width is saved on release. Focus the edge handle and use ArrowLeft/Right,
   Home, or End for keyboard resizing; Escape cancels an active pointer resize.
-  Double-click the handle to restore the default 264px width, clamped by the
+  Double-click the handle to restore the default 254px width, clamped by the
   live three-column budget so the reset never breaches the MainChat floor.
 - Click the viewport-fixed work-panel toggle to reveal or hide the panel
   without deleting tabs; the work-panel header keeps its tab strip and fixed `+`
@@ -1994,6 +1994,11 @@ Single message render — either user (plaintext) or assistant (markdown streami
 |                    timestamp             |
 +------------------------------------------+
 ```
+
+Message toolbar timestamps use localized relative time: just now below one
+minute, whole minutes below one hour, whole hours below one day, then whole
+days. They refresh every minute while mounted. Hover shows the full local date
+and time. Missing or invalid timestamps remain hidden.
 
 ### 8.3 Layout
 
@@ -4933,3 +4938,69 @@ Line ranges coexist with native disk-file references in one prompt and input
 history. Each attachment has one reference kind: line selections retain their
 scoped Read path, while registered disk files retain metadata-only dispatch.
 Combining `lineRange` and `localReference` on one attachment is invalid.
+
+### Context source inspection
+
+The Context card shows a compact category breakdown above directly expandable
+source groups for the latest local model request. Tool and Skill groups start
+expanded; rows show their name and local token estimate, sorted descending.
+File-backed names and Skills are underlined preview links. Each overview card
+can collapse from its title while retaining its reorder handle. Groups cover instruction files, Skills, retained file reads, the composed
+system prompt, and tool definitions. Each row opens a read-only, paginated text
+snapshot with its recorded source path and a copy-path action. Previews never read
+the current file or render source text as executable HTML. Runtime-generated
+instructions have no invented file path. Catalog-only Skills and loaded Skill
+bodies are explicitly distinguished; failed reads are not included.
+
+The runtime captures the provider-neutral request after context transforms and
+plugin context injection, before provider adapters/hooks. This is not an exhaustive
+file inventory or exact token attribution. Category and row token counts use
+Pi text/message estimates, marked approximate. Instruction and catalog text is
+subtracted from the prompt remainder; retained file/Skill bodies are subtracted
+from message totals to avoid double counting. Provider-reported occupancy and
+free space remain independent of these estimates. It excludes server-side additions,
+provider payload replacements, unidentified nested tool reads, and image bodies.
+Compacted-away reads do not appear in the next request snapshot. Until that request,
+the UI retains the explicitly timestamped previous request snapshot.
+
+`sessionContextSources` (`pi-desktop/session/contextSources`) accepts a session ID
+and returns `{ snapshot: ContextSourcesSnapshot | null }` through the main process
+and runtime's `agent.contextSources` read method. It neither creates a runtime nor
+reads arbitrary files. Snapshot lifetime matches the existing runtime; restarting
+or evicting a runtime requires another request. Remote/native sessions and older
+sessions without snapshots show an explicit unavailable state. The source list
+refreshes on message transitions or manual refresh, and ignores stale responses
+after changing sessions. Token usage remains provider-reported and independent.
+
+### New-session reference surfaces and geometry
+
+The light canvas is white (`#ffffff`) and the conversation sidebar is cool gray
+(`#eaebec`), with sidebar selection `#d2d3d4`. Primary navigation rows are 32px
+high with 14px labels and 2px gaps. Preserve user-resized sidebar widths; the
+initial/reset width is 254px.
+
+The home composer spans the canvas with 12px inline gutters, 4px bottom padding,
+a 46px minimum input height and 16px corners. Its light border is `#e2e2e2` and
+its shadow is `0 4px 16px rgb(0 0 0 / 3%)`. The home placeholder is stable:
+“Describe a task or ask a question”. Existing mode/model/send controls retain
+behavior; reference-only controls are not fabricated.
+
+The 320px project card is centered in the remaining home area with balanced
+24px top/bottom scroll padding. Its companion sits on the top edge, 8px from
+the right. Project rows use 34px height and a compact 8px icon gap. The 40px
+“Select environment” footer opens the existing project/environment menu,
+including its folder-opening action, rather than creating a second selection
+state or a decorative control.
+
+### Sidebar grouping and composer actions
+
+The sidebar sort menu switches between status and project grouping and retains
+the choice locally. Project grouping uses each visible conversation's workspace,
+including historical projects; temporary chats and remote workspaces remain
+distinct. Groups collapse independently and retain load-more behavior. The
+footer Settings action fills the available width and has no version label.
+
+Prompt enhancement uses a line-style magic wand inside the composer, immediately
+before Send. Reserve input space for enhancement, undo and voice controls.
+Models with multiple supported reasoning levels expose a separate intensity
+button beside the model, including when reasoning is off or provider-default.

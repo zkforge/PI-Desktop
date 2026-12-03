@@ -1,7 +1,7 @@
 /**
  * OpenAI Fast mode (ADR 0334): the Responses body field
  * `service_tier: "priority"`. A request asks for it only when the model
- * binding's `fastModeAllowed` and the session `/fast` switch are both on.
+ * session `/fast` switch is on and the protocol supports it.
  */
 export const FAST_MODE_SERVICE_TIER = "priority";
 

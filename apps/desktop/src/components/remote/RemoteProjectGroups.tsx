@@ -74,7 +74,6 @@ export function RemoteProjectGroups({
                 variant="ghost"
                 className="sidebar-session-group-title project-toggle"
                 disabled={busy !== null}
-                title={`${project.hostLabel} · ${project.label}`}
                 aria-expanded={!collapsed}
                 aria-controls={`${project.key}-sessions`}
                 data-action="toggle-project-collapse"

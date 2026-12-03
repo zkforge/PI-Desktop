@@ -1,3 +1,4 @@
+import { ContextSources } from "../../../features/chat/context/ContextSources";
 import { useTranslation } from "react-i18next";
 import { OverviewCard } from "./OverviewCard";
 import { useMemo } from "react";
@@ -17,7 +18,7 @@ export function SessionOverview() {
   const usage = useMemo(() => latestTurnContextInspector(messages, models, providers, compactions, session), [messages, models, providers, compactions, session]);
   return <div className="session-overview">
     {usage ? <ContextUsageCards {...usage} /> : <>
-      <OverviewCard id="context" title={t("chat.usageContextLabel")}><p>{t("chat.contextCard.empty")}</p></OverviewCard>
+      <OverviewCard id="context" title={t("chat.usageContextLabel")}><p>{t("chat.contextCard.empty")}</p><ContextSources key={session?.id} /></OverviewCard>
       <OverviewCard id="usage" title={t("chat.sessionUsageTitle")}><p>{t("chat.contextCard.empty")}</p></OverviewCard>
     </>}
     {supportsSessionContext(session) ? <SessionContextCard key={session.id} session={session} /> :

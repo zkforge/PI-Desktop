@@ -33,7 +33,7 @@ import {
   IconMic,
   IconWorkflow,
 } from "../../components/icons";
-import { Badge, cx } from "../../components/ui";
+import { Badge, Button, Input, cx } from "../../components/ui";
 import { PluginScenicThemesDestination } from "../../components/settings/PluginScenicThemesDestination";
 import { SettingsDestinationContent, type SettingsTab } from "./SettingsDestinationContent";
 import { useSettingsPersistence } from "./useSettingsPersistence";
@@ -178,22 +178,22 @@ export function SettingsPage() {
   const navItems: NavItem[] = useMemo(() => {
     const iconFor: Record<SettingsTab, ReactNode> = {
       // Semantic Lucide glyphs for the settings destinations.
-      appearance: <IconPalette size={14} />,
-      chat: <IconChat size={14} />,
-      shortcuts: <IconKeyboard size={14} />,
-      voice: <IconMic size={14} />,
-      behavior: <IconSliders size={14} />,
-      agent: <IconBot size={14} />,
-      instructions: <IconFileText size={14} />,
-      skills: <IconBookOpen size={14} />,
-      mcp: <IconServer size={14} />,
-      subagents: <IconSparkles size={14} />,
-      modes: <IconWorkflow size={14} />,
-      projects: <IconArchive size={14} />,
-      system: <IconMonitor size={14} />,
-      sync: <IconCloudDown size={14} />,
-      remoteHosts: <IconGlobe size={14} />,
-      about: <IconInfo size={14} />,
+      appearance: <IconPalette size={16} />,
+      chat: <IconChat size={16} />,
+      shortcuts: <IconKeyboard size={16} />,
+      voice: <IconMic size={16} />,
+      behavior: <IconSliders size={16} />,
+      agent: <IconBot size={16} />,
+      instructions: <IconFileText size={16} />,
+      skills: <IconBookOpen size={16} />,
+      mcp: <IconServer size={16} />,
+      subagents: <IconSparkles size={16} />,
+      modes: <IconWorkflow size={16} />,
+      projects: <IconArchive size={16} />,
+      system: <IconMonitor size={16} />,
+      sync: <IconCloudDown size={16} />,
+      remoteHosts: <IconGlobe size={16} />,
+      about: <IconInfo size={16} />,
     };
     return navEntries.map((entry) => ({
       id: entry.id,
@@ -240,8 +240,8 @@ export function SettingsPage() {
       <aside className="settings-nav sidebar-surface" aria-label={t("settings.title")}>
         <div className="settings-nav-top">
           <div className="settings-search-wrap">
-            <IconSearch size={14} />
-            <input
+            <IconSearch size={16} />
+            <Input
               ref={settingsSearchRef}
               className="settings-search"
               value={query}
@@ -260,14 +260,16 @@ export function SettingsPage() {
             <div className="settings-nav-empty">{t("settings.noResults")}</div>
           ) : (
             filteredGroups.map(({ id, items }) => (
-              <div key={id} className="settings-nav-group">
-                <div className="settings-nav-group-label">
+              <div key={id} className="settings-nav-group" role="group" aria-label={t(SETTINGS_NAV_GROUP_LABELS[id])}>
+                <div className="settings-nav-group-label sr-only">
                   {t(SETTINGS_NAV_GROUP_LABELS[id])}
                 </div>
                 {items.map((item) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    aria-current={!activeExtension && tab === item.id ? "page" : undefined}
                     key={item.id}
-                    className={cx("settings-nav-item", tab === item.id && "active")}
+                    className={cx("settings-nav-item", !activeExtension && tab === item.id && "active")}
                     onClick={() => {
                       setActiveExtension(null);
                       setSettingsTab(item.id);
@@ -280,28 +282,30 @@ export function SettingsPage() {
                         {t(item.experimentalBadgeKey)}
                       </Badge>
                     ) : null}
-                  </button>
+                  </Button>
                 ))}
               </div>
             ))
           )}
           {extensions.length > 0 && (
             <div className="settings-nav-group">
-              <div className="settings-nav-group-label">{t("settings.groupExtensions")}</div>
+              <div className="settings-nav-group-label sr-only">{t("settings.groupExtensions")}</div>
               {extensions.filter((entry) => {
                 const q = query.trim().toLowerCase();
                 return !q || [entry.label, ...entry.keywords].some((value) => value.toLowerCase().includes(q));
               }).map((entry) => {
                 const ExtensionIcon = pluginViewIcon(entry.icon) ?? IconPalette;
                 return (
-                  <button
+                  <Button
+                    variant="ghost"
+                    aria-current={activeExtension?.ref === entry.ref ? "page" : undefined}
                     key={entry.ref}
                     className={cx("settings-nav-item", activeExtension?.ref === entry.ref && "active")}
                     onClick={() => setActiveExtension(entry)}
                   >
-                    <span className="settings-nav-icon"><ExtensionIcon size={14} /></span>
+                    <span className="settings-nav-icon"><ExtensionIcon size={16} /></span>
                     <span className="settings-nav-label">{entry.label}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -313,21 +317,7 @@ export function SettingsPage() {
       <div className="settings-content" ref={contentRef}>
         <div className="settings-content-inner">
           <div className="settings-content-enter">
-          {/*
-            The page opens by saying where you are and what the destination
-            decides (D684): the rail's glyph again at page scale, the title,
-            and one line of orientation for destinations whose own content does
-            not already start with a description.
-          */}
           <header className="settings-page-header">
-            <span className="settings-page-icon" aria-hidden="true">
-              {activeExtension
-                ? (() => {
-                    const ExtensionIcon = pluginViewIcon(activeExtension.icon) ?? IconPalette;
-                    return <ExtensionIcon size={18} />;
-                  })()
-                : activeNavItem?.icon}
-            </span>
             <div className="settings-page-heading">
               <h1 className="settings-section-title">
                 <span>{activeExtension?.label ?? t(activeTitleKey)}</span>

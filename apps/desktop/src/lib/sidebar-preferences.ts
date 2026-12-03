@@ -47,8 +47,18 @@ let sidebarRevision = 0;
 let latestSidebar: SidebarPreferences | undefined;
 export const SIDEBAR_WIDTH_KEY = "pi.desktop.sidebarWidth";
 export const SIDEBAR_WIDTH_MIN = 240;
-export const SIDEBAR_WIDTH_DEFAULT = 264;
+export const SIDEBAR_WIDTH_DEFAULT = 254;
 export const SIDEBAR_WIDTH_MAX = 520;
+export type SidebarGrouping = "status" | "project";
+const SIDEBAR_GROUPING_KEY = "pi.desktop.sidebarGrouping";
+
+export function loadSidebarGrouping(): SidebarGrouping {
+  return read(SIDEBAR_GROUPING_KEY) === "project" ? "project" : "status";
+}
+
+export function saveSidebarGrouping(grouping: SidebarGrouping): void {
+  write(SIDEBAR_GROUPING_KEY, grouping);
+}
 
 export function clampSidebarWidth(value: number, max = SIDEBAR_WIDTH_MAX): number {
   if (!Number.isFinite(value)) return SIDEBAR_WIDTH_DEFAULT;

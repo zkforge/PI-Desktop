@@ -241,6 +241,16 @@ export const ko = {
     retry: "다시 시도",
   },
   nav: {
+    // English fallback for new UI copy pending localization.
+    newShort: en.nav.newShort,
+    scheduledShort: en.nav.scheduledShort,
+    pluginsShort: en.nav.pluginsShort,
+    sessionsIdle: en.nav.sessionsIdle,
+    sessionsWorking: en.nav.sessionsWorking,
+    sessionsNeedInput: en.nav.sessionsNeedInput,
+    groupSessions: en.nav.groupSessions,
+    groupByStatus: en.nav.groupByStatus,
+    groupByProject: en.nav.groupByProject,
     "pinnedSessions": "고정됨",
     "pluginPages": "플러그인",
     "pluginPageNeedsProject": "이 페이지를 사용하려면 프로젝트를 여세요.",
@@ -363,6 +373,22 @@ export const ko = {
     sessionMissing: "해당 세션이 더 이상 존재하지 않습니다",
   },
   chat: {
+    // English fallback for new UI copy pending localization.
+    newSessionPrompt: en.chat.newSessionPrompt,
+    contextSources: en.chat.contextSources,
+    addFilesPhotos: en.chat.addFilesPhotos,
+    composerPlugins: en.chat.composerPlugins,
+    slashCommands: en.chat.slashCommands,
+    managePlugins: en.chat.managePlugins,
+    noMatchingPlugins: en.chat.noMatchingPlugins,
+    contextUsedPercent: en.chat.contextUsedPercent,
+    addAction: en.chat.addAction,
+    effortLevels: en.chat.effortLevels,
+    newSessionTitle: en.chat.newSessionTitle,
+    newSessionWaiting: en.chat.newSessionWaiting,
+    newSessionQuestion: en.chat.newSessionQuestion,
+    newSessionPermission: en.chat.newSessionPermission,
+    newSessionDismiss: en.chat.newSessionDismiss,
     sessionUsageTitle: "세션 사용량",
     environmentTitle: "환경",
     moreModels: "더 많은 모델",
@@ -2217,6 +2243,11 @@ sklm: {
     fontSizePercent: "{{value}}%",
   },
   project: {
+    // English fallback for new UI copy pending localization.
+    selectEnvironment: en.project.selectEnvironment,
+    noFolder: en.project.noFolder,
+    recentFolders: en.project.recentFolders,
+    currentBranch: en.project.currentBranch,
     open: "프로젝트 열기",
     openFolder: "폴더 열기",
     copyName: "프로젝트 이름 복사",
@@ -2542,6 +2573,12 @@ sklm: {
     browser: {
     },
     files: {
+      // English fallback for new UI copy pending localization.
+      filter: en.panel.files.filter,
+      hideTree: en.panel.files.hideTree,
+      showTree: en.panel.files.showTree,
+      noMatches: en.panel.files.noMatches,
+      refineSearch: en.panel.files.refineSearch,
       noWorkspace: "파일을 탐색하려면 프로젝트를 여세요",
       noWorkspaceHint: "탐색은 열린 프로젝트로 제한됩니다.",
       empty: "이 폴더는 비어 있습니다",

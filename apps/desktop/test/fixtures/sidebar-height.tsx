@@ -22,7 +22,8 @@ async function renderSidebar() {
     return {
       id: `session-${index}`,
       title: `Session ${index}`,
-      projectPath,
+      projectPath: index < 14 ? projectPath : "/fixture/other",
+      messageCount: 2,
       createdAt: date,
       updatedAt: date,
     };

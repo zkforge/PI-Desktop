@@ -261,7 +261,7 @@ export function SidebarMenuPanel({
         >
           <span className="sidebar-menu-label">{item.label}</span>
           <span className={`sidebar-checkbox ${item.checked ? "checked" : ""}`} aria-hidden>
-            {item.checked ? "✓" : ""}
+            {item.checked && item.id !== "toggle-show-archived" ? "✓" : ""}
           </span>
         </button>
       );

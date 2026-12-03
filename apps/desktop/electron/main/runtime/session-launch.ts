@@ -625,11 +625,13 @@ export function createSessionLaunchRuntime({
           id: skill.id,
           name: skill.name,
           description: skill.description,
+          path: skill.path,
         })),
       ...userSkills.map((skill) => ({
         id: skill.id,
         name: skill.name,
         description: skill.description,
+        path: skill.path,
       })),
       ...modeSkillEntries,
     ];
@@ -822,9 +824,8 @@ export function createSessionLaunchRuntime({
         thinkingLevel,
         infiniteProviderRetry: settings.infiniteProviderRetry === true,
         backgroundJobContinuationEnabled: settings.backgroundJobContinuationEnabled === true && mode === "agent",
-        // The session `/fast` switch only reaches a model the user allowed it
-        // for in model settings (ADR 0334).
-        fastMode: session.fastMode === true && storedModel?.fastModeAllowed === true,
+        // The runtime applies the session switch only to supported Responses wires.
+        fastMode: session.fastMode === true,
         ...(jevApiKey ? { jevApiKey } : {}),
         // A disabled feature is absent from the prompt rather than advertised
         // and refused on every call (ADR 0342 §13).

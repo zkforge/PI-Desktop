@@ -11,6 +11,11 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --ds-context-skill: #c49324;
+  --ds-context-message: #ce6b34;
+  --ds-bg-tooltip: #0b0b0b;
+  --ds-text-tooltip: #ffffff;
+  --ds-shadow-tooltip: 0 1px 2px rgba(62, 56, 50, .05), 0 4px 10px rgba(62, 56, 50, .04), 0 12px 28px rgba(62, 56, 50, .06);
   --gray-0: #ffffff;
   --gray-50: #f9f9f9;
   --gray-75: #f3f3f3;
@@ -122,6 +127,7 @@
 
   /* Elevation and scrims */
   --ds-shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
+  --ds-shadow-floating-card: 0 1px 2px rgb(0 0 0 / 35%), 0 4px 10px rgb(0 0 0 / 35%);
   --ds-raised-shadow: 0 1px 2px rgb(0 0 0 / 50%);
   --ds-shadow-composer: 0 1px 2px rgb(0 0 0 / 40%);
   --ds-shadow-composer-focus: var(--ds-shadow-composer);
@@ -139,7 +145,7 @@
   --ds-sidebar-glass-sheen-top: transparent;
   --ds-sidebar-glass-sheen-bottom: transparent;
 
-  --ds-sidebar-width: clamp(240px, 264px, min(520px, calc(100vw - 320px)));
+  --ds-sidebar-width: clamp(240px, 254px, min(520px, calc(100vw - 320px)));
   /* Settings rail border-box width, including its 1px right border. The
    * settings drag band starts after the rail so the rail keeps a single
    * surface tone from the window top edge down. */
@@ -217,10 +223,10 @@
 :root[data-theme="light"] {
   color-scheme: light;
   /* Surfaces and opaque interaction states */
-  --ds-bg-primary: #fcfcfb;
-  --ds-bg-under: #fcfcfb;
+  --ds-bg-primary: #ffffff;
+  --ds-bg-under: #ffffff;
   --ds-settings-rail-bg: #fcfcfb;
-  --ds-bg-sidebar: var(--ds-settings-rail-bg, #fcfcfb);
+  --ds-bg-sidebar: #eaebec;
   --ds-bg-sidebar-image: none;
   --ds-bg-secondary: #ffffff;
   --ds-bg-tertiary: #f0f0ef;
@@ -249,12 +255,12 @@
   --ds-placeholder-ink: #89877f;
   --ds-text-archived: #a0a09b;
   --ds-text-archived-hover: #8a8a85;
-  --ds-border-default: #e3e3e1;
+  --ds-border-default: #ebebeb;
   --ds-border-subtle: #ebebe9;
   --ds-border-strong: #e0e0df;
   --ds-panel-border: #d7d7d6;
   --ds-composer-focus-border: color-mix(in srgb, var(--ds-bg-composer) 60%, var(--ds-text-secondary));
-  --ds-composer-border: #c8c8c8;
+  --ds-composer-border: #e2e2e2;
   --ds-table-head-line: #d9d9d8;
 
   /* Neutral actions and reserved interaction blue */
@@ -307,8 +313,9 @@
 
   /* Elevation and scrims */
   --ds-shadow-card: 0 1px 2px rgb(0 0 0 / 4%);
+  --ds-shadow-floating-card: 0 1px 3px rgb(0 0 0 / 4%), 0 5px 14px rgb(0 0 0 / 8%);
   --ds-raised-shadow: 0 1px 2px rgb(0 0 0 / 8%);
-  --ds-shadow-composer: 0 8px 24px rgb(0 0 0 / 6%);
+  --ds-shadow-composer: 0 4px 16px rgb(0 0 0 / 3%);
   --ds-shadow-composer-focus: var(--ds-shadow-composer);
   --ds-shadow-panel: 0 1px 3px rgb(0 0 0 / 4%), 0 5px 14px rgb(0 0 0 / 8%);
   --radius-menu: 13px;
@@ -435,4 +442,8 @@
   --companion-shade: #bd6145;
   --companion-eye: #000000;
   --companion-laptop: #888984;
+}
+
+:root[data-theme="dark"] {
+  --ds-shadow-tooltip: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 10px rgba(0, 0, 0, .3), 0 12px 28px rgba(0, 0, 0, .35);
 }

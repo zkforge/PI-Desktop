@@ -1,3 +1,4 @@
+import { ModelIcon } from "./model-icons/ModelIcon";
 import { fastModeBillingOn } from "@pi-desktop/shared";
 import { useAppStore } from "../../../stores/app-store";
 import type { TFunction } from "i18next";
@@ -5,11 +6,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ComposerModelList } from "./ComposerModelList";
 import { AnchoredMenu } from "../../../components/settings/AnchoredMenu";
 import { IconCheck, IconZap } from "../../../components/icons";
-import { SettingsToggle, TooltipButton } from "../../../components/ui";
+import { Button, SettingsToggle, TooltipButton } from "../../../components/ui";
 import type { useComposerModelMenu } from "./hooks/useComposerModelMenu";
 import { ComposerSideMenu } from "./ComposerSideMenu";
 import { usePinnedModels } from "./hooks/usePinnedModels";
-import { composerModelBadges, composerModelDisplayName, sameComposerModelId } from "../../../lib/composer-models";
+import { composerModelDisplayName, sameComposerModelId } from "../../../lib/composer-models";
 import { sameRecentModel } from "../../../lib/recent-models";
 
 type ModelMenuController = ReturnType<typeof useComposerModelMenu>;
@@ -51,30 +52,21 @@ export function ComposerModelPicker({
   const {
     open,
     setOpen,
-    sections,
-    activeSection,
-    sectionStep,
-    selectSection,
-    showSectionRail,
-    paneRows,
-    searching,
-    query,
     setQuery,
-    modelHighlight,
     setModelHighlight,
-    modelSearchRef,
     modelListRef,
-    modelGroups,
-    recentEntries,
     thinkingMenuLevels,
     selectModel,
     commitThinkingLevel,
-    onMenuKeyDown,
   } = controller;
-  const [sideMenu, setSideMenu] = useState<"thinking" | "models" | null>(null);
+  const [sideMenu, setSideMenu] = useState<"models" | null>(null);
+  const [thinkingOpen, setThinkingOpen] = useState(false);
+  useEffect(() => setThinkingOpen(false), [selectedProviderId, selectedModelId]);
   useEffect(() => { if (!open) setSideMenu(null); }, [open]);
-  const fastProvider = controller.allModelGroups.find(group => group.provider.id === selectedProviderId)?.provider;
-  const showFast = onToggleFastMode && fastModeBillingOn(fastProvider?.apiStyle) && fastProvider?.models.some(model => sameComposerModelId(model.id, selectedModelId ?? "") && model.fastModeAllowed);
+  const fastProvider = useAppStore(state => state.providers.find(provider => provider.id === selectedProviderId));
+  const fastSupported = Boolean(fastModeBillingOn(fastProvider?.apiStyle));
+  const showFast = Boolean(onToggleFastMode);
+  const effortLabel = t(`chat.effortLevels.${thinkingLevel}`, { defaultValue: thinkingLabel });
   const fastSuffix = fastMode ? ` · ${t("chat.fastModeBadge")}` : "";
 
   const { pins, save } = usePinnedModels();
@@ -93,6 +85,7 @@ export function ComposerModelPicker({
     try { save(next); } catch (error) { useAppStore.getState().showToast(String(error), { variant: "error" }); }
   };
   return (
+    <>
     <AnchoredMenu
       className="composer-model-thinking"
       open={open}
@@ -123,13 +116,14 @@ export function ComposerModelPicker({
           ref={ref}
           type="button"
           className={`icon-btn composer-model-thinking-chip ${open ? "active" : ""}`}
-          tooltip={`${modelLabel} · ${t("chat.reasoningLevel")}: ${thinkingLabel}${fastSuffix}`}
-          ariaLabel={`${t("chat.model")}: ${modelLabel}. ${t("chat.reasoningLevel")}: ${thinkingLabel}${fastSuffix}`}
+          tooltip={`${modelLabel} · ${t("chat.reasoningLevel")}: ${effortLabel}${fastSuffix}`}
+          ariaLabel={`${t("chat.model")}: ${modelLabel}. ${t("chat.reasoningLevel")}: ${effortLabel}${fastSuffix}`}
           aria-haspopup="menu"
           aria-expanded={open}
           disabled={controlsBlocked}
           onClick={() => {
             onCloseOtherMenus();
+            setThinkingOpen(false);
             if (!open) {
               setQuery("");
               setModelHighlight(-1);
@@ -138,9 +132,6 @@ export function ComposerModelPicker({
           }}
         >
           <span className="composer-model-thinking-model">{modelLabel}</span>
-          {thinkingLevel !== "off" ? (
-            <span className="composer-model-thinking-level" data-effort={thinkingLevel}>{thinkingLabel}</span>
-          ) : null}
           {fastMode ? (
             <span className="composer-model-thinking-fast" aria-hidden="true">
               <IconZap size={12} />
@@ -154,44 +145,69 @@ export function ComposerModelPicker({
         {pinned.map(({ provider, model }, index) => <button key={`${provider.id}:${model.modelId}`} type="button" role="menuitemradio"
           aria-checked={selectedProviderId === provider.id && sameComposerModelId(selectedModelId ?? "", model.modelId)} disabled={controlsBlocked}
           className="composer-plus-item" onClick={() => void selectModel(provider, model.modelId)}>
-          <span className="composer-pinned-name">{composerModelDisplayName(provider, model.modelId)}
-            {composerModelBadges(model, provider).map(badge => <span key={badge} className="composer-pinned-note">{t(badge === "reasoning" ? "chat.modelBadgeReasoning" : "chat.modelBadgeVision")}</span>)}
+          <ModelIcon provider={{ id: provider.id, name: provider.name }} model={{ id: model.modelId, name: composerModelDisplayName(provider, model.modelId, model.displayName) }} />
+          <span className="composer-pinned-name">{composerModelDisplayName(provider, model.modelId, model.displayName)}
           </span>
           {selectedProviderId === provider.id && sameComposerModelId(selectedModelId ?? "", model.modelId) ? <IconCheck size={16} /> : <span className="composer-option-number">{index + 1}</span>}
         </button>)}
-        {thinkingMenuLevels.length > 1 && <>
-          <div className="composer-menu-separator" role="separator" />
-          <ComposerSideMenu label={t("chat.reasoningLevel")} value={thinkingLabel} open={sideMenu === "thinking"} setOpen={value => setSideMenu(value ? "thinking" : null)}>
-            {thinkingMenuLevels.map(level => <button key={level} type="button" role="menuitemradio" aria-checked={thinkingLevel === level}
-              className="composer-plus-item" disabled={controlsBlocked} onClick={() => void commitThinkingLevel(level)}>
-              <span className="flex-1 text-left">{level}</span>{thinkingLevel === level && <IconCheck size={16} />}
-            </button>)}
-          </ComposerSideMenu>
-        </>}
-        <div className="composer-menu-separator" role="separator" />
-        <ComposerSideMenu label={t("chat.moreModels")} wide open={sideMenu === "models"} setOpen={value => setSideMenu(value ? "models" : null)}>
-        <div onKeyDown={onMenuKeyDown}>
-        <ComposerModelList
-          pins={pinnedRefs} onTogglePin={togglePin}
-          t={t} query={query} setQuery={setQuery}
-          modelSearchRef={modelSearchRef} modelListRef={modelListRef}
-          modelGroups={modelGroups} modelHighlight={modelHighlight}
-          recentEntries={recentEntries} sections={sections}
-          activeSection={activeSection} sectionStep={sectionStep} selectSection={selectSection}
-          showSectionRail={showSectionRail} searching={searching} paneRows={paneRows}
-          setModelHighlight={setModelHighlight} selectModel={selectModel}
-          selectedProviderId={selectedProviderId} selectedModelId={selectedModelId}
-        />
-        </div></ComposerSideMenu>
+        <ComposerSideMenu label={t("chat.moreModels")} open={sideMenu === "models"} setOpen={value => setSideMenu(value ? "models" : null)}>
+          <ComposerModelList
+            pins={pinnedRefs} onTogglePin={togglePin}
+            t={t} modelListRef={modelListRef}
+            modelGroups={controller.allModelGroups}
+            selectModel={selectModel} disabled={controlsBlocked}
+            selectedProviderId={selectedProviderId} selectedModelId={selectedModelId}
+          />
+        </ComposerSideMenu>
         {showFast && <>
           <div className="composer-menu-separator" role="separator" />
-          <div className="composer-picker-heading">{t("settings.fastModeAllowed")}</div>
-          <div className="composer-fast-row"><span>{t("chat.fastModeBadge")}<span className="composer-menu-description">{t(fastModeBillingOn(fastProvider?.apiStyle) === "usage" ? "settings.fastModeAllowedUsageHint" : "settings.fastModeAllowedSubscriptionHint")}</span></span><SettingsToggle checked={fastMode} label={t("chat.fastModeBadge")} disabled={controlsBlocked}
-            onChange={() => { void onToggleFastMode().catch(error => useAppStore.getState().showToast(String(error), { variant: "error" })); }} /></div>
+          <div className="composer-fast-row"><span>{t("chat.fastModeBadge")}</span><SettingsToggle checked={fastMode} label={t("chat.fastModeBadge")} disabled={controlsBlocked || !fastSupported}
+            onChange={() => { void onToggleFastMode?.().catch(error => useAppStore.getState().showToast(String(error), { variant: "error" })); }} /></div>
         </>}
+        {showFast && !fastSupported && <div className="composer-fast-hint">{t("chat.fastModeUnsupported")}</div>}
         {onOpenModelSettings && <button type="button" role="menuitem" className="composer-plus-item" onClick={() => { setOpen(false); onOpenModelSettings(); }}>{t("chat.modelSettings")}</button>}
 
       </div>
     </AnchoredMenu>
+    {thinkingMenuLevels.length > 1 ? (
+      <AnchoredMenu
+        className="composer-thinking-picker"
+        open={thinkingOpen}
+        onClose={() => setThinkingOpen(false)}
+        menuClassName="composer-model-menu composer-pinned-menu composer-thinking-menu"
+        label={t("chat.reasoningLevel")}
+        role="menu"
+        align="end"
+        side="top"
+        gap={4}
+        initialFocus="selected"
+        trigger={ref => (
+          <TooltipButton ref={ref} type="button"
+            className={`icon-btn composer-thinking-trigger${thinkingOpen ? " active" : ""}`}
+            tooltip={`${t("chat.reasoningLevel")}: ${effortLabel}`}
+            ariaLabel={`${t("chat.reasoningLevel")}: ${effortLabel}`}
+            aria-haspopup="menu" aria-expanded={thinkingOpen}
+            disabled={controlsBlocked}
+            onClick={() => {
+              onCloseOtherMenus();
+              setOpen(false);
+              setThinkingOpen(current => !current);
+            }}>
+            <span className="composer-model-thinking-level" data-effort={thinkingLevel}>{effortLabel}</span>
+          </TooltipButton>
+        )}
+      >
+        {thinkingMenuLevels.map(level => (
+          <Button key={level} variant="ghost" type="button" role="menuitemradio"
+            aria-checked={thinkingLevel === level}
+            className="composer-plus-item" disabled={controlsBlocked}
+            onClick={() => { void commitThinkingLevel(level); setThinkingOpen(false); }}>
+            <span className="flex-1 text-left">{t(`chat.effortLevels.${level}`, { defaultValue: level })}</span>
+            {thinkingLevel === level ? <IconCheck size={16} /> : null}
+          </Button>
+        ))}
+      </AnchoredMenu>
+    ) : null}
+    </>
   );
 }

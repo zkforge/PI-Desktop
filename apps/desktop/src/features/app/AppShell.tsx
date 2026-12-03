@@ -6,13 +6,12 @@ import {
   useEffect,
   useState,
 } from "react";
+import { SessionContextToggle } from "../chat/context/SessionContextCard";
 import { ConversationTopbar } from "../../components/ConversationTopbar";
 import { ExtensionPromptHost } from "../../components/ExtensionPromptDialog";
 import { PluginRendererHost } from "../../plugins/renderer-host/PluginRendererHost";
 import {
   IconNewSession,
-  IconPanel,
-  IconPanelOpen,
 } from "../../components/icons";
 import { LifecycleConfirmationDialog } from "../../components/LifecycleConfirmationDialog";
 import { ProjectCreateDialog } from "../../components/ProjectCreateDialog";
@@ -99,11 +98,19 @@ export function AppShell() {
     retryStartup,
     startupRetrying,
     sidebarToggleShortcut,
-    workPanelToggleTooltip,
     requestedWorkPanelWidth,
   } = useAppShellRuntime();
+  const activeWorkTab = useAppStore(state => state.workPanelTabs.find(tab => tab.id === state.activeWorkPanelTabId));
   const pluginViewRef = useAppStore((s) => s.pluginViewRef);
   const [toastAnchor, setToastAnchor] = useState<HTMLElement | null>(null);
+  // The custom file workspace is withdrawn until the official plugin is integrated.
+  useEffect(() => {
+    const fileWorkspace = !activeWorkTab || activeWorkTab.kind === "new" || activeWorkTab.kind === "file" || activeWorkTab.resource === "pi.file-manager/manager";
+    if (workPanelOpen && fileWorkspace && !workPanelExiting) {
+      togglePresentedWorkPanel();
+    }
+  }, [activeWorkTab, workPanelOpen, workPanelExiting, togglePresentedWorkPanel]);
+
   useCopyTex();
 
   useEffect(() => {
@@ -152,6 +159,7 @@ export function AppShell() {
               onAnimationEnd={handleSidebarAnimationEnd}
               onToggleSidebar={toggleSidebar}
               onNewTask={() => void runMenuCommand("newTask")}
+              onSearch={() => setSearchOpen(true)}
               sidebarToggleShortcut={sidebarToggleShortcut}
               sidebarWidth={sidebarWidth}
               widthMax={sidebarWidthMax}
@@ -329,20 +337,10 @@ export function AppShell() {
             </Suspense>
           )}
 
-          <TooltipButton
-            type="button"
-            className="app-work-panel-toggle no-drag"
-            tooltip={workPanelToggleTooltip}
-            ariaLabel={workPanelToggleTooltip}
-            aria-pressed={workPanelOpen || presentedWorkPanelOpen}
-            disabled={!activeSessionId && !presentedWorkPanelOpen && !workPanelExiting}
-            onClick={togglePresentedWorkPanel}
-          >
-            <span className="app-work-panel-toggle-icon" aria-hidden>
-              <IconPanel size={15} />
-              <IconPanelOpen size={15} />
-            </span>
-          </TooltipButton>
+          {page === "chat" && <SessionContextToggle beforeToggle={() => {
+            if (workPanelMaximized) toggleWorkPanelMaximize();
+          }} />}
+
         </div>
         <AppOverlayHost active={!showSplash} />
         <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />

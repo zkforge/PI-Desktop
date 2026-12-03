@@ -15,6 +15,8 @@ export type PluginSkillDef = {
   id: string;
   name: string;
   description?: string;
+  /** Inspector metadata only; never added to the model catalog. */
+  path?: string;
 };
 
 /**
@@ -26,5 +28,5 @@ export type PluginSkillDef = {
  */
 export function pluginSkillsDigest(skills?: PluginSkillDef[]): string {
   if (!skills?.length) return "";
-  return JSON.stringify(skills.map((skill) => [skill.id, skill.name, skill.description ?? ""]));
+  return JSON.stringify(skills.map((skill) => [skill.id, skill.name, skill.description ?? "", skill.path ?? ""]));
 }

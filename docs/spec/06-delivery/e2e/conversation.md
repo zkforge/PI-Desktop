@@ -5186,3 +5186,33 @@ Build two actual runtimes with identical configuration and different scratch dir
 - **Specs linked**: `04-ux/08-component-spec.md`
 - **Status**: Renderer interactions and resize covered by
   `apps/desktop/test/subagent-conversation-user-path.test.mjs`.
+
+### Message toolbar relative timestamps
+
+- Open a conversation with user and assistant messages of different ages: under
+  one minute shows just now, then whole minutes, hours, and days in the app locale.
+- Leave the conversation open: labels refresh each minute without another message.
+- Hover a timestamp to see its full local date and time; missing or invalid dates
+  show no label. Switch languages and verify labels follow the selected locale.
+
+### Context source inspection
+
+- Send a local request with global/project instructions and a Skill catalog. Expand
+  Context sources and verify paths, catalog-only badges, generated prompt preview,
+  and the actual tool definitions. No file is opened merely by expanding a group.
+- Load a Skill and Read a file, then let the next request run. Inspect the Skill's
+  recorded SKILL.md location and file read output, including any truncation notice.
+  Failed reads must not appear as included files.
+- Compact and continue. Files absent from the retained request must disappear from
+  its new snapshot; the previous snapshot remains timestamped until that request.
+- Switch sessions during loading; no sources or preview from the previous session
+  may appear. Verify unavailable state after runtime disposal/restart, remote/native
+  sessions, retry after errors, copy-path feedback, keyboard dismissal and pagination.
+- Automated runtime coverage: `context-sources.test.ts`; instruction source metadata
+  coverage: `project-instructions.test.ts`. UI interactions require desktop checking.
+
+Context category reference layout: verify tool/Skill groups initially expand,
+rows sort by descending estimate, previews open from underlined names, card
+titles collapse their bodies, and summary/source estimates never double count
+instructions or catalogs. Percentages use model window capacity; estimates are
+explicitly labeled and do not replace provider-reported total occupancy.

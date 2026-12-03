@@ -1,12 +1,169 @@
-/*
-  CCD settings grammar (ADR 0347): a group of settings is one white card with
-  a hairline outline; its rows are flat and divided by hairlines instead of
-  floating as separate tiles. Panels with mixed content (editors, forms) take
-  the same card surface.
-*/
-
+/* Settings follows the desktop reference: a titlebar, a white navigation
+   directory and flat settings rows separated by quiet horizontal rules. */
 .dialog.settings-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1024px);
+  height: min(100%, 712px);
   padding: 0;
+  border-radius: 18px;
+  background: var(--ds-bg-primary);
+}
+
+.settings-dialog-header {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px 0 16px;
+  border-bottom: 1px solid var(--ds-border-default);
+}
+
+.settings-dialog-header h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.settings-dialog-header .settings-dialog-close {
+  position: static;
+  width: 24px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+}
+
+.settings-dialog > .settings-shell-full {
+  height: auto;
+  flex: 1;
+}
+
+.settings-dialog .settings-shell-full .settings-nav {
+  width: 212px;
+  flex-basis: 212px;
+  border-right: 1px solid var(--ds-border-default);
+  background: var(--ds-bg-primary);
+}
+
+.settings-dialog .settings-nav-top {
+  padding: 16px 16px 8px;
+}
+
+.settings-dialog .settings-search-wrap > svg {
+  left: 11px;
+}
+
+.settings-dialog .settings-search {
+  height: 28px;
+  min-height: 28px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 10px 0 40px;
+  background: var(--ds-tile);
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.settings-dialog .settings-search:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.settings-dialog .settings-nav-scroll {
+  gap: 0;
+  padding: 4px 16px 16px;
+}
+
+.settings-dialog .settings-nav-group {
+  position: relative;
+  gap: 1px;
+  padding: 8px 0;
+}
+
+.settings-dialog .settings-nav-group + .settings-nav-group {
+  margin-top: 12px;
+  padding-top: 20px;
+}
+
+.settings-dialog .settings-nav-group + .settings-nav-group::before {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: var(--ds-border-default);
+  content: "";
+}
+
+.settings-dialog .settings-nav-item {
+  min-height: 32px;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ds-text-primary);
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.settings-dialog .settings-nav-item:hover {
+  background: var(--ds-bg-hover);
+}
+
+.settings-dialog .settings-nav-item.active {
+  background: var(--ds-settings-nav-active);
+}
+
+.settings-dialog .settings-nav-icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+  opacity: 1;
+}
+
+.settings-dialog .settings-content {
+  padding: 16px 16px 28px;
+}
+
+.settings-dialog .settings-page-header {
+  margin-bottom: 28px;
+}
+
+.settings-dialog .settings-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+.settings-dialog .settings-page-subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.settings-dialog .settings-stack {
+  gap: 36px;
+}
+
+.settings-dialog .settings-card-block {
+  margin-bottom: 0;
+}
+
+.settings-dialog .settings-card-headline,
+.settings-dialog .settings-card-heading-row {
+  margin-bottom: 18px;
+}
+
+.settings-dialog .settings-card-heading {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 .settings-panel {
@@ -14,11 +171,12 @@
   background: var(--ds-bg-elevated-opaque);
 }
 
-.settings-panel:has(> .settings-row) {
+.settings-dialog .settings-panel:has(> .settings-row) {
   gap: 0;
-  border: 1px solid var(--ds-border-default);
-  background: var(--ds-bg-elevated-opaque);
-  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
 }
 
 .settings-panel > .settings-row {
@@ -28,14 +186,175 @@
   background: transparent;
 }
 
+.settings-dialog .settings-row {
+  min-height: 54px;
+  gap: 24px;
+  padding: 14px 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .settings-panel > .settings-row + .settings-row {
   border-top: 1px solid var(--ds-border-subtle);
 }
 
-/* A nested row stays inside the card; the indent moves to its copy. */
-.settings-panel > .settings-row.settings-row-nested {
-  margin-inline-start: 0;
-  padding-inline-start: 36px;
+.settings-dialog .settings-panel > .settings-row + .settings-row {
+  border-color: var(--ds-border-default);
 }
 
-.settings-row-title { font-size: var(--text-base); line-height: var(--leading-body); }
+.settings-panel > .settings-row.settings-row-nested {
+  margin-inline-start: 0;
+  padding-inline-start: 20px;
+}
+
+.settings-row-title {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.settings-row-description {
+  margin: 5px 0 0;
+  color: var(--ds-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.settings-dialog .settings-row-control {
+  max-width: 48%;
+}
+
+.settings-dialog .settings-row-control:has(> .settings-segment) {
+  max-width: 100%;
+}
+
+.settings-dialog .settings-row-control:has(> .settings-toggle) {
+  min-height: 28px;
+}
+
+.settings-dialog .settings-language-trigger,
+.settings-dialog .settings-theme-trigger,
+.settings-dialog .settings-menu-select-trigger,
+.settings-dialog .settings-font-trigger {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--ds-tile);
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.settings-dialog .settings-row-control .field-input {
+  min-height: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ds-tile);
+  box-shadow: none;
+}
+
+.settings-dialog .settings-segment {
+  gap: 0;
+  padding: 1px;
+  border-radius: 9px;
+  background: var(--ds-tile);
+  box-shadow: none;
+}
+
+.settings-dialog .settings-segment-item {
+  min-height: 26px;
+  padding: 3px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.settings-dialog .settings-segment-item.active {
+  background: var(--ds-bg-primary);
+  box-shadow: 0 0 0 1px var(--ds-border-default);
+}
+
+.settings-theme-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.settings-dialog .settings-theme-segment .settings-segment-item {
+  display: grid;
+  width: 27px;
+  min-height: 27px;
+  place-items: center;
+  padding: 0;
+}
+
+.settings-dialog .settings-toggle {
+  width: 36px;
+  height: 20px;
+}
+
+.settings-dialog .settings-toggle.on .settings-toggle-thumb {
+  transform: translateX(16px);
+}
+
+:root[data-theme="light"] .settings-dialog {
+  --ds-tile: #f5f5f5;
+  --ds-settings-nav-active: #e8e8e8;
+  --ds-border-default: #e7e7e7;
+  --ds-border-subtle: #efefef;
+  --ds-text-secondary: #777777;
+}
+
+:root[data-theme="light"] .settings-dialog .settings-toggle.on {
+  background: #2c7de1;
+}
+
+:root[data-theme="light"] .settings-dialog .settings-toggle:not(.on) {
+  background: #d5d5d5;
+}
+
+@media (max-width: 760px) {
+  .settings-dialog .settings-shell-full .settings-nav {
+    width: 180px;
+    flex-basis: 180px;
+  }
+
+  .settings-dialog .settings-nav-top {
+    padding: 12px 10px 8px;
+  }
+
+  .settings-dialog .settings-nav-scroll {
+    padding-inline: 10px;
+  }
+
+  .settings-dialog .settings-content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .settings-dialog .settings-shell-full .settings-nav {
+    width: 140px;
+    flex-basis: 140px;
+  }
+
+  .settings-dialog .settings-nav-item {
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .settings-dialog .settings-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .settings-dialog .settings-row-copy,
+  .settings-dialog .settings-row-control {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}

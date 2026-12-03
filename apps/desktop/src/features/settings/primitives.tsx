@@ -16,15 +16,7 @@ import { HelpIcon, Input, SegmentedControl } from "../../components/ui";
 import { SettingsMenuSelect } from "../../components/settings/SettingsMenuSelect";
 import { useAppStore } from "../../stores/app-store";
 
-/**
- * One settings decision: the title and its control on a single line.
- *
- * The explanation never occupies a permanent second line — it is reached from
- * the question mark beside the title, which keeps a card scannable (D601).
- * `detail` is the exception in kind, not in styling: a row that shows a live
- * value (the pinned default model) keeps it visible, because that is data the
- * user came to read, not prose explaining a switch.
- */
+/** A settings decision with a visible description and a trailing control. */
 export function SettingsRow({
   title,
   description,
@@ -33,7 +25,7 @@ export function SettingsRow({
   children,
 }: {
   title: string;
-  /** Explanatory copy, revealed on demand from the help icon. */
+  /** Explanatory copy displayed below the title. */
   description?: string;
   /** Live row metadata that stays visible (not an explanation). */
   detail?: ReactNode;
@@ -50,8 +42,8 @@ export function SettingsRow({
       <div className="settings-row-copy">
         <div className="settings-row-title">
           {title}
-          {description ? <HelpIcon label={description} /> : null}
         </div>
+        {description ? <p className="settings-row-description">{description}</p> : null}
         {detail ? <div className="settings-row-detail">{detail}</div> : null}
       </div>
       <div className="settings-row-control">{children}</div>

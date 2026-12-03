@@ -8,17 +8,18 @@
   z-index: 1000;
   max-width: calc(100vw - 16px);
   transform: translate(-50%, -100%);
-  border: 1px solid var(--ds-border-default);
-  border-radius: var(--radius-sm);
-  background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-raised-shadow);
-  padding: 3px 7px;
-  color: var(--ds-text-secondary);
-  font-size: var(--text-2xs);
-  line-height: var(--leading-compact);
+  border: 0;
+  border-radius: 6px;
+  background: var(--ds-bg-tooltip);
+  box-shadow: var(--ds-shadow-tooltip);
+  padding: 4px 8px;
+  color: var(--ds-text-tooltip);
+  font-size: 13px;
+  line-height: 20px;
   white-space: nowrap;
   pointer-events: none;
 }
+
 .ui-tooltip-path {
   width: max-content;
   max-width: min(420px, calc(100vw - 16px));

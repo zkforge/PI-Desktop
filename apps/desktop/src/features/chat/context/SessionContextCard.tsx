@@ -2,6 +2,7 @@ import { useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SessionSummary } from "@pi-desktop/shared";
 import { IconDiff, IconListChecks, IconPlug, IconFolder, IconMonitor, IconBranch, IconLayers } from "../../../components/icons";
+import { useSessionInfo } from "../../../components/workpanel/overview/session-info-store";
 import { OverviewCard } from "../../../components/workpanel/overview/OverviewCard";
 import { TooltipButton } from "../../../components/ui";
 import { useTranscriptView } from "../../../hooks/use-transcript-view";
@@ -21,11 +22,12 @@ const eligibleSession = (state: ReturnType<typeof useAppStore.getState>) =>
   (!state.selectingSessionId || state.selectingSessionId === state.activeSessionId)
     ? state.sessions.find(item => item.id === state.activeSessionId) : undefined;
 
-export function SessionContextToggle() {
+export function SessionContextToggle({ beforeToggle }: { beforeToggle?: () => void }) {
   const { t } = useTranslation();
-  const session = useAppStore(eligibleSession);
-  return supportsSessionContext(session) ? <TooltipButton className="ct-icon-btn" tooltip={t("chat.contextCard.title")}
-    onClick={() => useAppStore.getState().openWorkPanelTab({ id: "session-overview", kind: "new" })}><IconListChecks size={15} /></TooltipButton> : null;
+  const open = useSessionInfo(state => state.open);
+  const toggle = useSessionInfo(state => state.toggle);
+  return <TooltipButton className="app-work-panel-toggle app-session-info-toggle no-drag" tooltip={t("chat.contextCard.title")}
+    aria-pressed={open} aria-controls="session-info-cards" onClick={() => { beforeToggle?.(); toggle(); }}><IconListChecks size={15} /></TooltipButton>;
 }
 
 export function SessionContextCard({ session }: { session: SessionSummary }) {

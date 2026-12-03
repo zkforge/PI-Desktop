@@ -1,28 +1,28 @@
 import { sidebarModuleVisible } from "@pi-desktop/shared";
 import { useTranslation } from "react-i18next";
-import { useUpdateState } from "../hooks/use-update-state";
-import { api } from "../lib/api";
 import { usePluginBrowseState } from "../features/plugins/browse-state";
 import {
   SidebarPluginEntries,
   useHasSidebarPluginEntries,
 } from "../features/plugin-pages/SidebarPluginEntries";
 import { useAppStore } from "../stores/app-store";
-import { IconSettings } from "./icons";
+import { IconSearch, IconSettings } from "./icons";
 import { SidebarNavIcon } from "./sidebar/NavIcon";
-import { cx, TooltipButton } from "./ui";
+import { Button, cx } from "./ui";
 
 /**
  * The sidebar's primary destinations, above the session lists: start a new
- * task, the Scheduled page, the plugin marketplace, then plugin pages.
+ * task, search, the Scheduled page, the plugin marketplace, then plugin pages.
  * Labelled rows rather than footer icons, so each destination reads without
  * a tooltip.
  */
 export function SidebarPrimaryNav({
   onNewTask,
+  onSearch,
   onBeforeNavigate,
 }: {
   onNewTask: () => void;
+  onSearch: () => void;
   /** Dismiss sidebar-owned menus before the destination changes. */
   onBeforeNavigate?: () => void;
 }) {
@@ -45,8 +45,7 @@ export function SidebarPrimaryNav({
     setPage("plugins");
   };
 
-  // Hiding every built-in destination must not hide plugin entries.
-  if (!showNewTask && !showScheduled && !showPluginMarket && !showPluginEntries) return null;
+  // Search remains available even when optional destinations are hidden.
 
   return (
     <nav className="sidebar-primary-nav" aria-label={t("nav.primary")}>
@@ -61,9 +60,14 @@ export function SidebarPrimaryNav({
           }}
         >
           <SidebarNavIcon kind="new" />
-          <span className="sidebar-primary-label">{t("nav.newTask")}</span>
+          <span className="sidebar-primary-label">{t("nav.newShort")}</span>
         </button>
       )}
+      <Button variant="ghost" className="sidebar-primary-item sidebar-search-item" data-nav="search"
+        aria-haspopup="dialog" onClick={() => { onBeforeNavigate?.(); onSearch(); }}>
+        <IconSearch size={16} className="sidebar-nav-icon" aria-hidden />
+        <span className="sidebar-primary-label">{t("nav.search")}</span>
+      </Button>
       {showScheduled && (
         <button
           type="button"
@@ -76,7 +80,7 @@ export function SidebarPrimaryNav({
           }}
         >
           <SidebarNavIcon kind="scheduled" />
-          <span className="sidebar-primary-label">{t("scheduled.title")}</span>
+          <span className="sidebar-primary-label">{t("nav.scheduledShort")}</span>
         </button>
       )}
       {showPluginMarket && (
@@ -97,7 +101,7 @@ export function SidebarPrimaryNav({
           }}
         >
           <SidebarNavIcon kind="plugins" />
-          <span className="sidebar-primary-label">{t("nav.pluginMarket")}</span>
+          <span className="sidebar-primary-label">{t("nav.pluginsShort")}</span>
         </button>
       )}
       {showPluginEntries && <SidebarPluginEntries onBeforeNavigate={onBeforeNavigate} />}
@@ -105,73 +109,18 @@ export function SidebarPrimaryNav({
   );
 }
 
-/** Footer: Settings on the left, the build/version chip on the right. */
+/** Full-width settings destination at the bottom of the sidebar. */
 export function SidebarFooter() {
   const { t } = useTranslation();
   const settingsOpen = useAppStore((s) => s.settingsOpen);
   const openSettings = useAppStore((s) => s.openSettings);
-  const setSettingsTab = useAppStore((s) => s.setSettingsTab);
-  const setSettingsAnchor = useAppStore((s) => s.setSettingsAnchor);
-  const version = useAppStore((s) => s.version);
-  const showBuildVersion = useAppStore((s) =>
-    sidebarModuleVisible(s.settings?.sidebarModules, "buildVersion"),
-  );
-  const update = useUpdateState();
-
-  // An update only earns the accent dot once it is actionable — a pending
-  // check or a failed one keeps the chip quiet.
-  const updateReady =
-    update?.status === "available" || update?.status === "downloaded";
-  const appVersion = update?.currentVersion || version?.version || "";
-  const buildLabel = updateReady
-    ? `v${update?.availableVersion ?? appVersion}`
-    : update?.status === "checking"
-      ? t("updates.checking")
-      : appVersion
-        ? `v${appVersion}`
-        : t("nav.buildUnknown");
-  const buildTitle = updateReady
-    ? t("updates.available", { version: update?.availableVersion ?? "" })
-    : t("nav.checkForUpdates");
-
   return (
     <div className="sidebar-footer no-drag">
-      <button
-        type="button"
-        className={cx("footer-settings", settingsOpen && "active")}
-        data-nav="settings"
-        aria-haspopup="dialog"
-        aria-expanded={settingsOpen}
-        onClick={() => openSettings()}
-      >
+      <Button type="button" variant="ghost" className={cx("footer-settings", settingsOpen && "active")}
+        data-nav="settings" aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => openSettings()}>
         <IconSettings size={15} aria-hidden />
         <span>{t("nav.settings")}</span>
-      </button>
-
-      {showBuildVersion && (
-        <TooltipButton
-          type="button"
-          className={`footer-build ${updateReady ? "has-update" : ""}`}
-          data-nav="build"
-          tooltip={buildTitle}
-          ariaLabel={buildTitle}
-          onClick={() => {
-            if (updateReady) {
-              setSettingsAnchor("updates.title");
-              setSettingsTab("about");
-              return;
-            }
-            void (async () => {
-              try {
-                await api.updatesCheck();
-              } catch { /* ignore */ }
-            })();
-          }}
-        >
-          <span className="footer-build-version">{buildLabel}</span>
-          {updateReady ? <span className="footer-build-dot" aria-hidden /> : null}
-        </TooltipButton>
-      )}
+      </Button>
     </div>
   );
 }

@@ -165,6 +165,7 @@ export const IPC = {
     sessionSearchContext: "pi-desktop/session/searchContext",
     sessionGet: "pi-desktop/session/get",
     sessionGitContext: "pi-desktop/session/gitContext",
+    sessionContextSources: "pi-desktop/session/contextSources",
     sessionContextFiles: "pi-desktop/session/contextFiles",
     sessionCollaboration: "pi-desktop/session/collaboration",
     sessionCollaborationList: "pi-desktop/session/collaboration/list",

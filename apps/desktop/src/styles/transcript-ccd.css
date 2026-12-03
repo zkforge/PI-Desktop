@@ -115,22 +115,34 @@
 }
 .thread-content :is(.tool-row-body, .process-activity-body, .turn-process-body) { background: transparent; }
 .thread-content .tool-row-body pre { border: 1px solid var(--ds-border-default); border-radius: var(--radius-xs); }
-.thread-content .message-actions { gap: 2px; }
+.thread-content .message-actions { align-items: center; gap: 2px; }
 .thread-content .message-actions .copy-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 24px;
+  min-width: 24px;
   height: 24px;
+  flex-shrink: 0;
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
   color: var(--ds-text-muted);
 }
-.thread-content .message-actions .copy-btn svg { width: 16px; height: 16px; }
+.thread-content .message-actions .copy-btn svg { display: block; flex: none; width: 16px; height: 16px; }
 .thread-content .message-actions .copy-btn:hover { background: var(--ds-bg-hover); }
-.thread-content .message-actions .message-timestamp { order: 1; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.thread-content .message-actions .message-timestamp {
+  display: inline-flex;
+  align-items: center;
+  order: 0;
+  height: 24px;
+  line-height: 16px;
+  /* Center the numeral ink optically against the outline icons. */
+  transform: translateY(1px);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
 .thread-content .turn-working-mark { flex: 0 0 24px; }
 .thread-content .turn-changes-card { border: 1px solid var(--ds-border-default); border-radius: var(--radius-sm); padding: 0; background: transparent; }
 :root .thread-content .turn-changes-body .turn-changes-row { min-height: 40px; padding: 6px 12px; color: var(--ds-text-primary); }
@@ -172,16 +184,4 @@
 .thread-content .prose-chat blockquote > :first-child { margin-top: 0; }
 .thread-content .prose-chat blockquote > :last-child { margin-bottom: 0; }
 .thread-content .reply-footer { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 24px; }
-/* Metadata stays on the text edge at rest; the hover-revealed actions follow it,
-   so hidden actions never leave a gap before the metadata. */
 .thread-content .reply-footer .message-actions { flex: none; padding-top: 0; }
-.thread-content .reply-footer .message-meta { flex-wrap: nowrap; min-width: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
-.thread-content .reply-footer :is(.message-meta-chip, .turn-usage-capsule) {
-  background: transparent; border: 0; border-radius: 0; box-shadow: none;
-  padding: 0; color: var(--ds-text-muted); font-size: var(--text-sm);
-}
-.thread-content .reply-footer .message-meta > * + *::before { content: "·"; margin-right: 6px; }
-.thread-content .reply-footer .turn-usage-bar { height: 2px; }
-.thread-content .reply-footer .turn-usage-seg { background: var(--ds-text-muted); }
-
-.thread-content .reply-footer .message-meta:not(:empty) + .message-actions::before { content: "·"; margin-right: 6px; color: var(--ds-text-muted); }

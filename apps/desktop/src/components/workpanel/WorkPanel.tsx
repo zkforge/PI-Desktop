@@ -1,5 +1,3 @@
-import { SessionOverview } from "./overview/SessionOverview";
-import { OverviewTabs } from "./overview/OverviewTabs";
 import { isRemoteSession } from "../../lib/remote-session-safety";
 import { RemoteWorkspace } from "../remote/RemoteWorkspace";
 import {
@@ -47,7 +45,6 @@ import {
   IconPlus,
 } from "../icons";
 import { ReviewTab } from "./ReviewTab";
-import { FilesTab } from "./FilesTab";
 import { PluginViewTab } from "./PluginViewTab";
 import { SubagentTranscriptTab } from "./SubagentTranscriptTab";
 import {
@@ -884,8 +881,7 @@ function LocalWorkPanel({
                 aria-label={t("panel.tabsLabel")}
                 onWheel={onTabStripWheel}
               >
-                <OverviewTabs overviewRef={newTabButtonRef} />
-                {tabs.filter(tab => tab.kind !== "new" && tab.resource !== "pi.file-manager/manager").map((tab) => {
+                {tabs.filter(tab => tab.kind !== "new" && tab.kind !== "file" && tab.resource !== "pi.file-manager/manager").map((tab) => {
                   const label =
                     tab.kind === "subagent"
                       ? (subagentLabelById.get(tab.id) ?? t("panel.tabs.subagent"))
@@ -1031,18 +1027,7 @@ function LocalWorkPanel({
               <ReviewTab />
             </div>
           )}
-          {activeTab?.kind === "file" && (
-            <div
-              key={activeTab.id}
-              id={`work-panel-surface-${activeTab.id}`}
-              className="work-panel-tabpane"
-              role="tabpanel"
-              aria-labelledby={`work-panel-tab-${activeTab.id}`}
-            >
-              <FilesTab />
-            </div>
-          )}
-          {activeTab?.kind === "plugin" &&
+          {activeTab?.kind === "plugin" && activeTab.resource !== "pi.file-manager/manager" &&
             (() => {
               const ref = parsePluginViewRef(activeTab.resource);
               if (!ref) return null;
@@ -1069,17 +1054,7 @@ function LocalWorkPanel({
                 </div>
               );
             })()}
-          {(!activeTab || activeTab.kind === "new") && (
-            <div
-              className="work-panel-tabpane"
-              data-testid="work-panel-empty"
-              id="work-panel-surface-session-overview"
-              role="tabpanel"
-              aria-labelledby="work-panel-tab-session-overview"
-            >
-              <SessionOverview />
-            </div>
-          )}
+
         </div>
       </div>
       <ContextMenu state={tabContextMenu} onClose={closeTabContextMenu} />

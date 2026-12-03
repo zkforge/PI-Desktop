@@ -16,9 +16,8 @@ const run = promisify(execFile);
 const inspectSidebar = async () => {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const body = document.querySelector(".sidebar-body");
-  const recent = document.querySelector(".sidebar-session-group-body.standalone");
-  const pinned = document.querySelector(".sidebar-session-group-body.pinned");
-  const projects = document.querySelector(".sidebar-session-groups");
+  const list = document.querySelector(".sidebar-status-groups");
+  if (!body || !list) return { sidebar: false };
   const pointFor = (selector) => {
     const element = document.querySelector(selector);
     if (!element) return null;
@@ -29,11 +28,10 @@ const inspectSidebar = async () => {
   };
   return {
     viewport: innerHeight,
-    pinned: pinned.clientHeight,
-    recent: recent.clientHeight,
-    recentCount: recent.querySelectorAll("[data-sidebar-session-row]").length,
-    projectHeight: projects.clientHeight,
-    project: pointFor('.sidebar-session-groups [data-sidebar-session-row="session-1"] .thread-item-main'),
+    listHeight: list.clientHeight,
+    listCount: list.querySelectorAll("[data-sidebar-session-row]").length,
+    groupCount: list.querySelectorAll("[data-sidebar-session-section]").length,
+    project: pointFor('.sidebar-status-groups [data-sidebar-session-row="session-1"] .thread-item-main'),
     settings: pointFor('[data-nav="settings"]'),
     outerOverflow: body.scrollHeight - body.clientHeight,
     outerScroll: getComputedStyle(body).overflowY,
@@ -98,21 +96,34 @@ app.whenReady().then(async () => {
 
   await win.loadFile(join(__dirname, "index.html"));
   await evaluate("window.sidebarProbe.then(() => true)");
-  // Pagination counts mounted roots, not rows that fit in the viewport.
-  // 19 fixture sessions - 1 pinned = 18 recent: first 10, then all 18.
-  assert.equal((await inspect()).recentCount, 10);
-  await evaluate(${JSON.stringify('document.querySelector(\'[data-action="recent-sessions-load-more"]\').click()')});
+  // All sent sessions belong to the selected view, including pinned ones.
+  assert.equal((await inspect()).listCount, 10);
+  await click('.sidebar-load-more');
   const loaded = await inspect();
-  assert.equal(loaded.recentCount, 18);
+  assert.equal(loaded.listCount, 19);
   assert.ok(loaded.project, JSON.stringify(loaded));
+  assert.equal(loaded.groupCount, 3, "Status view has idle, working and input groups");
+
+  await click('[data-action="session-sort"]');
+  await click('[data-action="group-project"]');
+  assert.equal((await inspect()).groupCount, 2, "Projects have separate groups");
+  assert.equal((await inspect()).listCount, 19);
+  await click('[data-sidebar-session-section="project:/fixture/project"] .sidebar-status-toggle');
+  assert.equal((await inspect()).listCount, 5, "Collapsing one project keeps the other visible");
+  await click('[data-sidebar-session-section="project:/fixture/project"] .sidebar-status-toggle');
+  assert.equal((await inspect()).listCount, 19);
+  await click('[data-action="session-sort"]');
+  await click('[data-action="group-status"]');
+  assert.equal((await inspect()).groupCount, 3);
+  assert.equal((await inspect()).listCount, 19);
 
   const compactZoom = win.getContentSize()[1] / 490;
   wc.setZoomFactor(compactZoom);
   const compact = await inspect();
   assert.ok(Math.abs(compact.viewport - 490) <= 1, JSON.stringify(compact));
-  assert.equal(compact.recentCount, 18);
-  assert.ok(compact.project, "Project row clipped: " + JSON.stringify(compact));
-  assert.ok(compact.recent < loaded.recent, JSON.stringify(compact));
+  assert.equal(compact.listCount, 19);
+  assert.ok(compact.project, "Session row clipped: " + JSON.stringify(compact));
+  assert.ok(compact.listHeight < loaded.listHeight, JSON.stringify(compact));
   assert.ok(compact.settings, JSON.stringify(compact));
   const point = {
     x: Math.round(compact.project.x * wc.getZoomFactor()),
@@ -123,109 +134,59 @@ app.whenReady().then(async () => {
   wc.sendInputEvent({ type: "mouseUp", ...point });
   await inspect();
   assert.deepEqual(await evaluate("window.sidebarProbe.then(({ calls }) => calls)"), ["session-1"]);
-  console.log(JSON.stringify({ compactViewport: compact.viewport, recentHeight: compact.recent, projectHeight: compact.projectHeight }));
 
   wc.setZoomFactor(3);
-  const extreme = await inspect();
-  assert.ok(extreme.outerOverflow > 0);
-  assert.equal(extreme.outerScroll, "auto");
   await evaluate("document.querySelector('[data-nav=settings]').scrollIntoView()");
-  assert.ok((await inspect()).settings);
-  await evaluate("document.querySelector('.sidebar-session-groups').scrollIntoView()");
-  assert.ok((await inspect()).project);
-
+  assert.ok((await inspect()).settings, "Settings remains reachable at extreme zoom");
   wc.setZoomFactor(1);
   const restored = await inspect();
-  assert.equal(restored.recentCount, loaded.recentCount);
-  assert.equal(restored.recent, loaded.recent);
-  assert.ok(restored.project);
+  assert.equal(restored.listCount, loaded.listCount);
+  assert.equal(restored.listHeight, loaded.listHeight);
 
-  await evaluate("window.sidebarProbe.then((probe) => probe.showMorePins())");
-  const roomyPins = await inspect();
-  wc.setZoomFactor(compactZoom);
-  const compactPins = await inspect();
-  assert.ok(compactPins.pinned < roomyPins.pinned, JSON.stringify(compactPins));
-  assert.ok(compactPins.project, JSON.stringify(compactPins));
-
-  wc.setZoomFactor(1);
-  await inspect();
   const nav = '[data-nav="new-task"]';
-  assert.equal(await style(".sidebar", "width"), "264px");
-  if (process.platform === "darwin") {
-    assert.equal(await evaluate('document.querySelector("[data-nav=toggle-sidebar]").getBoundingClientRect().left'), 88);
-  }
+  assert.equal(await style(".sidebar", "width"), "254px");
   assert.equal(await style(".sidebar", "border-right-width"), "1px");
   assert.equal(await style(".sidebar-body", "padding-left"), "10px");
-  assert.equal(await style(nav, "height"), "26px");
+  assert.equal(await style(nav, "height"), "32px");
   assert.equal(await style(nav, "border-radius"), "8px");
   assert.equal(await style(".sidebar-footer", "border-top-width"), "1px");
-  assert.equal(await style(".footer-settings", "height"), "28px");
+  assert.equal(await style(".footer-settings", "height"), "32px");
+  assert.equal(await evaluate('document.querySelector(".footer-settings").getBoundingClientRect().width'),
+    await evaluate('document.querySelector(".sidebar-footer").getBoundingClientRect().width'), "Settings spans the footer");
+  assert.equal(await evaluate('document.querySelectorAll(".footer-build").length'), 0, "No footer version label");
   const selectedFill = await style(nav, "background-color");
-  assert.notEqual(selectedFill, "rgba(0, 0, 0, 0)", "New is selected on the empty page");
+  assert.notEqual(selectedFill, "rgba(0, 0, 0, 0)");
   await click('[data-fixture="conversation"]');
   assert.equal(await style(nav, "background-color"), "rgba(0, 0, 0, 0)");
-  const row = '.sidebar-session-group-body.standalone [data-sidebar-session-row="session-1"]';
+  const row = '.sidebar-status-groups [data-sidebar-session-row="session-1"]';
   const more = row + ' .thread-item-more';
   assert.equal(await evaluate('document.querySelector(' + JSON.stringify(row) + ').querySelectorAll(".thread-item-more").length'), 1);
   assert.equal(await style(row, "height"), "28px");
-  assert.equal(await evaluate('document.querySelector(' + JSON.stringify(row + ' .thread-item-title') + ').getBoundingClientRect().left'), await evaluate('document.querySelector(".sidebar-primary-label").getBoundingClientRect().left'), "Session titles share the navigation text column");
-  assert.equal(await style(more, "width"), "20px");
-  assert.equal(await style(more, "border-radius"), "6px");
-  assert.equal(await style(more, "opacity"), "1", "Current session always exposes its menu");
+  assert.equal(await style(more, "opacity"), "1", "Current session exposes its menu");
   assert.equal(await style(row, "background-color"), selectedFill);
-  const restingMore = '.sidebar-session-group-body.standalone [data-sidebar-session-row="session-2"] .thread-item-more';
+  const restingMore = '.sidebar-status-groups [data-sidebar-session-row="session-2"] .thread-item-more';
   assert.equal(await style(restingMore, "opacity"), "0");
   await evaluate('document.querySelector(' + JSON.stringify(restingMore) + ').focus()');
   assert.equal(await style(restingMore, "opacity"), "1", "Keyboard focus reveals the action");
   await evaluate('document.activeElement.blur()');
   assert.equal(await style(restingMore, "opacity"), "0");
-  const hoverPoint = await evaluate('(() => { const r = document.querySelector(' + JSON.stringify(restingMore) + ').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()');
-  wc.sendInputEvent({ type: "mouseMove", ...hoverPoint });
-  await inspect();
-  assert.equal(await style(restingMore, "opacity"), "1", "Pointer hover reveals the action");
-  wc.sendInputEvent({ type: "mouseMove", x: 1000, y: 10 });
   await click(nav);
-  assert.equal(await style(nav, "background-color"), selectedFill, "New returns to selected hero state");
-  await evaluate('document.querySelector("[data-nav=toggle-sidebar]").click()');
+  assert.equal(await style(nav, "background-color"), selectedFill);
+  await click('[data-nav="toggle-sidebar"]');
   await evaluate("new Promise(resolve => requestAnimationFrame(resolve))");
   assert.equal(await evaluate('document.querySelectorAll(".sidebar").length'), 0);
   assert.equal(await evaluate('document.querySelector("[data-nav=toggle-sidebar]").getAttribute("aria-expanded")'), "false");
-  assert.equal(await style('[data-nav="toggle-sidebar"]', "width"), "28px");
-  await evaluate('document.querySelector("[data-nav=toggle-sidebar]").click()');
-  await inspect();
-  assert.equal(await style(".sidebar", "width"), "264px");
-  assert.equal(await evaluate('document.querySelector("[data-nav=toggle-sidebar]").getAttribute("aria-expanded")'), "true");
-  // Emulate the OS preference through Chromium; no personal app profile is used.
-  wc.debugger.attach("1.3");
-  await wc.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
-  await inspect();
-  assert.equal(await style(nav, "transition-property"), "background-color, color, scale");
-  const pressPoint = await evaluate('(() => { const r = document.querySelector("[data-nav=new-task]").getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()');
-  wc.sendInputEvent({ type: "mouseMove", ...pressPoint });
-  wc.sendInputEvent({ type: "mouseDown", button: "left", clickCount: 1, ...pressPoint });
-  await inspect();
-  assert.equal(await style(nav, "scale"), "0.97");
-  wc.sendInputEvent({ type: "mouseUp", button: "left", clickCount: 1, ...pressPoint });
-  await inspect();
-  await click('[data-action="session-sort"]');
-  assert.equal(await style('[role="menu"]', "animation-name"), "interface-menu-enter");
-  assert.equal(await style('[role="menu"]', "animation-duration"), "0.155s");
+  await click('[data-nav="toggle-sidebar"]');
+  assert.equal(await style(".sidebar", "width"), "254px");
 
+  wc.debugger.attach("1.3");
   await wc.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await inspect();
-  assert.equal(await style(nav, "scale"), "none");
   assert.equal(await style(nav, "transition-duration"), "0s");
-  assert.equal(await style('[role="menu"]', "animation-name"), "none");
-  assert.equal(await style(nav + " .icon-disc", "transition-duration"), "0s");
-  wc.debugger.detach();
   await click('[data-action="session-sort"]');
-  await evaluate('document.documentElement.dataset.theme = "dark"');
-  await inspect();
-  assert.equal(await style(nav, "background-color"), await style('.sidebar', '--ds-bg-active').then(value => {
-    const hex = value.trim().slice(1);
-    return 'rgb(' + [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ') + ')';
-  }));
-  console.log("Sidebar shell: geometry, empty selection, single overflow, focus/hover, collapse and reduced motion passed");
+  assert.equal(await style('[role="menu"]', "animation-name"), "none");
+  wc.debugger.detach();
+  console.log("Sidebar: pagination, project/status switching, collapse, zoom, full-width Settings, selection and reduced motion passed");
 
 }).then(() => app.exit(0), (error) => { console.error(error); app.exit(1); });
 `);

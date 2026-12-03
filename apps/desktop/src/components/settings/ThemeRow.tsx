@@ -1,8 +1,8 @@
 /**
- * Theme picker for Settings → General → Appearance.
+ * Theme controls for Settings → Appearance.
  *
- * Language, font, and theme are searchable picker rows. Built-in System /
- * Light / Dark stay pinned at the top; plugin themes follow after a divider.
+ * Built-in System / Light / Dark use icon segments. When plugins provide
+ * themes, the searchable picker keeps built-ins pinned above plugin themes.
  * Search matches labels, descriptions, ids, and plugin ids.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -12,8 +12,8 @@ import {
   type AppSettings,
   type ThemePreference,
 } from "@pi-desktop/shared";
-import { cx } from "../ui";
-import { IconCheck, IconChevronDown, IconSearch } from "../icons";
+import { SegmentedControl, cx } from "../ui";
+import { IconCheck, IconChevronDown, IconSearch, IconMonitor, IconSun, IconMoon } from "../icons";
 import { AnchoredMenu } from "./AnchoredMenu";
 import { SettingsRow } from "../../features/settings/primitives";
 import { useAppStore } from "../../stores/app-store";
@@ -122,7 +122,19 @@ export function ThemeRow({
       title={t("settings.theme")}
       description={t("settings.themeDesc")}
     >
-      <AnchoredMenu
+      <div className="settings-theme-controls">
+        <SegmentedControl
+          className="settings-theme-segment"
+          value={selectedId}
+          onChange={choose}
+          label={t("settings.theme")}
+          options={[
+            { value: "system", label: <><IconMonitor size={17} /><span className="sr-only">{t("settings.themeSystem")}</span></> },
+            { value: "light", label: <><IconSun size={17} /><span className="sr-only">{t("settings.themeLight")}</span></> },
+            { value: "dark", label: <><IconMoon size={17} /><span className="sr-only">{t("settings.themeDark")}</span></> },
+          ]}
+        />
+      {pluginThemes.length > 0 || selectedId.startsWith("plugin:") ? <AnchoredMenu
           className="settings-theme-anchor"
           open={open}
           onClose={close}
@@ -235,7 +247,8 @@ export function ThemeRow({
               </ul>
             )}
           </div>
-      </AnchoredMenu>
+      </AnchoredMenu> : null}
+      </div>
     </SettingsRow>
   );
 }

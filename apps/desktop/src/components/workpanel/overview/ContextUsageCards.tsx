@@ -1,3 +1,4 @@
+import { ContextSources } from "../../../features/chat/context/ContextSources";
 import { OverviewCard } from "./OverviewCard";
 import { IconChevronRight } from "../../icons";
 import { useTranslation } from "react-i18next";
@@ -132,6 +133,7 @@ export function ContextUsageCards({
         aria-valuemin={0} aria-valuemax={100} aria-valuenow={context.usedPercent}>
         <span style={{ width: `${context.usedRatio * 100}%` }} />
       </div>
+      <ContextSources key={sessionId} contextWindow={contextWindow} usedTokens={context.usedTokens}>
       <div className="overview-legend">
         {(compactedContextTokens !== undefined
           ? [{ label: t("chat.usageCompaction", { times: compaction?.generation ?? 1 }), tokens: context.usedTokens, color: "accent" }]
@@ -154,6 +156,7 @@ export function ContextUsageCards({
           <span>{row.toolName ?? t("chat.usageTools")}</span><span>≈ {formatCompactTokenCount(row.totalTokens)}</span>
         </div>)}
       </details> : <p>{t("chat.usageNoTools")}</p>}
+      </ContextSources>
       {compaction ? (
         <div className="context-inspector-compaction">
           <span>

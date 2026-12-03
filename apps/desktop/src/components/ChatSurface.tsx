@@ -1,4 +1,5 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type CSSProperties } from "react";
+import { resolveChatContentMaxWidth } from "@pi-desktop/shared";
 import { useTranslation } from "react-i18next";
 import {
   messageHasTranscriptContent,
@@ -9,13 +10,14 @@ import { HomeProjectSwitcher } from "./HomeProjectSwitcher";
 import { IconX } from "./icons";
 import { TooltipButton } from "./ui";
 import { SessionPane } from "./SessionPane";
-import { ConversationWidthHandles } from "./ConversationWidthHandles";
 import { useAppStore } from "../stores/app-store";
 import { headPermission } from "../lib/pending-permissions";
 import { headAsk } from "../lib/pending-asks";
 
 import { isRemoteSession } from "../lib/remote-session-safety";
-import { GreetingMark } from "../features/chat/companion/ClaudeCompanion";
+import { NewSessionCard } from "./NewSessionCard";
+import { SessionOverview } from "./workpanel/overview/SessionOverview";
+import { useSessionInfo } from "./workpanel/overview/session-info-store";
 const StableComposer = memo(Composer);
 
 function i18nHasError(t: (key: string) => string, code: string) {
@@ -50,6 +52,8 @@ export const ChatSurface = memo(function ChatSurface({
   visible?: boolean;
 }) {
   const { t } = useTranslation();
+  const infoOpen = useSessionInfo(state => state.open);
+  const contentWidth = useAppStore((state) => resolveChatContentMaxWidth(state.settings?.chatContentMaxWidth));
   const activeSessionId = useAppStore((state) => state.activeSessionId);
   const selectingSessionId = useAppStore((state) => state.selectingSessionId);
   const retainedSessionIds = useAppStore((state) => state.retainedSessionIds);
@@ -102,21 +106,6 @@ export const ChatSurface = memo(function ChatSurface({
   const isTemporarySession = Boolean(
     activeSessionId && activeSession && !isRemoteSession(activeSession) && !activeSession.projectPath?.trim(),
   );
-  const emptyTitleParts = useMemo(() => {
-    const marker = "__PROJECT__";
-    const template = t("chat.emptyTitleInProject", { project: marker });
-    const [before = "", after = ""] = template.split(marker);
-    return { before, after };
-  }, [t]);
-  // A temporary home names its scope the same way: the scope word ("temporarily")
-  // is the switcher, so joining a project needs no extra control (#2455).
-  const temporaryTitleParts = useMemo(() => {
-    const marker = "__SCOPE__";
-    const template = t("chat.emptyTitleTemporaryScoped", { scope: marker });
-    const [before = "", after = ""] = template.split(marker);
-    return { before, after };
-  }, [t]);
-
   // The head of the retained order is the session on screen. It equals
   // `activeSessionId` except during a cold switch, where the destination has no
   // pane yet: the surface then keeps showing the pane it already has instead of
@@ -157,15 +146,22 @@ export const ChatSurface = memo(function ChatSurface({
       : null;
   return (
     <div
-      className={`chat-surface route-surface${sessionSwitching ? " session-switching" : ""}`}
+      className={`chat-surface route-surface${sessionSwitching ? " session-switching" : ""}${infoOpen && !showEmptyState ? " has-info-cards reserves-info-rail" : ""}`}
+      style={{
+        "--chat-content-max-width": `${contentWidth}px`,
+        "--chat-composer-max-width": `${contentWidth}px`,
+        "--chat-prose-max-width": `${contentWidth}px`,
+      } as CSSProperties}
       aria-busy={sessionSwitching}
     >
+      {infoOpen && visible && !showEmptyState ? <aside id="session-info-cards" className="session-info-rail" aria-label={t("chat.contextCard.title")}>
+        <SessionOverview />
+      </aside> : null}
       {sessionSwitching ? (
         <div className="session-switch-progress" aria-hidden>
           <span />
         </div>
       ) : null}
-      <ConversationWidthHandles />
       {showEmptyState ? (
         <div
           className="home-main-content"
@@ -176,26 +172,7 @@ export const ChatSurface = memo(function ChatSurface({
         >
           <div className="home-scroll">
             <div className="home-stack-inner">
-              <div className="empty-hero">
-                <h1>
-                  <GreetingMark />
-                  <span>{heroProject ? (
-                    <>
-                      {emptyTitleParts.before}
-                      {heroProject}
-                      {emptyTitleParts.after}
-                    </>
-                  ) : isTemporarySession ? (
-                    <>
-                      {temporaryTitleParts.before}
-                      {t("chat.temporaryScope")}
-                      {temporaryTitleParts.after}
-                    </>
-                  ) : (
-                    t("chat.emptyTitle")
-                  )}</span>
-                </h1>
-              </div>
+              <NewSessionCard />
             </div>
           </div>
           <div className="home-composer-wrap">

@@ -49,19 +49,50 @@ the top right, revealed by hover or focus; other Markdown surfaces retain their
 own chrome. Process disclosures use quiet 14px/20px rows and trailing rotating
 triangles. Existing summaries, states and disclosure ownership remain intact.
 Reply actions retain their visibility rules with 24px seats, 16px glyphs and
-2px gaps; the timestamp follows in muted 12px tabular numerals. Existing running
+2px gaps; the timestamp comes before the action buttons in muted 12px tabular
+numerals, vertically centered in the same 24px row with a 1px downward optical
+adjustment for the numeral glyphs. Action buttons use a fixed 24px minimum width. Existing running
 artwork occupies a 24px `turn-working-mark` seat. Table controls occupy no layout row: bare 24px
 buttons sit 4px inside the top-right corner and reveal on hover or focus-within.
 Quotes have no vertical padding, 12px left padding, 10px block margins and no
-outer child margins. Reply actions, timestamp and quiet 12px tabular
-metadata share one 24px row. Metadata has no pill paint or border; middle dots
-separate items and the usage composition graphic is a muted 2px line. Changed-file summaries use
+outer child margins. Reply footers show only the timestamp and actions; model
+names, token usage, speed and usage graphics are not displayed. Changed-file summaries use
 8px bordered cards and 40px rows with code glyphs, diff-token counts and a
 trailing chevron. The existing Review action remains; no Undo is added.
 Jump-to-latest uses a 22px seat and micro shadow. Scroll fades occupy 24px at
 each reading edge, retaining the measured composer reserve and scroll anchoring.
 
+The empty new-chat page shows a muted “New session” title with no divider or
+right-side information button. A 320px project card sits in the center of the
+available space, listing up to three local projects with the current project
+checked and an Open folder action below. The pixel companion sits on the card's
+top-right edge, not on the composer. Pending questions or permission requests
+from other sessions appear below as dismissible links; dismissing a reminder
+does not resolve the underlying request. The composer stays at the bottom,
+with 64px horizontal gutters (24px on narrow panes).
+
 ### Session controls and work panel
+
+The custom file workspace and folder toggle are withdrawn pending integration
+with the official file plugin. Stored file/new/file-manager tabs do not open the
+custom panel. Review and other plugin surfaces keep their existing behavior.
+
+The conversation header shows the current session title with an action chevron.
+Rename opens an inline input; double-click also starts editing. Enter or blur
+saves through the existing rename action, and Escape cancels. The title truncates
+before the controls. Imported/native and remote titles remain read-only.
+The empty new-chat page has no header divider. Header whitespace, including
+the unused title width, drags the window; buttons and the title input remain
+interactive no-drag regions.
+
+The information toggle belongs only to the Chat route, at the right edge of its
+header. Scheduled, plugin and other pages do not show conversation panel controls.
+Information occupies a flush right rail below the 46px header, with a thin left
+border. The rail reserves up to 320px (40% on narrow panes); transcript and
+composer use the same reduced column. Sections share the rail background, with
+plain headings, no individual card shadows and subtle dividers. All sections
+stay expanded. Header grips retain drag and keyboard reordering.
+
 
 Projects have a collapsible section heading. Folder glyphs own project
 folding; project names retain workspace selection. Project and session names
@@ -427,6 +458,14 @@ uses fill, ink and checkmarks.
 Structural panels stay square at the window edge. Compatibility aliases remain
 in `styles/tokens.css`.
 
+Shared hover and keyboard-focus tooltips use a black surface and white text
+in both themes, a 6px radius, 3px × 8px padding, 18px line height and a soft
+shadow. Path and help tooltips retain wrapping on the same surface. The
+composer add button uses a 28px flex seat with 6px corners and a 20px plus
+glyph, inset 9px from the input left edge and 7px from its bottom edge. Its
+hover/focus background is raised; the tooltip reads Add (添加), centered
+4px above the button. Shared tooltips use this same 4px anchor gap.
+
 ### 6.3 Elevation / shadows
 
 The built-in canvas and hover fills are flat. Floating surfaces use opaque plates,
@@ -466,6 +505,28 @@ rows. Row corners use `--radius-sm` (8px). Inactive rows use `--ds-text-nav`;
 selected rows use primary ink and `--ds-bg-active`. New task takes that fill
 while ChatSurface renders its empty-session marker, including empty project
 and temporary sessions. Group labels use normal-weight muted 12px text.
+Section labels share the primary navigation icon's 10px row inset; session
+names share the section headings' 10px inset, without an extra icon-column
+indent. Primary navigation labels are New, Search, Scheduled and Plugins (新建、搜索、定时、插件). Search opens the existing search dialog and stays visible when optional destinations are hidden. Its magnifier only tilts on hover or keyboard focus, without scaling or translation, returning smoothly on exit; reduced-motion preferences disable this movement. The sort button sits at the right edge of the Idle heading. Its menu retains group captions, four sort choices, the middle divider and
+the archive toggle. Sort choices use trailing checkmarks; the archive indicator
+uses a blue selected fill without a checkmark. Only the leading divider
+above the first caption is hidden. The sidebar shows Idle, Working and Needs input headings directly, without a
+Recent conversations title row. Each heading toggles its own list and has a
+down chevron when expanded or a right chevron when collapsed. Headings have no counts, border, shadow or hover fill. Only the sort action
+remains at the far right of the Idle heading; there is no new-session button
+in the group header.
+All project scopes, temporary and remote conversations share this list; there
+is no separate Projects or Pinned section. Pinning sorts inside the status
+group. Project data remains available through the composer folder picker.
+Needs input takes precedence over Working and includes pending questions,
+permissions and plan approvals. Collaboration families remain together and
+use the most urgent member state. Working and Needs input are not capped by
+the idle pagination limit; empty headings remain visible. Other conversations
+are Idle. Status changes move a conversation between groups without duplicating
+it. Recent rows omit project, temporary-space and source labels.
+Sidebar rows and metadata have no hover tooltip or preview card. Only explicit
+action buttons retain hover/focus tooltips. Unsent empty sessions remain hidden
+without deleting their draft; the first submitted turn makes them visible.
 
 Each session has one trailing vertical overflow button, 20px with 6px corners.
 It appears on hover, focus, open menu, and the current session; its selected-row
@@ -780,10 +841,9 @@ model):
 
 - Column `flex: 1; min-height: 0; overflow: hidden`
 - Inner scroller (`.home-scroll`) is the only vertical overflow surface for
-  the hero and optional checklist
-- Stack (`.home-stack-inner`) and composer share a 770px maximum width and
-  24px horizontal viewport inset. The greeting starts 28px below the top of
-  its content region, left-aligned, at 20px/25px, weight 400.
+  the centered project card and pending-session reminders
+- Stack (`.home-stack-inner`) is a centered 320px launcher. The home composer
+  fills the available width with 64px gutters, reduced to 24px on narrow panes.
 - The composer remains bottom-docked in both empty and populated sessions.
   Its card is at least 42px tall, radius 13px, with a 1px composer border,
   composer shadow and 8px/14px padding. Text reserves another 30px at either
@@ -803,8 +863,8 @@ model):
   slot are inside at the right, aligned with the final input line. Send uses a
   thin return arrow; Stop uses a square inside a ring. Disabled send is bare
   at 0.4 opacity. No new worktree or dictation entry is added.
-- Home alone renders an empty 36×24 companion seat, absolutely positioned with
-  its bottom on the card's top border and a 9px right inset; it ignores pointers.
+- Home renders the interactive 36×24 companion on the central project card,
+  with its feet on the top border and a 16px right inset.
 - Composer menus open upward with 4px separation. Cards use elevated surface,
   panel border, 12px radius and menu shadow. Rows are 24px/13px with 6px radius;
   hover and keyboard focus share hover fill, selection uses a trailing blue
@@ -864,8 +924,24 @@ The composer renders only controls connected to the active pi session:
   Agent.
 - The right toolbar exposes one combined model × reasoning trigger, using the
   current display name and effort as plain text. `off` omits effort. The menu
-  contains up to four pinned models, with searchable provider sections and
-  reasoning levels in side menus. Installed plugins retain
+  contains up to four pinned models, with all configured models and
+  reasoning levels in side menus. The root and simple model submenus are 266px
+  wide with 28px rows. Mode and permission menus share the same 266px width,
+  6px card padding and 10px horizontal row inset. Described choices use a 20px
+  title line, 18px muted description line and 4px block padding; checks and
+  shortcut digits align with the title. Section headings use 13px text with
+  an 18px line and 4px block padding. Submenus prefer the right side, align their bottom edge
+  with the owning row, and flip left when the viewport requires it. More models
+  always shows one continuous column containing every configured provider’s
+  models, grouped under muted 13px provider headings with subtle separators.
+  Rows use 16px monochrome model-family marks (initials for unknown families).
+  Configured aliases take priority over catalog names; fallback names omit
+  routing prefixes and normalize model-family casing. Selection and requests
+  retain the complete model ID. Pinned rows use the same names and icons.
+  No source rail or capability metadata is shown. Long lists scroll vertically.
+  The omitted reasoning parameter is labeled Default, separately from Off. Supported fast
+  mode appears as one row with its label at left and a 32×18 switch at right,
+  without a separate heading or description. Installed plugins retain
   their text actions; prompt enhancement is not built in.
 - While the active session is running, the draft and runtime controls stay
   editable as next-turn choices; only Send is disabled. Host configuration
@@ -1378,11 +1454,12 @@ Stage Manager (macOS only): host re-asserts min bounds while collapsed (permanen
   row is the header of the card that opens under it — so the detail repeats no
   name, path, or tag. It has no hero block, no decorative gradient, and no
   page-level counter run
-- **Settings**: full-page Codex shell per D063/D090/D133/D166 (275px compact
-  navigation rail sharing the main sidebar material, elevated content cards, Back to app);
-  per D092, the content cards fill the pane width available from the current
-  window instead of retaining D070's fixed 720px cap — the earlier in-shell
-  200px rail and broad grouped directory are superseded
+- **Settings**: centered modal up to 1024 × 712px with an 18px radius,
+  shared 44px titlebar, a 212px primary-surface navigation rail, and a thin
+  vertical divider. The content has 16px gutters, flat setting rows with thin
+  separators, visible muted descriptions and right-aligned compact controls.
+  Navigation groups use inset dividers; selected rows use a neutral gray fill.
+  Theme uses system/light/dark icon segments, retaining the plugin-theme menu.
 - **Inline import workbenches**: model configuration, external skills, and
   external MCP scans live in Models, Skills, and MCP respectively. Each page
   exposes an explicit scan action and an inline selection workbench; opening a
@@ -1390,3 +1467,31 @@ Stage Manager (macOS only): host re-asserts min bounds while collapsed (permanen
   selected global/project scope. Settings has no session-import destination;
   plugins retain session ingestion through their existing API.
 - Light destination cards use white elevated plates (not flat gray fills)
+
+The composer toolbar uses 14px labels, 6px trigger insets and 2px gaps
+between adjacent controls. Its add button opens file attachment, slash-command
+browsing and an installed-plugin submenu. The submenu filters installed plugins,
+uses the existing global plugin enable/disable operations, and links to plugin
+management. The context ring uses the shared black tooltip to show the used
+context percentage. Supported Fast-mode protocols expose the session switch directly, without a
+separate model opt-in.
+
+All composer picker cards (folder, mode, permission, model and side menus)
+share 266px width, 6px card padding, 16px corners, an opaque elevated surface,
+the same panel border and menu shadow. Rows share 28px minimum height,
+4px × 10px padding, 8px corners and 14px/20px text; headings use 13px/18px
+text and rules use 4px × 10px margins. These shared rules live together in
+`session-controls.css`. Descriptions add an 18px line without changing the
+horizontal inset.
+
+The composer folder picker is a 266px text-only menu with 6px card padding,
+16px corners and 28px rows (4px × 10px row padding). No folder appears first,
+then a separator and a muted Recently used heading above the project list.
+Open folder and Clone Git project remain available below the list. The current
+workspace branch, when available, appears as a muted footer value. Selection
+uses a trailing blue check; the list has no search field or leading folder
+icons. Arrow keys navigate both project rows and actions.
+
+The conversation surface has no width-drag handles, resize hit regions or
+resize keyboard stops. Its content, composer and prose bands continue to use
+the saved chat width preference and shrink to the available pane width.
