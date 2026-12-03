@@ -152,7 +152,9 @@
   /* Codex --elevation-prominent (same stroke+lift in dark and light) */
   --ds-elevation-stroke: 0 0 0 0.5px color-mix(in oklab, var(--gray-0) 12%, transparent);
   /* D297: the composer lifts by shadow alone; the hairline stroke is gone. */
-  --ds-shadow-composer: 0 3px 7.5px #0000000a, 0 0 20px #0000000d;
+  /* Flat composer: a 1px ring (no layout shift) instead of a lift. */
+  --ds-shadow-composer: 0 0 0 1px color-mix(in oklab, var(--gray-0) 10%, transparent);
+  --ds-shadow-composer-focus: 0 0 0 1px color-mix(in oklab, var(--gray-0) 20%, transparent);
   --ds-bg-elevated-primary: color-mix(in oklab, var(--gray-800) 96%, transparent);
   --ds-sidebar-width: clamp(240px, 275px, min(520px, calc(100vw - 320px)));
   /* Settings rail border-box width, including its 1px right border. The
@@ -232,43 +234,46 @@
   color-scheme: light;
   /* Codex electron-light */
   --ds-bg-primary: #ffffff;
-  --ds-settings-rail-bg: #f3f3f3;
-  --ds-bg-sidebar: var(--ds-settings-rail-bg, #f3f3f3);
+  --ds-settings-rail-bg: #f9f9f9;
+  --ds-bg-sidebar: var(--ds-settings-rail-bg, #f9f9f9);
   --ds-bg-secondary: #f9f9f9;
-  --ds-bg-tertiary: #f3f3f3;
-  --ds-bg-inset: #ededed;
+  --ds-bg-tertiary: #f1f1f1;
+  --ds-bg-inset: #f3f3f3;
   --ds-bg-under: #f9f9f9;
   /* Dock column reads as quiet inset paper on the white chat pane (D419). */
   --ds-bg-dock: #fafafa;
   --ds-bg-dock-raised: #ffffff;
-  --ds-bg-elevated: color-mix(in oklab, #ffffff 70%, transparent);
+  --ds-bg-elevated: #ffffff;
   --ds-bg-elevated-opaque: #ffffff;
-  --ds-bg-hover: color-mix(in oklab, #1a1c1f 5%, transparent);
-  --ds-bg-active: color-mix(in oklab, #1a1c1f 8%, transparent);
+  --ds-bg-hover: color-mix(in oklab, #1f1f1f 5%, transparent);
+  /* Reference: selected sidebar row reads ~#dcdcdc on the #f9f9f9 rail. */
+  --ds-bg-active: color-mix(in oklab, #1f1f1f 13%, transparent);
   --ds-bg-composer: #ffffff;
   --ds-sidebar-glass-tint: color-mix(in oklab, var(--ds-bg-sidebar) 55%, transparent);
   --ds-sidebar-glass-sheen-top: color-mix(in oklab, #ffffff 45%, transparent);
   --ds-sidebar-glass-sheen-bottom: color-mix(in oklab, #ffffff 30%, transparent);
   --ds-bg-chip: color-mix(in oklab, #1a1c1f 4%, transparent);
-  --ds-text-primary: #1a1c1f;
-  --ds-text-secondary: color-mix(in oklab, #1a1c1f 74%, transparent);
-  --ds-text-muted: #5d5d5d;
-  --ds-text-faint: #afafaf;
-  --ds-border-default: color-mix(in oklab, #1a1c1f 8%, transparent);
+  --ds-text-primary: #1f1f1f;
+  --ds-text-secondary: color-mix(in oklab, #1f1f1f 74%, transparent);
+  --ds-text-muted: #656565;
+  --ds-text-faint: #a3a3a3;
+  --ds-border-default: color-mix(in oklab, #1f1f1f 8%, transparent);
   --ds-border-subtle: color-mix(in oklab, #1a1c1f 5%, transparent);
   --ds-border-strong: color-mix(in oklab, #1a1c1f 12%, transparent);
   --ds-tile: color-mix(in oklab, #1a1c1f 3.5%, transparent);
   --ds-tile-hover: color-mix(in oklab, #1a1c1f 6%, transparent);
-  --ds-tile-deep: color-mix(in oklab, #1a1c1f 8%, transparent);
+  /* User message bubble: flat #f1f1f1 on the white canvas. */
+  --ds-tile-deep: color-mix(in oklab, #1f1f1f 6%, transparent);
   --ds-raised: #ffffff;
-  --ds-raised-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  /* Flat: raised layers are edged by a hairline, not lifted by a shadow. */
+  --ds-raised-shadow: 0 0 0 1px #e5e5e5;
   /* Light theme accent inverts: dark ink on pale surfaces. */
-  --ds-accent: #1a1c1f;
+  --ds-accent: #1f1f1f;
   --ds-accent-hover: #303030;
   --ds-accent-soft: #5d5d5d;
   --ds-focus: var(--ds-accent);
   --ds-settings-field-bg: #ffffff;
-  --ds-settings-nav-active: color-mix(in oklab, #1a1c1f 12%, #ffffff);
+  --ds-settings-nav-active: color-mix(in oklab, #1f1f1f 13%, #f9f9f9);
   --ds-field-inset-bg: #f3f3f3;
   /* Issue #341: the light values these fills used to hardcode in overrides. */
   --ds-prose-kbd-fg: #303030;
@@ -282,7 +287,7 @@
   --ds-tool-row-bg: color-mix(in oklab, #1a1c1f 2%, transparent);
   --ds-send-disabled-bg: #8e8e90; /* gold disabled send chip */
   --ds-send-disabled-fg: #ffffff;
-  --ds-placeholder-ink: #4a4c4f;
+  --ds-placeholder-ink: #848582;
   --ds-field-inset-focus-bg: #ffffff;
   /* Off knob stays white on the pale track; on knob keeps white on near-black. */
   --ds-switch-track-off: color-mix(in oklab, #1a1c1f 10%, transparent);
@@ -295,16 +300,17 @@
   --ds-error: #e02e2a;
   --ds-info: #5d5d5d;
   --ds-purple: #7c3aed;
-  --ds-shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.12);
+  --ds-shadow-dialog: 0 0 0 1px #e5e5e5, 0 8px 24px rgba(0, 0, 0, 0.06);
   /* Preserve the opaque light model menu's existing stroke and lift. */
   --ds-shadow-model-menu:
-    0 0 0 0.5px color-mix(in oklab, #1a1c1f 10%, transparent),
-    0 8px 32px rgba(0, 0, 0, 0.1),
-    0 2px 8px rgba(0, 0, 0, 0.06);
+    0 0 0 1px #e5e5e5,
+    0 4px 12px rgba(0, 0, 0, 0.05);
   --ds-elevation-stroke: 0 0 0 0.5px color-mix(in oklab, #1a1c1f 12%, transparent);
   /* Codex elevation-prominent exact (same dark/light formula). */
-  --ds-shadow-composer: 0 3px 7.5px #0000000a, 0 0 20px #0000000d;
-  --ds-bg-elevated-primary: color-mix(in oklab, #ffffff 70%, transparent);
+  /* Flat composer: a 1px ring (no layout shift) instead of a lift. */
+  --ds-shadow-composer: 0 0 0 1px #e5e5e5;
+  --ds-shadow-composer-focus: 0 0 0 1px #c8c8c8;
+  --ds-bg-elevated-primary: #ffffff;
 }
 
 @theme {
@@ -347,15 +353,15 @@
     and makes concentric nesting predictable.
   */
   --radius-3xs: 4px;
-  --radius-2xs: 6px;
-  --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-md-plus: 14px;
-  --radius-lg: 16px;
-  --radius-lg-plus: 18px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
+  --radius-2xs: 5px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-md-plus: 10px;
+  --radius-lg: 12px;
+  --radius-lg-plus: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
   --radius-full: 9999px;
   --radius-round: 50%;
 

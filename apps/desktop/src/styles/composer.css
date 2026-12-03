@@ -173,9 +173,9 @@
     transform var(--motion-duration-normal) var(--motion-ease-out);
 }
 
-/* Focus deepens the lift; the shell never gains a stroke (D297). */
+/* Focus darkens the existing 1px ring; no lift, no outer glow. */
 .composer-shell:focus-within {
-  box-shadow: 0 7px 24px color-mix(in oklab, var(--ds-text-primary) 9%, transparent);
+  box-shadow: var(--ds-shadow-composer-focus);
 }
 
 /* Native file-system drops get a target cue without changing shell geometry. */
